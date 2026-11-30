@@ -266,7 +266,7 @@
   }
 
   .pp-sidebar-menu__item {
-    @apply flex min-h-12 items-center gap-2.5 border-b border-primary-50 px-2.5 py-2 text-[14px] leading-[18px] text-primary-500 transition-colors hover:bg-primary-25 focus-visible:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500;
+    @apply flex min-h-12 items-center gap-2.5 border-b border-primary-50 px-2.5 py-2 text-[14px] leading-[18px] text-primary-500 transition-colors hover:bg-primary-25/50 focus-visible:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500;
   }
 
   .pp-sidebar-menu__item:last-child {
@@ -710,7 +710,7 @@
 
   /* ------------------------------------------------- floating-label select */
   .pp-select {
-    @apply flex h-10 w-40 cursor-pointer items-center overflow-hidden rounded-[8px] border border-gray-200 bg-white pr-9 pl-3.5 text-left text-[14px] text-muted outline-none transition-colors hover:border-gray-300 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply flex h-9 w-40 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-white pr-9 pl-3 text-left text-sm text-gray-700 outline-none transition-colors hover:border-gray-300 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-select > span {
@@ -723,7 +723,7 @@
 
   /* Dropdown list: cartão branco, divisórias ciano e linhas altas. */
   .pp-select-menu {
-    @apply absolute top-[calc(100%+1px)] left-0 z-50 flex w-full min-w-[200px] flex-col overflow-hidden rounded-[8px] bg-white;
+    @apply absolute top-[calc(100%+1px)] left-0 z-50 flex w-full min-w-50 flex-col overflow-hidden rounded-lg bg-white;
     box-shadow:
       0 12px 32px rgb(33 79 141 / 16%),
       0 3px 8px rgb(33 79 141 / 8%);
@@ -735,11 +735,11 @@
 
   /* Campo de busca no topo da lista aberta. */
   .pp-select-search {
-    @apply m-2 h-9 shrink-0 rounded-[6px] border border-gray-200 bg-white px-3 text-[14px] text-ink outline-none placeholder:text-gray-400 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply m-2 h-9 shrink-0 rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-ink outline-none placeholder:text-gray-400 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-select-list {
-    @apply max-h-[240px] overflow-y-auto border-t border-cyan-200;
+    @apply max-h-60 overflow-y-auto border-t border-cyan-200;
   }
 
   .pp-select-empty {
@@ -1253,7 +1253,7 @@
   }
   
   .pp-input {
-    @apply h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-line focus-visible:outline-none;
+    @apply h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-line focus-visible:outline-none;
   }
 
   .pp-number {
@@ -1386,11 +1386,11 @@
   }
 
   .pp-shift-nav-item[aria-current="page"] {
-    @apply border-secondary-200 bg-cyan-50 font-medium text-primary-500;
+    @apply border-secondary-200 bg-[#EFF7FA] font-medium text-primary-500;
   }
 
   .pp-shift-panel {
-    @apply min-w-0 flex-1 rounded-[3px] border border-secondary-200 bg-cyan-50 p-5;
+    @apply min-w-0 flex-1 rounded-[3px] border border-secondary-200 bg-[#EFF7FA] p-5;
   }
 
   .pp-shift-section {
@@ -1422,7 +1422,7 @@
   }
 
   .pp-field input {
-    @apply w-full h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink outline-none focus:border-line focus-visible:outline-none;
+    @apply w-full h-9 rounded-lg border border-line bg-white px-3 text-sm text-gray-700 outline-none focus:border-line focus-visible:outline-none;
   }
 
   .pp-select-menu input {
@@ -1589,6 +1589,19 @@
     @apply grid size-8 shrink-0 place-items-center rounded-full transition-colors hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
+  /* Variante de sucesso (verde), ex.: "Pagamento salvo." */
+  .pp-shift-notice--success {
+    @apply border-green-200 bg-green-50 text-green-800;
+  }
+
+  .pp-shift-notice--success p {
+    @apply font-semibold;
+  }
+
+  .pp-shift-notice--success .pp-shift-notice__close {
+    @apply hover:bg-green-100;
+  }
+
   /* Abas do Criar Plantão: Detalhes, Produtividade, Habilidades, Anunciar e
      Pagamentos. */
   .pp-shift-details {
@@ -1632,7 +1645,7 @@
   }
 
   .pp-shift-table td {
-    @apply border-b border-line px-4 py-2 align-middle;
+    @apply border-b border-line px-2 py-2 align-middle;
   }
 
   .pp-shift-table tbody tr:last-child td {
@@ -1667,8 +1680,24 @@
     @apply w-[25%];
   }
 
+  /* Coluna de ações: encolhe até caber os botões, sem quebrar linha. */
   .pp-shift-payments td:last-child, .pp-shift-payments th:last-child {
-    @apply w-12 text-right;
+    @apply w-px whitespace-nowrap text-right;
+  }
+
+  /* Botões de ação da linha, lado a lado: editando → cancelar + salvar;
+     salva → remover + editar. */
+  .pp-shift-row-actions {
+    @apply flex items-center justify-end gap-2;
+  }
+
+  /* Linha de pagamento salva: campos só leitura, com aparência de texto. */
+  .pp-shift-payments tr[data-payment-state="saved"] .pp-input {
+    @apply pointer-events-none border-transparent bg-transparent placeholder:text-transparent;
+  }
+
+  .pp-shift-payments tr[data-payment-state="saved"] input::-webkit-calendar-picker-indicator {
+    @apply hidden;
   }
 
   .pp-shift-empty {
@@ -1691,8 +1720,24 @@
     @apply w-full;
   }
 
+  /* Anunciar: a lista usa só o espaço que sobra no painel e rola sozinha
+     (sem rolagem dupla). Em telas baixas encolhe até 10rem; abaixo disso é o
+     conteúdo do modal que rola. */
+  .pp-shift-panel:has(> [data-shift-panel="anunciar"]:not([hidden])) {
+    @apply flex flex-col;
+  }
+
+  [data-shift-panel="anunciar"]:not([hidden]),
+  [data-shift-panel="anunciar"] > .pp-shift-section {
+    @apply flex min-h-0 flex-col;
+  }
+
+  .pp-shift-announce {
+    @apply min-h-0;
+  }
+
   .pp-shift-announce-list {
-    @apply max-h-[320px] overflow-y-auto rounded border border-line bg-white;
+    @apply min-h-40 overflow-y-auto rounded border border-line bg-white;
   }
 
   .pp-shift-announce-list li + li {

@@ -9,8 +9,11 @@
     --color-red-50: var(--pp-palette-red-50);
     --color-red-500: var(--pp-palette-red-500);
     --color-green-50: var(--pp-palette-green-50);
+    --color-green-100: var(--pp-palette-green-100);
+    --color-green-200: var(--pp-palette-green-200);
     --color-green-500: var(--pp-palette-green-500);
-    --color-green-700: var(--pp-palette-green-700);
+    --color-green-600: var(--pp-palette-green-600);
+    --color-green-800: var(--pp-palette-green-800);
     --color-cyan-50: var(--pp-palette-cyan-50);
     --color-cyan-100: var(--pp-palette-cyan-100);
     --color-cyan-200: var(--pp-palette-cyan-200);
@@ -599,6 +602,9 @@
   .border-cyan-200 {
     border-color: var(--color-cyan-200);
   }
+  .border-green-200 {
+    border-color: var(--color-green-200);
+  }
   .border-line {
     border-color: var(--color-line);
   }
@@ -608,8 +614,8 @@
   .border-primary-100 {
     border-color: var(--color-primary-100);
   }
-  .bg-green-700 {
-    background-color: var(--color-green-700);
+  .bg-green-50 {
+    background-color: var(--color-green-50);
   }
   .bg-pp-palette-primary-800 {
     background-color: var(--pp-palette-primary-800);
@@ -772,6 +778,12 @@
   .text-green-500 {
     color: var(--color-green-500);
   }
+  .text-green-600 {
+    color: var(--color-green-600);
+  }
+  .text-green-800 {
+    color: var(--color-green-800);
+  }
   .text-ink {
     color: var(--color-ink);
   }
@@ -803,10 +815,10 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .shadow-black\/20 {
-    --tw-shadow-color: color-mix(in srgb, #000 20%, transparent);
+  .shadow-black\/10 {
+    --tw-shadow-color: color-mix(in srgb, #000 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-black) 20%, transparent) var(--tw-shadow-alpha), transparent);
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-black) 10%, transparent) var(--tw-shadow-alpha), transparent);
     }
   }
   .ring-primary-25 {
@@ -1561,6 +1573,9 @@
     &:hover {
       @media (hover: hover) {
         background-color: var(--color-primary-25);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-primary-25) 50%, transparent);
+        }
       }
     }
     &:focus-visible {
@@ -2394,21 +2409,22 @@
   }
   .pp-select {
     display: flex;
-    height: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 9);
     width: calc(var(--spacing) * 40);
     cursor: pointer;
     align-items: center;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     border-style: var(--tw-border-style);
     border-width: 1px;
     border-color: var(--color-gray-200);
     background-color: var(--color-white);
     padding-right: calc(var(--spacing) * 9);
-    padding-left: calc(var(--spacing) * 3.5);
+    padding-left: calc(var(--spacing) * 3);
     text-align: left;
-    font-size: 14px;
-    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+    color: var(--color-gray-700);
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
@@ -2457,10 +2473,10 @@
     z-index: 50;
     display: flex;
     width: 100%;
-    min-width: 200px;
+    min-width: calc(var(--spacing) * 50);
     flex-direction: column;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-white);
     box-shadow: 0 12px 32px rgb(33 79 141 / 16%), 0 3px 8px rgb(33 79 141 / 8%);
   }
@@ -2471,7 +2487,7 @@
     margin: calc(var(--spacing) * 2);
     height: calc(var(--spacing) * 9);
     flex-shrink: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-lg);
     border-style: var(--tw-border-style);
     border-width: 1px;
     border-color: var(--color-gray-200);
@@ -2496,7 +2512,7 @@
     }
   }
   .pp-select-list {
-    max-height: 240px;
+    max-height: calc(var(--spacing) * 60);
     overflow-y: auto;
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -3188,7 +3204,7 @@
     padding-left: calc(var(--spacing) * 4);
   }
   .pp-input {
-    height: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 9);
     border-radius: var(--radius-lg);
     border-style: var(--tw-border-style);
     border-width: 1px;
@@ -3483,7 +3499,7 @@
   }
   .pp-shift-nav-item[aria-current="page"] {
     border-color: var(--color-secondary-200);
-    background-color: var(--color-cyan-50);
+    background-color: #EFF7FA;
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
     color: var(--color-primary-500);
@@ -3495,7 +3511,7 @@
     border-style: var(--tw-border-style);
     border-width: 1px;
     border-color: var(--color-secondary-200);
-    background-color: var(--color-cyan-50);
+    background-color: #EFF7FA;
     padding: calc(var(--spacing) * 5);
   }
   .pp-shift-section {
@@ -3541,7 +3557,7 @@
     color: var(--color-gray-700);
   }
   .pp-field input {
-    height: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 9);
     width: 100%;
     border-radius: var(--radius-lg);
     border-style: var(--tw-border-style);
@@ -3551,7 +3567,7 @@
     padding-inline: calc(var(--spacing) * 3);
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
-    color: var(--color-ink);
+    color: var(--color-gray-700);
     --tw-outline-style: none;
     outline-style: none;
     &:focus {
@@ -3759,6 +3775,20 @@
       outline-color: var(--color-primary-500);
     }
   }
+  .pp-shift-notice--success {
+    border-color: var(--color-green-200);
+    background-color: var(--color-green-50);
+    color: var(--color-green-800);
+  }
+  .pp-shift-notice--success p {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  @media (hover: hover) {
+    .pp-shift-notice--success .pp-shift-notice__close:hover {
+      background-color: var(--color-green-100);
+    }
+  }
   .pp-shift-details {
     display: grid;
     gap: calc(var(--spacing) * 4);
@@ -3856,7 +3886,7 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--color-line);
-    padding-inline: calc(var(--spacing) * 4);
+    padding-inline: calc(var(--spacing) * 2);
     padding-block: calc(var(--spacing) * 2);
     vertical-align: middle;
   }
@@ -3897,8 +3927,26 @@
     width: 25%;
   }
   .pp-shift-payments td:last-child, .pp-shift-payments th:last-child {
-    width: calc(var(--spacing) * 12);
+    width: 1px;
     text-align: right;
+    white-space: nowrap;
+  }
+  .pp-shift-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+  }
+  .pp-shift-payments tr[data-payment-state="saved"] .pp-input {
+    pointer-events: none;
+    border-color: transparent;
+    background-color: transparent;
+    &::placeholder {
+      color: transparent;
+    }
+  }
+  .pp-shift-payments tr[data-payment-state="saved"] input::-webkit-calendar-picker-indicator {
+    display: none;
   }
   .pp-shift-empty {
     padding-inline: calc(var(--spacing) * 4);
@@ -3928,8 +3976,20 @@
   .pp-shift-announce .pp-field input {
     width: 100%;
   }
+  .pp-shift-panel:has(> [data-shift-panel="anunciar"]:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-shift-panel="anunciar"]:not([hidden]), [data-shift-panel="anunciar"] > .pp-shift-section {
+    display: flex;
+    min-height: 0px;
+    flex-direction: column;
+  }
+  .pp-shift-announce {
+    min-height: 0px;
+  }
   .pp-shift-announce-list {
-    max-height: 320px;
+    min-height: calc(var(--spacing) * 40);
     overflow-y: auto;
     border-radius: 0.25rem;
     border-style: var(--tw-border-style);

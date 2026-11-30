@@ -33,7 +33,7 @@
                 <label for="sector-search" class="pp-select-label">Setor</label>
                 <input id="sector-search" type="search" placeholder="Digite o nome do setor" class="pp-input w-50" />
               </div>
-              <div class="pp-dialog-menu-anchor" data-dialog-menu>
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
                 <button type="button" class="pp-btn py-2" aria-expanded="false" aria-controls="weekly-filter-menu" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                 </button>
@@ -70,7 +70,7 @@
                   </div>
                 </div>
               </div>
-              <div class="pp-dialog-menu-anchor" data-dialog-menu>
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
                 <button type="button" class="pp-dialog-menu__icon-trigger" aria-label="Legenda: Tipos de Plantão" aria-expanded="false" aria-controls="service-type-index" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
                 </button>
@@ -182,8 +182,8 @@
               Profissional(is)
             </label>
             <span>Opções:</span>
-            <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
-              <pp-icon type="services" name="exit" class="size-5"></pp-icon>
+            <button type="button" class="pp-btn pp-btn--tertiary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
+              <pp-icon type="services" name="exit" monochrome="true" class="size-5"></pp-icon>
             </button>
             <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Limpar campos" aria-label="Limpar formulário" data-shift-reset data-create-only>
               <pp-icon type="tools" name="back" class="size-5"></pp-icon>
@@ -413,14 +413,18 @@
 
             <div data-shift-panel="anunciar" hidden>
               <section class="pp-shift-section">
-                <label class="pp-shift-announce-toggle">
-                  <span class="pp-check"><input id="shift-announce" type="checkbox" name="announce" aria-describedby="shift-announce-hint" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                  Permitir candidatura dos seguintes grupos de profissionais:
-                </label>
-                <p id="shift-announce-hint" class="pp-shift-hint mb-3">
-                  Somente os profissionais vinculados aos itens selecionados verão o plantão e poderão se candidatar à
-                  cobertura. Depois de anunciar, você pode enviar alertas para o celular deles pela tela de escalas.
-                </p>
+                <div class="mb-3 flex items-center gap-2">
+                  <label class="pp-shift-announce-toggle">
+                    <span class="pp-check"><input id="shift-announce" type="checkbox" name="announce" aria-describedby="shift-announce-hint" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                    Permitir candidatura dos seguintes grupos de profissionais:
+                  </label>
+                  <span class="pp-tooltip">
+                    <button type="button" class="pp-tooltip__trigger" aria-label="Mais informações" aria-describedby="shift-announce-hint">
+                      <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                    </button>
+                    <span role="tooltip" id="shift-announce-hint" class="pp-tooltip__bubble">Somente os profissionais vinculados aos itens selecionados verão o plantão e poderão se candidatar à cobertura. Depois de anunciar, você pode enviar alertas para o celular deles pela tela de escalas.</span>
+                  </span>
+                </div>
                 <fieldset id="shift-announce-fields" class="p-0 pp-shift-announce" disabled>
                   <legend class="sr-only">Grupos, locais e setores que podem se candidatar</legend>
                   <div class="pp-field">

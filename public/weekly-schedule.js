@@ -73,6 +73,26 @@ function formatMonth(date) {
   return `${month.charAt(0).toUpperCase()}${month.slice(1)}/${String(date.getFullYear()).slice(-2)}`;
 }
 
+/* Alterações salvas pelo "Atualizar plantão", por card (setor + data + plantão).
+   Os dados de exemplo se repetem em todos os setores; a alteração vale só
+   para o card editado. */
+const shiftOverrides = new Map();
+
+function shiftKey(sector, key, ref) {
+  return `${sector}|${key}|${ref}`;
+}
+
+function shiftFor(sector, key, ref) {
+  const [weekday, index] = ref.split(":").map(Number);
+  const base = exampleShifts[weekday]?.[index];
+  if (!base) return undefined;
+  return { start: "19:00", end: "07:00", situation: "Designado", ...base, ...shiftOverrides.get(shiftKey(sector, key, ref)) };
+}
+
+function shiftForCard(card) {
+  return shiftFor(card.dataset.shiftEditSector, card.dataset.shiftEditDate, card.dataset.shiftEdit);
+}
+
 function shiftTypeName(shift) {
   return shift.type || "Plantão";
 }
@@ -149,7 +169,10 @@ function renderWeeklySchedule() {
       column.append(add);
       const weekday = (date.getDay() + 6) % 7;
       const orderByType = document.querySelector('input[name="weekly-order"]:checked')?.value === "type";
-      const dayShifts = (exampleShifts[weekday] || []).map((shift, index) => ({ shift, index }));
+      const dayShifts = (exampleShifts[weekday] || []).map((_, index) => ({
+        shift: shiftFor(sector, key, `${weekday}:${index}`),
+        index,
+      }));
       if (orderByType) {
         dayShifts.sort((a, b) => shiftTypeName(a.shift).localeCompare(shiftTypeName(b.shift), "pt-BR"));
       }
@@ -182,10 +205,10 @@ function renderWeeklySchedule() {
         }
         const time = document.createElement("span");
         time.className = "pp-weekly-time";
-        time.innerHTML = "19:00<br>07:00";
+        time.innerHTML = `${shift.start}<br>${shift.end}`;
         card.setAttribute(
           "aria-label",
-          `Alterar plantão de ${shift.name}, ${date.toLocaleDateString("pt-BR")}, 19:00 às 07:00${checkin ? `, ${checkin.label}` : ""}`
+          `Alterar plantão de ${shift.name}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}${checkin ? `, ${checkin.label}` : ""}`
         );
         card.append(person, time);
         column.append(card);
@@ -403,7 +426,8 @@ function startShiftNoticeTimer() {
   if (!shiftNotice.hidden) shiftNoticeTimer = setTimeout(hideShiftNotice, SHIFT_NOTICE_TIMEOUT);
 }
 
-function showShiftNotice(message) {
+function showShiftNotice(message, tone) {
+  shiftNotice.classList.toggle("pp-shift-notice--success", tone === "success");
   shiftNotice.hidden = false;
   shiftNoticeText.textContent = "";
   requestAnimationFrame(() => {
@@ -421,13 +445,112 @@ shiftNotice.querySelector("[data-shift-notice-close]").addEventListener("click",
   shiftForm.querySelector('[type="submit"]').focus();
 });
 
+/* "Atualizar plantão": guarda os dados do modal para o card editado, atualiza
+   a escala, fecha o modal e mostra o toast verde do pp-app-header. */
+let editingShift;
+let shiftFocusAfterClose;
+
+function collectShiftData() {
+  const field = (selector) => shiftForm.querySelector(selector).value.trim();
+  const checkin = field("#shift-checkin-time");
+  const checkout = field("#shift-checkout-time");
+  const base = shiftFor(editingShift.sector, editingShift.key, editingShift.ref);
+  return {
+    name: field("#shift-professional"),
+    fixedName: field("#shift-fixed-professional"),
+    type: field("#shift-type"),
+    situation: field("#shift-situation"),
+    start: field("#shift-start-time"),
+    end: field("#shift-end-time"),
+    value: Number(shiftValue.value) || 0,
+    checkin: checkin || undefined,
+    checkout: checkout || undefined,
+    status: checkin && checkout ? "done" : checkin ? "alert" : base.status,
+    paid: shiftForm.querySelector('input[name="paid"]:checked')?.value === "sim",
+    payments: Array.from(paymentsBody.querySelectorAll('tr[data-payment-state="saved"]')).map((row) =>
+      JSON.parse(row.dataset.snapshot || "{}")
+    ),
+    form: serializeShiftForm(),
+  };
+}
+
+/* Todos os campos com name do modal (inputs, selects, textareas, checkboxes
+   e radios de todas as abas). Ficam de fora as linhas de pagamento (salvas à
+   parte, com seu próprio estado) e campos calculados/só leitura. */
+function shiftFormControls() {
+  return Array.from(shiftForm.elements).filter(
+    (element) =>
+      element.name &&
+      !element.name.startsWith("payment-") &&
+      !element.readOnly &&
+      (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)
+  );
+}
+
+function serializeShiftForm() {
+  const state = {};
+  shiftFormControls().forEach((element) => {
+    if (element.type === "checkbox" || element.type === "radio") {
+      state[element.name] ??= [];
+      if (element.checked) state[element.name].push(element.value);
+    } else {
+      state[element.name] = element.value;
+    }
+  });
+  return state;
+}
+
+function applyShiftForm(state) {
+  if (!state) return;
+  shiftFormControls().forEach((element) => {
+    if (!(element.name in state)) return;
+    const saved = state[element.name];
+    if (element.type === "checkbox" || element.type === "radio") {
+      element.checked = saved.includes(element.value);
+    } else if (element instanceof HTMLSelectElement) {
+      setSelectValue(element, saved);
+    } else {
+      element.value = saved;
+    }
+  });
+  /* Estados que dependem dos campos: repetição, duração, anúncio e "Todos". */
+  shiftRepeatFields.disabled = !shiftRepeat.checked;
+  updateShiftDuration();
+  syncAnnounce();
+  const items = announceList.querySelectorAll("input:not([data-announce-all])");
+  const all = announceList.querySelector("[data-announce-all]");
+  const checked = Array.from(items).filter((item) => item.checked).length;
+  all.checked = checked === items.length;
+  all.indeterminate = checked > 0 && checked < items.length;
+}
+
 shiftForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  showShiftNotice(
-    shiftModal.dataset.mode === "edit"
-      ? "A alteração de plantões ainda não está disponível. Nenhum dado foi salvo."
-      : "A criação de plantões ainda não está disponível. Nenhum dado foi salvo."
-  );
+  if (shiftModal.dataset.mode !== "edit" || !editingShift) {
+    showShiftNotice("A criação de plantões ainda não está disponível. Nenhum dado foi salvo.");
+    return;
+  }
+  const { sector, key, ref } = editingShift;
+  shiftOverrides.set(shiftKey(sector, key, ref), collectShiftData());
+  renderWeeklySchedule();
+  shiftFocusAfterClose = { sector, key, ref };
+  shiftModal.close();
+  showToast("Plantão atualizado com sucesso!");
+});
+
+shiftModal.addEventListener("close", () => {
+  editingShift = undefined;
+  /* O card antigo foi recriado: devolve o foco ao card atualizado. */
+  if (shiftFocusAfterClose) {
+    const { sector, key, ref } = shiftFocusAfterClose;
+    shiftFocusAfterClose = undefined;
+    /* Depois da restauração de foco do próprio <dialog>. */
+    setTimeout(() => {
+      weeklySectors
+        .querySelector(`[data-shift-edit="${ref}"][data-shift-edit-date="${key}"][data-shift-edit-sector="${CSS.escape(sector)}"]`)
+        ?.focus();
+    });
+  }
 });
 
 /* --------------------------------------- modo "Alterar Plantão" (edição) */
@@ -511,23 +634,25 @@ function renderShiftHistory(shift, key, sector) {
 }
 
 function openShiftEdit(card) {
-  const [weekday, index] = card.dataset.shiftEdit.split(":").map(Number);
-  const shift = exampleShifts[weekday]?.[index];
+  const shift = shiftForCard(card);
   if (!shift) return;
   const key = card.dataset.shiftEditDate;
   const sector = card.dataset.shiftEditSector;
   prepareShiftForm("edit");
+  editingShift = { sector, key, ref: card.dataset.shiftEdit };
 
   setSelectValue(shiftSector, sector);
   setSelectValue(document.querySelector("#shift-type"), shift.type || "Plantão");
   shiftDate.value = key;
-  document.querySelector("#shift-start-time").value = "19:00";
-  document.querySelector("#shift-end-time").value = "07:00";
+  document.querySelector("#shift-start-time").value = shift.start;
+  document.querySelector("#shift-end-time").value = shift.end;
   updateShiftDuration();
   shiftValue.value = String(shift.value ?? 1250);
-  setSelectValue(document.querySelector("#shift-fixed-professional"), shift.name);
+  setSelectValue(document.querySelector("#shift-fixed-professional"), shift.fixedName || shift.name);
   setSelectValue(document.querySelector("#shift-professional"), shift.name);
-  setSelectValue(document.querySelector("#shift-situation"), "Designado");
+  setSelectValue(document.querySelector("#shift-situation"), shift.situation);
+  const paid = shiftForm.querySelector(`input[name="paid"][value="${shift.paid ? "sim" : "nao"}"]`);
+  if (paid) paid.checked = true;
 
   document.querySelector("#shift-checkin-date").value = shift.checkin ? key : "";
   document.querySelector("#shift-checkin-time").value = shift.checkin || "";
@@ -536,6 +661,8 @@ function openShiftEdit(card) {
   document.querySelector("#shift-professional-comment").textContent =
     shift.comment || "O profissional não deixou um comentário.";
   renderShiftHistory(shift, key, sector);
+  (shift.payments || []).forEach(restorePayment);
+  applyShiftForm(shift.form);
 
   syncSelects(shiftForm);
   syncPaymentValues();
@@ -666,9 +793,14 @@ announceList.addEventListener("change", (event) => {
   all.indeterminate = checked > 0 && checked < items.length;
 });
 
+/* Só pagamentos salvos entram no total "Pago". */
+function parsePaymentValue(value) {
+  return Number(String(value).trim().replace(",", ".")) || 0;
+}
+
 function paymentsTotal() {
-  return Array.from(paymentsBody.querySelectorAll('input[name="payment-value"]')).reduce(
-    (sum, input) => sum + (Number(input.value) || 0),
+  return Array.from(paymentsBody.querySelectorAll('tr[data-payment-state="saved"]')).reduce(
+    (sum, row) => sum + parsePaymentValue(row.dataset.savedValue),
     0
   );
 }
@@ -698,20 +830,134 @@ function addPayment() {
     <td><input type="date" name="payment-date" class="pp-input w-52" value="${iso}" aria-label="Data do pagamento ${paymentId}" /></td>
     <td><input type="text" name="payment-value" class="pp-input w-52" placeholder="${shiftValue.value}" aria-label="Valor pago ${paymentId}" /></td>
     <td><input type="text" name="payment-note" class="pp-input w-full" placeholder="Observação" aria-label="Observação do pagamento ${paymentId}" /></td>
-    <td><button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Remover pagamento" aria-label="Remover pagamento ${paymentId}" data-remove-payment>
-      <pp-icon type="tools" name="delete" class="size-5"></pp-icon></button></td>`;
+    <td><div class="pp-shift-row-actions"></div></td>`;
+  row.dataset.paymentId = paymentId;
   paymentsBody.append(row);
+  setPaymentState(row, "new");
   syncPaymentValues();
   row.querySelector('input[name="payment-value"]').focus();
 }
 
+/* Estados da linha de pagamento:
+   new/editing → campos editáveis, botões Cancelar + Salvar;
+   saved       → campos só leitura, botões Remover + Editar. */
+const paymentFields = ["payment-date", "payment-value", "payment-note"];
+
+function paymentActionsHtml(state, id) {
+  if (state === "saved") {
+    return `
+      <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Remover pagamento" aria-label="Remover pagamento ${id}" data-remove-payment>
+        <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
+      </button>
+      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Editar pagamento" aria-label="Editar pagamento ${id}" data-edit-payment>
+        <pp-icon type="tools" name="edit" class="size-5"></pp-icon>
+      </button>`;
+  }
+  return `
+    <button type="button" class="pp-btn pp-btn--gray pp-btn--outline pp-btn--icon" title="Cancelar" aria-label="Cancelar ${state === "new" ? "novo pagamento" : "edição do pagamento"} ${id}" data-cancel-payment>
+      <pp-icon type="tools" name="cancel" class="size-5"></pp-icon>
+    </button>
+    <button type="button" class="pp-btn pp-btn--primary" title="Salvar" aria-label="Salvar pagamento ${id}" data-save-payment>
+      <pp-icon type="tools" name="save" monochrome="true" class="size-5"></pp-icon> Salvar
+    </button>`;
+}
+
+function setPaymentState(row, state) {
+  row.dataset.paymentState = state;
+  const readonly = state === "saved";
+  paymentFields.forEach((name) => {
+    const input = row.querySelector(`[name="${name}"]`);
+    input.readOnly = readonly;
+    input.tabIndex = readonly ? -1 : 0;
+  });
+  row.querySelector(".pp-shift-row-actions").innerHTML = paymentActionsHtml(state, row.dataset.paymentId);
+}
+
+function paymentSnapshot(row) {
+  return Object.fromEntries(paymentFields.map((name) => [name, row.querySelector(`[name="${name}"]`).value]));
+}
+
+/* Recria uma linha já salva (ao reabrir um plantão atualizado). */
+function restorePayment(payment) {
+  paymentId += 1;
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><input type="date" name="payment-date" class="pp-input w-52" aria-label="Data do pagamento ${paymentId}" /></td>
+    <td><input type="text" name="payment-value" class="pp-input w-52" aria-label="Valor pago ${paymentId}" /></td>
+    <td><input type="text" name="payment-note" class="pp-input w-full" placeholder="Observação" aria-label="Observação do pagamento ${paymentId}" /></td>
+    <td><div class="pp-shift-row-actions"></div></td>`;
+  row.dataset.paymentId = paymentId;
+  paymentFields.forEach((name) => {
+    row.querySelector(`[name="${name}"]`).value = payment[name] ?? "";
+  });
+  row.dataset.savedValue = payment["payment-value"] ?? "";
+  row.dataset.snapshot = JSON.stringify(payment);
+  paymentsBody.append(row);
+  setPaymentState(row, "saved");
+}
+
+function savePayment(row) {
+  const date = row.querySelector('[name="payment-date"]');
+  const value = row.querySelector('[name="payment-value"]');
+  date.required = true;
+  if (!date.reportValidity()) return;
+  if (!value.value.trim()) value.value = value.placeholder;
+  const wasNew = row.dataset.paymentState === "new";
+  row.dataset.savedValue = value.value;
+  row.dataset.snapshot = JSON.stringify(paymentSnapshot(row));
+  setPaymentState(row, "saved");
+  syncPaymentValues();
+  showShiftNotice(wasNew ? "Pagamento salvo." : "Pagamento atualizado.", "success");
+  row.querySelector("[data-edit-payment]").focus();
+}
+
+function editPayment(row) {
+  setPaymentState(row, "editing");
+  row.querySelector('[name="payment-value"]').focus();
+}
+
+function cancelPayment(row) {
+  if (row.dataset.paymentState === "new") {
+    row.remove();
+    syncPaymentValues();
+    shiftModal.querySelector("[data-shift-add-payment]").focus();
+    return;
+  }
+  const snapshot = JSON.parse(row.dataset.snapshot || "{}");
+  paymentFields.forEach((name) => {
+    row.querySelector(`[name="${name}"]`).value = snapshot[name] ?? "";
+  });
+  setPaymentState(row, "saved");
+  row.querySelector("[data-edit-payment]").focus();
+}
+
 shiftModal.querySelector("[data-shift-add-payment]").addEventListener("click", addPayment);
 paymentsBody.addEventListener("click", (event) => {
-  const button = event.target instanceof Element && event.target.closest("[data-remove-payment]");
-  if (!button) return;
-  button.closest("tr").remove();
-  syncPaymentValues();
-  shiftModal.querySelector("[data-shift-add-payment]").focus();
+  if (!(event.target instanceof Element)) return;
+  const row = event.target.closest("tr");
+  if (!row) return;
+  if (event.target.closest("[data-save-payment]")) savePayment(row);
+  else if (event.target.closest("[data-edit-payment]")) editPayment(row);
+  else if (event.target.closest("[data-cancel-payment]")) cancelPayment(row);
+  else if (event.target.closest("[data-remove-payment]")) {
+    row.remove();
+    syncPaymentValues();
+    shiftModal.querySelector("[data-shift-add-payment]").focus();
+  }
+});
+/* Enter num campo salva a linha; Esc cancela a edição (sem fechar o modal). */
+paymentsBody.addEventListener("keydown", (event) => {
+  if (!(event.target instanceof HTMLInputElement)) return;
+  const row = event.target.closest("tr");
+  if (!row || row.dataset.paymentState === "saved") return;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    savePayment(row);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    cancelPayment(row);
+  }
 });
 paymentsBody.addEventListener("input", syncPaymentValues);
 shiftModal.querySelector("[data-shift-placeholder]").addEventListener("click", (event) => {
@@ -773,24 +1019,27 @@ function shiftPreviewSection(title, value) {
 }
 
 function fillShiftPreview(card) {
-  const [weekday, index] = card.dataset.shiftEdit.split(":").map(Number);
-  const shift = exampleShifts[weekday]?.[index];
+  const shift = shiftForCard(card);
   if (!shift) return false;
   const date = new Date(`${card.dataset.shiftEditDate}T00:00:00`);
   const header = shiftPreviewSection(
     card.dataset.shiftEditSector,
-    `${new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).format(date)} · 19:00 às 07:00`
+    `${new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).format(date)} · ${shift.start} às ${shift.end}`
   );
   const sections = [
     header,
-    shiftPreviewSection("Profissional fixo", shift.name),
+    shiftPreviewSection("Profissional fixo", shift.fixedName || shift.name),
     shiftPreviewSection("Profissional de plantão", shift.name),
   ];
 
   const details = document.createElement("div");
   details.className = "pp-dialog-menu__section";
   const situation = document.createElement("span");
-  situation.innerHTML = "Situação: <strong class=\"pp-dialog-menu__value\">Designado</strong>";
+  situation.append("Situação: ");
+  const situationValue = document.createElement("strong");
+  situationValue.className = "pp-dialog-menu__value";
+  situationValue.textContent = shift.situation;
+  situation.append(situationValue);
   details.append(situation);
   const checkin = checkinStatus[shift.status];
   if (checkin) {

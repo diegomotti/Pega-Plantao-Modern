@@ -61,16 +61,16 @@
   <!--BREADCRUMB-->
 
   <div class="relative ml-auto flex items-center gap-[22px]">
-    <!-- success toast: logo à esquerda do ícone de busca -->
+    <!-- success toast (verde claro): logo à esquerda do ícone de busca -->
     <div class="pointer-events-none absolute top-1/2 right-[calc(100%+20px)] z-50 w-max -translate-y-1/2">
       <div
         id="toast"
         hidden
         role="status"
         aria-live="polite"
-        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md bg-green-700 px-4 py-3 text-[13px] font-medium text-white opacity-0 shadow-lg shadow-black/20 transition-all duration-200"
+        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-[13px] font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-200"
       >
-        <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>
+        <pp-icon type="ui" name="circleCheck" class="size-5 shrink-0 text-green-600" aria-hidden="true"></pp-icon>
         <span data-toast-text>Preferências salvas com sucesso.</span>
       </div>
     </div>
