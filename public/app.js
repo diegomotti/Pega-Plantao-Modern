@@ -200,6 +200,74 @@ document.addEventListener("click", (event) => {
   if (event.target instanceof Node && accountContainer && !accountContainer.contains(event.target)) closeAccountMenu();
 });
 
+/* ---------------------------------------------------------------- temas */
+/* Menu da conta › Temas abre #temas-modal (montado em app-shell.js). Escolher
+   uma opção já aplica o tema na página como prévia; "Salvar tema" grava no
+   localStorage e fechar sem salvar volta ao tema salvo. O tema é o atributo
+   data-pp-theme do <html> (sem atributo = Padrão); as cores estão em
+   src/input.css, seção "Temas". */
+const THEME_KEY = "pp-tema";
+const DEFAULT_THEME = "padrao";
+const themeModal = document.querySelector("#temas-modal");
+const themeForm = themeModal?.querySelector("[data-theme-form]");
+let themeSaved = false;
+
+function readSavedTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) || DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
+function applyTheme(theme) {
+  if (!theme || theme === DEFAULT_THEME) delete document.documentElement.dataset.ppTheme;
+  else document.documentElement.dataset.ppTheme = theme;
+}
+
+function openThemeModal() {
+  if (!themeModal || !themeForm) return;
+  const current = readSavedTheme();
+  const radio = themeForm.querySelector(`input[name="tema"][value="${current}"]`) ?? themeForm.querySelector('input[name="tema"]');
+  if (radio) radio.checked = true;
+  themeSaved = false;
+  themeModal.showModal();
+  radio?.focus();
+}
+
+accountMenu?.querySelector("[data-theme-open]")?.addEventListener("click", () => {
+  closeAccountMenu();
+  openThemeModal();
+});
+
+themeForm?.addEventListener("change", (event) => {
+  if (event.target instanceof HTMLInputElement && event.target.name === "tema") applyTheme(event.target.value);
+});
+
+themeForm?.addEventListener("submit", () => {
+  const theme = themeForm.querySelector('input[name="tema"]:checked')?.value ?? DEFAULT_THEME;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    /* sem localStorage o tema vale só até recarregar a página */
+  }
+  themeSaved = true;
+  applyTheme(theme);
+  showToast("Tema salvo com sucesso.");
+});
+
+themeModal?.querySelector("[data-theme-close]")?.addEventListener("click", () => themeModal.close());
+
+themeModal?.addEventListener("close", () => {
+  if (!themeSaved) applyTheme(readSavedTheme());
+  accountToggle?.focus();
+});
+
+/* Outra aba trocou o tema: acompanha. */
+window.addEventListener("storage", (event) => {
+  if (event.key === THEME_KEY && !themeModal?.open) applyTheme(event.newValue || DEFAULT_THEME);
+});
+
 document.addEventListener("focusin", (event) => {
   if (event.target instanceof Node && accountContainer && !accountContainer.contains(event.target)) closeAccountMenu();
 });
@@ -792,6 +860,7 @@ function setupSelect(root) {
       item.hidden = !match;
       if (match) count += 1;
     });
+    list.querySelectorAll(".pp-select-group").forEach((header) => (header.hidden = Boolean(term)));
     empty.hidden = count > 0;
     active = -1;
   };
@@ -809,6 +878,15 @@ function setupSelect(root) {
   const build = () => {
     list.replaceChildren(
       ...Array.from(select.options).map((option, index) => {
+        /* <option disabled data-select-group>Título</option> vira um cabeçalho
+           de grupo na lista (não é escolhível nem entra na navegação). */
+        if (option.hasAttribute("data-select-group")) {
+          const header = document.createElement("li");
+          header.className = "pp-select-group";
+          header.setAttribute("role", "presentation");
+          header.textContent = option.textContent.trim();
+          return header;
+        }
         const item = document.createElement("li");
         item.className = "pp-select-option";
         item.id = `${select.id}-option-${index}`;

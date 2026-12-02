@@ -129,17 +129,103 @@
 }
 
 @layer base {
+  /* -------------------------------------------------------------- Temas
+     Menu da conta › Temas (public/components/app-shell.js + app.js). O tema
+     é o atributo data-pp-theme do <html>; sem atributo vale o Padrão. Também
+     pode ir em qualquer elemento para pintar só aquele trecho (as miniaturas
+     do diálogo de temas usam isso).
+
+     O tema troca só a "moldura": logo, rail de módulos, ícones de menus,
+     diálogos e botões, botão preenchido padrão (.pp-btn), fundo da página,
+     cabeçalho/rodapé dos diálogos e os divisores do topbar e do rail.
+     Textos, checkboxes, cartões e estados (verde, vermelho…) não mudam.
+
+     --pp-theme-accent           cor principal (botão, ícone e item do rail)
+     --pp-theme-accent-hover     botão preenchido no hover
+     --pp-theme-accent-active    botão preenchido pressionado
+     --pp-theme-accent-selected  módulo selecionado do rail no hover
+     --pp-theme-soft             fundo suave (hover do rail e dos menus)
+     --pp-theme-soft-border      borda do rail no hover/aberto
+     --pp-theme-divider          divisores do topbar, rail e menus
+     --pp-theme-border           bordas de seção (barra do local e cabeçalho
+                                 da escala semanal)
+     --pp-theme-logo             cor do logo
+     --pp-theme-icon             cor principal dos ícones (#1678DC no SVG)
+     --pp-theme-surface          fundo base da página e dos diálogos
+     --pp-page-background        gradiente da página (e do header fixo) */
+  :root,
+  [data-pp-theme="padrao"] {
+    --pp-theme-accent: var(--pp-palette-primary-500);
+    --pp-theme-accent-hover: var(--pp-palette-primary-800);
+    --pp-theme-accent-active: var(--pp-palette-primary-400);
+    --pp-theme-accent-selected: var(--pp-palette-primary-600);
+    --pp-theme-soft: var(--pp-palette-primary-25);
+    --pp-theme-soft-border: var(--pp-palette-primary-200);
+    --pp-theme-divider: var(--pp-palette-primary-50);
+    --pp-theme-border: var(--pp-palette-cyan-200);
+    --pp-theme-logo: var(--pp-palette-primary-500);
+    --pp-theme-icon: var(--pp-palette-primary-500);
+    --pp-theme-surface: var(--pp-palette-cyan-50);
+    --pp-page-background:
+      radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(160deg, #f3fafd 0%, #edf7fc 42%, #e7f4fa 100%);
+  }
+
+  /* Cinza: paleta gray (cinza frio) e fundo neutro (secondary). */
+  [data-pp-theme="cinza"] {
+    --pp-theme-accent: var(--pp-palette-gray-600);
+    --pp-theme-accent-hover: var(--pp-palette-gray-800);
+    --pp-theme-accent-active: var(--pp-palette-gray-500);
+    --pp-theme-accent-selected: var(--pp-palette-gray-700);
+    --pp-theme-soft: var(--pp-palette-gray-50);
+    --pp-theme-soft-border: var(--pp-palette-gray-200);
+    --pp-theme-divider: var(--pp-palette-gray-100);
+    --pp-theme-border: var(--pp-palette-secondary-200);
+    --pp-theme-logo: var(--pp-palette-gray-700);
+    --pp-theme-icon: var(--pp-palette-gray-600);
+    --pp-theme-surface: var(--pp-palette-secondary-50);
+    --pp-page-background:
+      radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--pp-palette-secondary-50) 60%, #ffffff) 0%,
+        var(--pp-palette-secondary-50) 42%,
+        color-mix(in srgb, var(--pp-palette-secondary-100) 60%, #ffffff) 100%
+      );
+  }
+
+  /* Marinho: primary-900 como cor principal, neutros da paleta gray. */
+  [data-pp-theme="marinho"] {
+    --pp-theme-accent: var(--pp-palette-primary-900);
+    --pp-theme-accent-hover: var(--pp-palette-primary-800);
+    --pp-theme-accent-active: var(--pp-palette-primary-700);
+    --pp-theme-accent-selected: var(--pp-palette-primary-800);
+    --pp-theme-soft: var(--pp-palette-gray-50);
+    --pp-theme-soft-border: var(--pp-palette-gray-200);
+    --pp-theme-divider: var(--pp-palette-gray-100);
+    --pp-theme-border: var(--pp-palette-gray-200);
+    --pp-theme-logo: var(--pp-palette-primary-900);
+    --pp-theme-icon: var(--pp-palette-primary-900);
+    --pp-theme-surface: color-mix(in srgb, var(--pp-palette-gray-50) 60%, #ffffff);
+    --pp-page-background:
+      radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--pp-palette-gray-50) 40%, #ffffff) 0%,
+        color-mix(in srgb, var(--pp-palette-gray-50) 65%, #ffffff) 42%,
+        var(--pp-palette-gray-50) 100%
+      );
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     text-rendering: optimizeLegibility;
-    /* Também usado pelo header fixo (.pp-page-scroll), para emendar sem costura. */
-    --pp-page-background:
-      radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
-      linear-gradient(160deg, #f3fafd 0%, #edf7fc 42%, #e7f4fa 100%);
-    background-color: var(--pp-palette-cyan-50);
+    /* --pp-page-background vem do tema; também é usado pelo header fixo
+       (.pp-page-scroll), para emendar sem costura. */
+    background-color: var(--pp-theme-surface);
     background-image: var(--pp-page-background);
     background-attachment: fixed;
   }
@@ -208,7 +294,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background-color: var(--pp-palette-cyan-50);
+    background-color: var(--pp-theme-surface);
     background-image: var(--pp-page-background);
     background-attachment: fixed;
   }
@@ -232,22 +318,71 @@
     z-index: 20;
   }
 
+  /* ------------------------------------------------- logo e divisores */
+  /* Logo do topbar: o SVG (uma cor só) vira máscara e a cor vem do tema. */
+  .pp-logo {
+    display: block;
+    width: 192px;
+    aspect-ratio: 192 / 24;
+    background-color: var(--pp-theme-logo);
+    mask: url("/assets/logo.svg") center / contain no-repeat;
+  }
+
+  /* Divisor abaixo do topbar (antes h-px shrink-0 bg-primary-50). */
+  .pp-shell-divider {
+    @apply h-px shrink-0;
+    background-color: var(--pp-theme-divider);
+  }
+
+  /* Divisor do rail, que some em direção ao rodapé. */
+  .pp-shell-divider--vertical {
+    background-image: linear-gradient(to bottom, var(--pp-theme-divider), transparent);
+  }
+
+  /* Ícones do topbar, do rail, dos menus, dos diálogos, dos botões e do
+     botão de suporte ([data-help]) seguem o tema:
+     troca só a cor principal do SVG (#1678DC). Um color="…" explícito no
+     <pp-icon> continua valendo. */
+  :is(pp-app-header > header, .pp-sidebar-link, .pp-sidebar-menu, .pp-dialog-menu, .pp-dialog-menu__icon-trigger, .pp-modal, .pp-btn, [data-help]) pp-icon:not([color]) svg [fill="#1678dc" i] {
+    fill: var(--pp-theme-icon);
+  }
+
+  :is(pp-app-header > header, .pp-sidebar-link, .pp-sidebar-menu, .pp-dialog-menu, .pp-dialog-menu__icon-trigger, .pp-modal, .pp-btn, [data-help]) pp-icon:not([color]) svg [stroke="#1678dc" i] {
+    stroke: var(--pp-theme-icon);
+  }
+
   /* -------------------------------------------------------- rail (left) */
   .pp-sidebar-link {
-    @apply grid size-10 shrink-0 place-items-center rounded-full border border-primary-25 bg-white text-primary-500 transition-colors hover:border-primary-200 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+    @apply grid size-10 shrink-0 place-items-center rounded-full border bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
+    border-color: var(--pp-theme-soft);
+    color: var(--pp-theme-accent);
+    outline-color: var(--pp-theme-accent);
   }
 
-  .pp-sidebar-link[aria-current="page"] {
-    @apply border-primary-200 bg-primary-25;
+  @media (hover: hover) {
+    .pp-sidebar-link:hover {
+      border-color: var(--pp-theme-soft-border);
+      background-color: var(--pp-theme-soft);
+    }
   }
 
+  .pp-sidebar-link[aria-current="page"],
   .pp-sidebar-link[aria-expanded="true"] {
-    @apply border-primary-200 bg-primary-25;
+    border-color: var(--pp-theme-soft-border);
+    background-color: var(--pp-theme-soft);
   }
 
   .pp-sidebar-link--selected[aria-current="page"],
   .pp-sidebar-link--selected[aria-expanded="true"] {
-    @apply border-primary-500 bg-primary-500 hover:bg-primary-600;
+    border-color: var(--pp-theme-accent);
+    background-color: var(--pp-theme-accent);
+  }
+
+  @media (hover: hover) {
+    .pp-sidebar-link--selected:is([aria-current="page"], [aria-expanded="true"]):hover {
+      border-color: var(--pp-theme-accent);
+      background-color: var(--pp-theme-accent-selected);
+    }
   }
 
   .pp-sidebar-link--selected pp-icon {
@@ -266,7 +401,18 @@
   }
 
   .pp-sidebar-menu__item {
-    @apply flex min-h-12 items-center gap-2.5 border-b border-primary-50 px-2.5 py-2 text-[14px] leading-[18px] text-primary-500 transition-colors hover:bg-primary-25/50 focus-visible:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500;
+    @apply flex min-h-12 items-center gap-2.5 border-b px-2.5 py-2 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px];
+    border-color: var(--pp-theme-divider);
+    color: var(--pp-theme-accent);
+    outline-color: var(--pp-theme-accent);
+  }
+
+  .pp-sidebar-menu__item:hover {
+    background-color: color-mix(in srgb, var(--pp-theme-soft) 50%, transparent);
+  }
+
+  .pp-sidebar-menu__item:focus-visible {
+    background-color: var(--pp-theme-soft);
   }
 
   .pp-sidebar-menu__item:last-child {
@@ -286,7 +432,7 @@
   }
 
   .pp-dialog-menu {
-    @apply absolute top-[calc(100%+8px)] left-0 z-50 w-max min-w-50 max-w-[min(320px,calc(100vw-32px))] rounded-lg bg-white text-left text-[13px] leading-[18px] text-gray-700 shadow-2xl;
+    @apply absolute top-[calc(100%+8px)] left-0 z-50 w-max min-w-50 max-w-[min(320px,calc(100vw-32px))] rounded-lg bg-white text-left text-sm leading-5 text-gray-700 shadow-2xl;
   }
 
   .pp-dialog-menu[hidden] {
@@ -316,7 +462,8 @@
   }
 
   .pp-dialog-menu__section {
-    @apply flex flex-col gap-1.5 border-b border-primary-50 px-3 py-2.5;
+    @apply flex flex-col gap-1.5 border-b px-3 py-2.5;
+    border-color: var(--pp-theme-divider);
   }
 
   .pp-dialog-menu__section:last-child {
@@ -337,7 +484,8 @@
 
   /* Gatilho só com ícone (ex.: "i" de legenda); destacado enquanto aberto. */
   .pp-dialog-menu__icon-trigger {
-    @apply grid size-9 place-items-center rounded-full text-primary-500 transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500 aria-expanded:bg-cyan-100;
+    @apply grid size-9 place-items-center rounded-full transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500 aria-expanded:bg-cyan-100;
+    color: var(--pp-theme-accent);
   }
 
   .pp-dialog-menu__icon-trigger > pp-icon {
@@ -429,19 +577,129 @@
   /* Cabeçalho do calendário (período + dias) fica fixo no topo da área que
      rola, logo abaixo da barra do local. Usa o mesmo fundo da página para os
      cartões passarem por baixo sem aparecer. */
+  /* Barra do local (título + filtros) acima do calendário. */
+  .pp-weekly-place-bar {
+    border-bottom: 1px solid var(--pp-theme-border);
+  }
+
+  .pp-weekly-place-title {
+    @apply text-[15px] font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  /* ------------------------------------------- edição em massa (semanal) */
+  /* No modo, a barra do local vira 3 colunas: local | contador | ações. */
+  .pp-weekly-place-bar--mass {
+    @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center;
+  }
+
+  .pp-mass-edit-status {
+    @apply text-sm font-semibold tracking-wide whitespace-nowrap text-ink uppercase;
+  }
+
+  .pp-mass-edit-status strong {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-mass-edit-status span {
+    @apply font-medium text-muted;
+  }
+
+  .pp-mass-edit-actions {
+    @apply flex items-center justify-self-end gap-2.5;
+  }
+
+  /* Só o nome e o checkbox do setor ficam na coluna do setor. */
+  .pp-weekly-calendar--mass :is(.pp-weekly-outline-btn, .pp-weekly-restricted) {
+    @apply hidden;
+  }
+
+  .pp-weekly-sector-check:has(input:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* Checkbox ao lado do nome do profissional (decorativo: o card é o
+     controle, com role="checkbox" e aria-checked). */
+  .pp-weekly-shift .pp-weekly-shift-check {
+    @apply size-4 rounded-[4px];
+  }
+
+  .pp-weekly-shift .pp-weekly-shift-check > pp-icon {
+    @apply size-2.5;
+  }
+
+  .pp-weekly-calendar--mass .pp-weekly-shift > span:not(.pp-weekly-time, .pp-check) {
+    @apply min-w-0 flex-1;
+  }
+
+  .pp-weekly-shift[aria-checked="true"] {
+    @apply ring-1 ring-primary-500;
+  }
+
+  .pp-weekly-shift[aria-checked="true"] .pp-weekly-shift-check {
+    @apply border-primary-700 bg-primary-500;
+  }
+
+  .pp-weekly-shift[aria-checked="true"] .pp-weekly-shift-check > pp-icon {
+    @apply opacity-100;
+  }
+
+  /* Modal "Alterar plantões em massa": altura do conteúdo. */
+  .pp-modal.pp-mass-modal {
+    @apply max-w-240;
+    height: fit-content;
+  }
+
+  .pp-mass-hint {
+    @apply mb-5 text-[13.5px] leading-5 text-muted;
+  }
+
+  .pp-mass-duration {
+    @apply flex flex-wrap items-center gap-4;
+  }
+
+  /* Campo + vassoura ("manter os valores atuais", só quando alterado). */
+  .pp-mass-field {
+    @apply flex min-w-0 items-center gap-1.5;
+  }
+
+  .pp-mass-field > div.pp-field {
+    @apply min-w-0 flex-1;
+  }
+
+  .pp-shift-settings > .pp-mass-field {
+    @apply min-w-[220px] flex-1;
+  }
+
+  .pp-mass-field .pp-select:disabled {
+    @apply cursor-not-allowed bg-gray-50 text-gray-500;
+  }
+
+  .pp-mass-reset {
+    @apply grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
   .pp-weekly-header {
-    @apply sticky top-0 z-10 grid h-12 grid-cols-[220px_minmax(0,1fr)_32px] mt-2 border-b border-cyan-200;
-    background-color: var(--pp-palette-cyan-50);
+    @apply sticky top-0 z-10 grid h-12 grid-cols-[220px_minmax(0,1fr)_32px] mt-2;
+    border-bottom: 1px solid var(--pp-theme-border);
+    background-color: var(--pp-theme-surface);
     background-image: var(--pp-page-background);
     background-attachment: fixed;
   }
 
+  /* Mês (#weekly-month) e setas herdam a cor do tema. */
   .pp-weekly-period {
-    @apply flex items-center gap-2 text-[16px] text-primary-500;
+    @apply flex items-center gap-2 text-[16px];
+    color: var(--pp-theme-accent);
   }
 
   .pp-weekly-arrow {
-    @apply grid size-8 place-items-center rounded text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply grid size-8 place-items-center rounded focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-weekly-arrow:hover {
+    background-color: var(--pp-theme-soft);
   }
 
   .pp-weekly-header > .pp-weekly-arrow {
@@ -790,6 +1048,15 @@
     @apply size-4 shrink-0 rounded-full;
   }
 
+  /* Cabeçalho de grupo: <option disabled data-select-group>. */
+  .pp-select-group {
+    @apply border-t border-cyan-200 bg-gray-50/60 px-3.5 pt-2.5 pb-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase first:border-t-0;
+  }
+
+  .pp-select-group + .pp-select-option {
+    @apply border-t-0;
+  }
+
   .pp-select-option .pp-select-dot {
     @apply mr-2.5;
   }
@@ -853,13 +1120,15 @@
   }
 
   /* ------------------------------------------------------------- buttons */
+  /* O botão padrão (sem classe de cor) segue o tema; no Padrão continua
+     primary-500 / hover primary-800 / ativo primary-400. */
   .pp-btn {
-    --pp-btn-filled: var(--pp-palette-primary-500);
+    --pp-btn-filled: var(--pp-theme-accent);
     --pp-btn-filled-label: var(--pp-palette-white);
-    --pp-btn-filled-hover: var(--pp-palette-primary-800);
-    --pp-btn-filled-active: var(--pp-palette-primary-400);
-    --pp-btn-outline-label: var(--pp-palette-primary-500);
-    --pp-btn-outline-active: var(--pp-palette-primary-400);
+    --pp-btn-filled-hover: var(--pp-theme-accent-hover);
+    --pp-btn-filled-active: var(--pp-theme-accent-active);
+    --pp-btn-outline-label: var(--pp-theme-accent);
+    --pp-btn-outline-active: var(--pp-theme-accent-active);
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
     border: 1px solid currentColor;
     background: var(--pp-btn-filled);
@@ -1349,7 +1618,8 @@
      translúcido deixam ver a página atrás; só o cabeçalho a desfoca. O
      conteúdo tem fundo branco. */
   .pp-modal__header {
-    @apply flex min-h-20 shrink-0 items-center justify-between gap-4 border-b border-line bg-cyan-50/93 px-5 backdrop-blur-lg;
+    @apply flex min-h-20 shrink-0 items-center justify-between gap-4 border-b border-line px-5 backdrop-blur-lg;
+    background-color: color-mix(in srgb, var(--pp-theme-surface) 93%, transparent);
   }
 
   .pp-modal__close {
@@ -1361,7 +1631,108 @@
   }
 
   .pp-modal__footer {
-    @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line bg-cyan-50/93 px-5 py-3;
+    @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line px-5 py-3;
+    background-color: color-mix(in srgb, var(--pp-theme-surface) 93%, transparent);
+  }
+
+  /* --------------------------------------------------- diálogo de temas */
+  /* Diálogo menor, com a altura do conteúdo. */
+  .pp-modal--compact {
+    @apply max-w-170;
+    /* fit-content: com height auto o <dialog> (fixo, inset 0) ocupa a tela. */
+    height: fit-content;
+  }
+
+  .pp-theme-grid {
+    @apply grid grid-cols-3 gap-4 max-sm:grid-cols-2;
+  }
+
+  /* Cada opção tem data-pp-theme, então var(--pp-theme-*) aqui dentro já são
+     as cores do tema que ela representa. */
+  .pp-theme-option {
+    @apply flex cursor-pointer flex-col gap-2.5;
+  }
+
+  .pp-theme-preview {
+    @apply flex h-28 flex-col overflow-hidden rounded-xl border border-line transition-shadow;
+    background-color: var(--pp-theme-surface);
+    background-image: var(--pp-page-background);
+  }
+
+  .pp-theme-option:hover .pp-theme-preview {
+    @apply shadow-md;
+  }
+
+  .pp-theme-option:has(input:checked) .pp-theme-preview {
+    border-color: var(--pp-theme-accent);
+    box-shadow: 0 0 0 1px var(--pp-theme-accent);
+  }
+
+  .pp-theme-option:has(input:focus-visible) .pp-theme-preview {
+    @apply outline-2 outline-offset-2;
+    outline-color: var(--pp-theme-accent);
+  }
+
+  .pp-theme-preview__top {
+    @apply flex h-6 shrink-0 items-center px-2.5;
+  }
+
+  .pp-theme-preview__logo {
+    width: 72px;
+  }
+
+  .pp-theme-preview__divider {
+    @apply h-px shrink-0;
+    background-color: var(--pp-theme-divider);
+  }
+
+  .pp-theme-preview__body {
+    @apply flex min-h-0 flex-1 gap-2.5 py-2 pr-2.5;
+  }
+
+  .pp-theme-preview__rail {
+    @apply flex w-7 shrink-0 flex-col items-center gap-1.5 border-r;
+    border-image: linear-gradient(to bottom, var(--pp-theme-divider), transparent) 1;
+  }
+
+  .pp-theme-preview__rail i {
+    @apply size-3.5 rounded-full border bg-white;
+    border-color: var(--pp-theme-soft-border);
+  }
+
+  i.pp-theme-preview__dot--active {
+    border-color: var(--pp-theme-accent);
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-theme-preview__panel {
+    @apply flex min-w-0 flex-1 flex-col gap-1.5 rounded-md border border-line bg-white p-2;
+  }
+
+  .pp-theme-preview__panel i {
+    @apply h-1.5 rounded-full bg-gray-100;
+  }
+
+  .pp-theme-preview__panel i:nth-child(2) {
+    @apply w-3/4;
+  }
+
+  .pp-theme-preview__panel i:nth-child(3) {
+    @apply w-1/2;
+  }
+
+  .pp-theme-preview__panel b {
+    @apply mt-auto h-2.5 w-10 self-center rounded-sm;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-theme-option__name {
+    @apply flex items-center gap-2 text-[15px] font-medium text-ink;
+  }
+
+  .pp-theme-option .pp-check:has(input:checked) {
+    border-color: var(--pp-theme-accent);
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-shift-modal {

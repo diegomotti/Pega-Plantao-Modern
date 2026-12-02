@@ -23,12 +23,27 @@
         <pp-app-sidebar></pp-app-sidebar>
 
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala semanal">
-          <div class="relative z-20 flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-cyan-200 py-2">
+          <div class="pp-weekly-place-bar relative z-20 flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 py-2" data-place-bar>
             <div>
-              <h1 id="weekly-place-title" class="text-[15px] font-medium text-primary-500">HMPP - Hospital e Maternidade Pega Plantão</h1>
+              <h1 id="weekly-place-title" class="pp-weekly-place-title">HMPP - Hospital e Maternidade Pega Plantão</h1>
               <p class="text-[11px] text-muted">Escala ilustrativa · dados de exemplo</p>
             </div>
-            <div class="flex items-center gap-2.5">
+            <!-- Edição em massa: contador no centro e ações à direita (só no modo) -->
+            <p class="pp-mass-edit-status" aria-live="polite" data-mass-edit-status hidden>
+              Plantões selecionados <strong data-mass-edit-count>0</strong> / <span data-mass-edit-total>0</span>
+            </p>
+            <div class="pp-mass-edit-actions" data-mass-edit-actions hidden>
+              <button type="button" class="pp-btn pp-btn--outline py-2" data-mass-edit-cancel>
+                <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Cancelar
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline py-2" data-mass-edit-clear disabled>
+                <pp-icon type="tools" name="clear" class="size-4"></pp-icon>Limpar seleção
+              </button>
+              <button type="button" class="pp-btn py-2" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
+                <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Alterar selecionados
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5" data-weekly-controls>
               <div class="relative">
                 <label for="sector-search" class="pp-select-label">Setor</label>
                 <input id="sector-search" type="search" placeholder="Digite o nome do setor" class="pp-input w-50" />
@@ -70,6 +85,9 @@
                   </div>
                 </div>
               </div>
+              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" aria-pressed="false" data-mass-edit-toggle>
+                <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
+              </button>
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
                 <button type="button" class="pp-dialog-menu__icon-trigger" aria-label="Legenda: Tipos de Plantão" aria-expanded="false" aria-controls="service-type-index" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
@@ -152,6 +170,116 @@
     </button>
 
     <!-- shift modal: "Criar Plantão" (+ de um dia) e "Alterar Plantão" (clique num cartão) -->
+    <!-- Edição em massa: "Alterar selecionados" na barra do local -->
+    <dialog id="mass-shift-modal" class="pp-modal pp-mass-modal" aria-labelledby="mass-shift-title" aria-describedby="mass-shift-count">
+      <form id="mass-shift-form" class="pp-modal__layout">
+        <div class="pp-modal__header pp-shift-header">
+          <div class="pp-shift-title-group">
+            <pp-icon type="services" name="duty" class="size-8"></pp-icon>
+            <div>
+              <h2 id="mass-shift-title" class="pp-shift-title font-red-hat-display">Alterar plantões em massa</h2>
+              <p id="mass-shift-count" class="text-[13px] font-medium text-muted" data-mass-modal-count></p>
+            </div>
+          </div>
+          <div class="pp-shift-header-actions">
+            <button type="submit" class="pp-btn">
+              <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Atualizar plantões
+            </button>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-mass-modal-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-modal__body scrollbar-slim">
+          <p class="pp-mass-hint">Cada lista mostra primeiro os valores dos plantões selecionados. Campos com "Diferentes…" mantêm o valor de cada plantão; escolha um valor para aplicá-lo a todos.</p>
+          <section class="pp-shift-section">
+            <h3>Configure o Setor, Tipo e Valor:</h3>
+            <div class="pp-shift-box pp-shift-settings">
+              <div class="pp-mass-field" data-mass-field="sector">
+                    <div class="pp-field">
+                      <label for="mass-sector" class="pp-select-label">Setor</label>
+                      <select id="mass-sector" name="sector" class="pp-select" disabled title="Mover plantões entre setores ainda não está disponível."></select>
+                    </div>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Setor" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              <div class="pp-mass-field" data-mass-field="type">
+                    <div class="pp-field">
+                      <label for="mass-type" class="pp-select-label">Tipo</label>
+                      <select id="mass-type" name="type" class="pp-select" data-color-select></select>
+                    </div>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Tipo" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+            </div>
+          </section>
+          <section class="pp-shift-section">
+            <h3>Informe a duração em dias e horas:</h3>
+            <div class="pp-shift-box pp-mass-duration">
+              <div class="pp-mass-field" data-mass-field="start">
+                    <label class="pp-field w-24"><span>Início</span><input id="mass-start" name="start" type="text" autocomplete="off" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 19:00" /></label>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Início" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              <div class="pp-mass-field" data-mass-field="end">
+                    <label class="pp-field w-24"><span>Fim</span><input id="mass-end" name="end" type="text" autocomplete="off" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Use o formato 19:00" /></label>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Fim" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              <label class="pp-field w-24"><span>Duração</span><input id="mass-duration" type="text" readonly tabindex="-1" /></label>
+              <div class="pp-mass-field" data-mass-field="value">
+                    <label class="pp-field w-28"><span>Valor (R$)</span><input id="mass-value" name="value" type="text" autocomplete="off" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" title="Use um número, ex.: 1250,00" /></label>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Valor" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              <label class="pp-field w-40"><span>Data</span><input id="mass-date" type="text" readonly tabindex="-1" title="A data de cada plantão não muda na edição em massa." /></label>
+            </div>
+          </section>
+          <section class="pp-shift-section">
+            <h3>Selecione o(s) profissional(is) para estes plantões:</h3>
+            <div class="pp-shift-box pp-shift-professionals">
+              <div class="pp-shift-professional-row">
+                <div class="pp-mass-field flex-1" data-mass-field="fixedName">
+                    <div class="pp-field">
+                      <label for="mass-fixed-professional" class="pp-select-label">Profissional fixo</label>
+                      <select id="mass-fixed-professional" name="fixed-professional" class="pp-select"></select>
+                    </div>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Profissional fixo" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+                <div class="pp-mass-field w-60" data-mass-field="situation">
+                    <div class="pp-field">
+                      <label for="mass-situation" class="pp-select-label">Situação</label>
+                      <select id="mass-situation" name="situation" class="pp-select"></select>
+                    </div>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Situação" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              </div>
+              <div class="pp-shift-professional-row">
+                <div class="pp-mass-field flex-1" data-mass-field="name">
+                    <div class="pp-field">
+                      <label for="mass-professional" class="pp-select-label">Profissional de plantão</label>
+                      <select id="mass-professional" name="shift-professional" class="pp-select"></select>
+                    </div>
+                    <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Profissional de plantão" data-mass-reset hidden>
+                      <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
+                    </button>
+                  </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="create-shift-modal" class="pp-modal pp-shift-modal" aria-labelledby="create-shift-title">
       <form id="create-shift-form" class="pp-modal__layout">
         <div class="pp-modal__header pp-shift-header">
@@ -185,8 +313,8 @@
             <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
               <pp-icon type="services" name="exit" class="size-5" tone="solid" color="secondary"></pp-icon>
             </button>
-            <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Limpar campos" aria-label="Limpar formulário" data-shift-reset data-create-only>
-              <pp-icon type="tools" name="back" class="size-5" tone="solid" color="secondary"></pp-icon>
+            <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" title="Limpar campos" aria-label="Limpar campos" data-shift-reset data-create-only>
+              <pp-icon type="tools" name="clear" class="size-5" tone="solid" color="secondary"></pp-icon><span>Limpar campos</span>
             </button>
             <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Excluir plantão" aria-label="Excluir plantão" data-shift-delete data-edit-only hidden>
               <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
