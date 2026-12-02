@@ -186,6 +186,9 @@ function renderWeeklySchedule() {
       add.dataset.shiftSector = sector;
       add.setAttribute("aria-label", `Adicionar plantão em ${date.toLocaleDateString("pt-BR")}, ${sector}`);
       add.innerHTML = '<pp-icon type="services" name="add" class="size-5"></pp-icon>';
+      /* Na edição em massa não se cria plantão: o "+" fica desabilitado. */
+      add.disabled = massEdit;
+      if (massEdit) add.title = "Saia da edição em massa para criar plantões";
       column.append(add);
       const weekday = (date.getDay() + 6) % 7;
       const orderByType = document.querySelector('input[name="weekly-order"]:checked')?.value === "type";
@@ -749,7 +752,7 @@ document.querySelector("main").addEventListener("click", (event) => {
     return;
   }
   const add = event.target.closest("[data-shift-date]");
-  if (add) {
+  if (add && !add.disabled && !massEdit) {
     prepareShiftForm("create");
     shiftDate.value = add.dataset.shiftDate;
     shiftSector.value = add.dataset.shiftSector;
