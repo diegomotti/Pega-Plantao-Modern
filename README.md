@@ -162,9 +162,12 @@ O atributo nativo `disabled` aplica o estado desabilitado.
 ```
 
 As cores seguem as variáveis de paleta usadas no catálogo, que podem diferir dos
-tokens semânticos de botão. Diferentemente da prévia do catálogo, o estilo
-`text` usa fundo transparente e a cor do estilo `outline`. Algumas combinações
-claras, como `white` e `secondary` em `outline`, exigem fundo escuro.
+tokens semânticos de botão. A exceção é `secondary`, que usa os tokens
+`pp-color-button-secondary-*` como o componente do Figma: preenchido `#777777`
+com texto branco; `outline` com borda `#777777` e texto `#4E4E4E`, para fundos
+claros. Diferentemente da prévia do catálogo, o estilo `text` usa fundo
+transparente e a cor do estilo `outline`. O `white` em `outline` exige fundo
+escuro ou colorido.
 
 ### Seletores
 

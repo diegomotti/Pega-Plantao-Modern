@@ -18,6 +18,7 @@
     --color-cyan-100: var(--pp-palette-cyan-100);
     --color-cyan-200: var(--pp-palette-cyan-200);
     --color-cyan-300: var(--pp-palette-cyan-300);
+    --color-cyan-500: var(--pp-palette-cyan-500);
     --color-gray-50: var(--pp-palette-gray-50);
     --color-gray-100: var(--pp-palette-gray-100);
     --color-gray-200: var(--pp-palette-gray-200);
@@ -64,6 +65,7 @@
     --color-primary-700: var(--pp-palette-primary-700);
     --color-primary-900: var(--pp-palette-primary-900);
     --color-secondary-200: var(--pp-palette-secondary-200);
+    --color-secondary-500: var(--pp-palette-secondary-500);
     --color-tertiary-50: var(--pp-palette-tertiary-50);
     --color-tertiary-500: var(--pp-palette-tertiary-500);
     --color-tertiary-700: var(--pp-palette-tertiary-700);
@@ -568,6 +570,9 @@
   }
   .self-start {
     align-self: flex-start;
+  }
+  .overflow-auto {
+    overflow: auto;
   }
   .overflow-x-auto {
     overflow-x: auto;
@@ -1854,6 +1859,9 @@
     min-width: calc(var(--spacing) * 262);
   }
   .pp-weekly-header {
+    position: sticky;
+    top: 0px;
+    z-index: 10;
     margin-top: calc(var(--spacing) * 2);
     display: grid;
     height: calc(var(--spacing) * 12);
@@ -1861,6 +1869,9 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--color-cyan-200);
+    background-color: var(--pp-palette-cyan-50);
+    background-image: var(--pp-page-background);
+    background-attachment: fixed;
   }
   .pp-weekly-period {
     display: flex;
@@ -2734,15 +2745,16 @@
     --pp-btn-outline-label: var(--pp-palette-primary-300);
   }
   .pp-btn--secondary {
-    --pp-btn-filled: var(--pp-palette-secondary-100);
-    --pp-btn-filled-label: var(--pp-palette-black);
-    --pp-btn-filled-hover: var(--pp-palette-secondary-200);
-    --pp-btn-filled-active: var(--pp-palette-secondary-200);
-    --pp-btn-outline-label: var(--pp-palette-white);
-    --pp-btn-outline-active: var(--pp-palette-white);
-    @supports (color: color-mix(in lab, red, red)) {
-      --pp-btn-outline-active: color-mix(in srgb, var(--pp-palette-white) 70%, transparent);
-    }
+    --pp-btn-filled: var(--pp-color-button-secondary-filled-background);
+    --pp-btn-filled-label: var(--pp-color-button-secondary-filled-label);
+    --pp-btn-filled-hover: var(--pp-palette-secondary-700);
+    --pp-btn-filled-active: var(--pp-palette-secondary-600);
+    --pp-btn-outline-label: var(--pp-color-button-secondary-outline-label);
+    --pp-btn-outline-stroke: var(--pp-color-button-secondary-outline-stroke);
+    --pp-btn-outline-active: var(--pp-palette-secondary-500);
+  }
+  .pp-btn--secondary:not(.pp-btn--outline, .pp-btn--text) {
+    border-color: var(--pp-color-button-secondary-filled-stroke);
   }
   .pp-btn--tertiary {
     --pp-btn-filled: var(--pp-palette-tertiary-500);
@@ -2797,13 +2809,62 @@
     color: var(--pp-btn-outline-label);
   }
   .pp-btn--outline {
-    border: 1px solid currentColor;
+    border: 1px solid var(--pp-btn-outline-stroke, currentColor);
   }
   .pp-btn pp-icon[monochrome="true"] svg :is([fill="white"], [fill="#fff"], [fill="#FFF"], [fill="#ffffff"], [fill="#FFFFFF"]) {
     fill: currentColor;
   }
   .pp-btn pp-icon[monochrome="true"] svg :is([stroke="white"], [stroke="#fff"], [stroke="#FFF"], [stroke="#ffffff"], [stroke="#FFFFFF"]) {
     stroke: currentColor;
+  }
+  pp-icon[color] {
+    --pp-icon-color: currentColor;
+    color: var(--pp-icon-color);
+  }
+  pp-icon[color="primary"] {
+    --pp-icon-color: var(--color-primary-500);
+  }
+  pp-icon[color="secondary"] {
+    --pp-icon-color: var(--color-secondary-500);
+  }
+  pp-icon[color="tertiary"] {
+    --pp-icon-color: var(--color-tertiary-500);
+  }
+  pp-icon[color="cyan"] {
+    --pp-icon-color: var(--color-cyan-500);
+  }
+  pp-icon[color="gray"] {
+    --pp-icon-color: var(--color-gray-500);
+  }
+  pp-icon[color="green"] {
+    --pp-icon-color: var(--color-green-500);
+  }
+  pp-icon[color="red"] {
+    --pp-icon-color: var(--color-red-500);
+  }
+  pp-icon[color="white"] {
+    --pp-icon-color: var(--pp-palette-white);
+  }
+  pp-icon[color="black"] {
+    --pp-icon-color: var(--pp-palette-black);
+  }
+  pp-icon[color] svg [fill="#1678dc" i] {
+    fill: var(--pp-icon-color);
+  }
+  pp-icon[color] svg [stroke="#1678dc" i] {
+    stroke: var(--pp-icon-color);
+  }
+  pp-icon[color]:is([monochrome]:not([monochrome="false"]), [data-monochrome]:not([data-monochrome="false"])) svg :is([fill="white" i], [fill="#fff" i], [fill="#ffffff" i]) {
+    fill: var(--pp-icon-color);
+  }
+  pp-icon[color]:is([monochrome]:not([monochrome="false"]), [data-monochrome]:not([data-monochrome="false"])) svg :is([stroke="white" i], [stroke="#fff" i], [stroke="#ffffff" i]) {
+    stroke: var(--pp-icon-color);
+  }
+  pp-icon[color][tone="solid"] svg [fill]:not([fill="none"]) {
+    fill: var(--pp-icon-color);
+  }
+  pp-icon[color][tone="solid"] svg [stroke]:not([stroke="none"]) {
+    stroke: var(--pp-icon-color);
   }
   .pp-btn--outline:not(:disabled):hover, .pp-btn--text:not(:disabled):hover {
     background: var(--pp-btn-outline-label);
@@ -3291,10 +3352,7 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--color-line);
-    background-color: var(--color-cyan-50);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-cyan-50) 93%, transparent);
-    }
+    background-color: cyan-50/93;
     padding-inline: calc(var(--spacing) * 5);
     --tw-backdrop-blur: blur(var(--blur-lg));
     -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );

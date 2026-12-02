@@ -22,8 +22,8 @@
       <div class="relative flex min-h-0 flex-1">
         <pp-app-sidebar></pp-app-sidebar>
 
-        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-4 pb-6 lg:pr-7 lg:pl-7" aria-label="Escala semanal">
-          <div class="flex min-h-[56px] flex-wrap items-center justify-between gap-3 border-b border-cyan-200 py-2">
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala semanal">
+          <div class="relative z-20 flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-cyan-200 py-2">
             <div>
               <h1 id="weekly-place-title" class="text-[15px] font-medium text-primary-500">HMPP - Hospital e Maternidade Pega Plantão</h1>
               <p class="text-[11px] text-muted">Escala ilustrativa · dados de exemplo</p>
@@ -84,7 +84,7 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto scrollbar-slim" tabindex="0" aria-label="Calendário semanal, role horizontalmente para ver todos os dias">
+          <div class="min-h-0 flex-1 overflow-auto scrollbar-slim pb-6" tabindex="0" aria-label="Calendário semanal, role para ver todos os setores e dias">
             <div class="pp-weekly-calendar">
               <div class="pp-weekly-header">
                 <div class="pp-weekly-period">
@@ -182,11 +182,11 @@
               Profissional(is)
             </label>
             <span>Opções:</span>
-            <button type="button" class="pp-btn pp-btn--tertiary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
-              <pp-icon type="services" name="exit" monochrome="true" class="size-5"></pp-icon>
+            <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
+              <pp-icon type="services" name="exit" class="size-5" tone="solid" color="secondary"></pp-icon>
             </button>
             <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Limpar campos" aria-label="Limpar formulário" data-shift-reset data-create-only>
-              <pp-icon type="tools" name="back" class="size-5"></pp-icon>
+              <pp-icon type="tools" name="back" class="size-5" tone="solid" color="secondary"></pp-icon>
             </button>
             <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Excluir plantão" aria-label="Excluir plantão" data-shift-delete data-edit-only hidden>
               <pp-icon type="tools" name="delete" class="size-5"></pp-icon>

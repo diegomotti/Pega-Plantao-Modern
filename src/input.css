@@ -426,8 +426,14 @@
     @apply min-w-262;
   }
 
+  /* Cabeçalho do calendário (período + dias) fica fixo no topo da área que
+     rola, logo abaixo da barra do local. Usa o mesmo fundo da página para os
+     cartões passarem por baixo sem aparecer. */
   .pp-weekly-header {
-    @apply grid h-12 grid-cols-[220px_minmax(0,1fr)_32px] mt-2 border-b border-cyan-200;
+    @apply sticky top-0 z-10 grid h-12 grid-cols-[220px_minmax(0,1fr)_32px] mt-2 border-b border-cyan-200;
+    background-color: var(--pp-palette-cyan-50);
+    background-image: var(--pp-page-background);
+    background-attachment: fixed;
   }
 
   .pp-weekly-period {
@@ -876,13 +882,22 @@
     --pp-btn-outline-label: var(--pp-palette-primary-300);
   }
 
+  /* Secundário segue os tokens do DS (Figma pp-button-instance e Lumen
+     pp-color-button-secondary-*): preenchido #777 com texto branco;
+     contorno com borda #777 e texto #4E4E4E. Para botões sobre fundos
+     escuros ou coloridos, use .pp-btn--white. */
   .pp-btn--secondary {
-    --pp-btn-filled: var(--pp-palette-secondary-100);
-    --pp-btn-filled-label: var(--pp-palette-black);
-    --pp-btn-filled-hover: var(--pp-palette-secondary-200);
-    --pp-btn-filled-active: var(--pp-palette-secondary-200);
-    --pp-btn-outline-label: var(--pp-palette-white);
-    --pp-btn-outline-active: color-mix(in srgb, var(--pp-palette-white) 70%, transparent);
+    --pp-btn-filled: var(--pp-color-button-secondary-filled-background);
+    --pp-btn-filled-label: var(--pp-color-button-secondary-filled-label);
+    --pp-btn-filled-hover: var(--pp-palette-secondary-700);
+    --pp-btn-filled-active: var(--pp-palette-secondary-600);
+    --pp-btn-outline-label: var(--pp-color-button-secondary-outline-label);
+    --pp-btn-outline-stroke: var(--pp-color-button-secondary-outline-stroke);
+    --pp-btn-outline-active: var(--pp-palette-secondary-500);
+  }
+
+  .pp-btn--secondary:not(.pp-btn--outline, .pp-btn--text) {
+    border-color: var(--pp-color-button-secondary-filled-stroke);
   }
 
   .pp-btn--tertiary {
@@ -942,8 +957,10 @@
     color: var(--pp-btn-outline-label);
   }
 
+  /* A borda do contorno usa a cor do texto, a menos que o estilo defina
+     --pp-btn-outline-stroke (ex.: secundário, borda #777 e texto #4E4E4E). */
   .pp-btn--outline {
-    border: 1px solid currentColor;
+    border: 1px solid var(--pp-btn-outline-stroke, currentColor);
   }
 
   /* Ícones monocromáticos (brancos) dentro de botões seguem a cor do texto:
@@ -954,6 +971,52 @@
 
   .pp-btn pp-icon[monochrome="true"] svg :is([stroke="white"], [stroke="#fff"], [stroke="#FFF"], [stroke="#ffffff"], [stroke="#FFFFFF"]) {
     stroke: currentColor;
+  }
+
+  /* Cor do ícone a partir das cores do DS: <pp-icon ... color="secondary">.
+     Valores: primary, secondary, tertiary, cyan, gray, green, red, white,
+     black — ou "custom" com style="--pp-icon-color: …" para qualquer cor.
+     Troca só a cor principal do SVG (#1678DC, ou o branco das variantes
+     monocromáticas) e mantém os detalhes coloridos (alertas em vermelho,
+     avisos em amarelo). Com tone="solid" o ícone inteiro fica numa cor só.
+     Os glifos type="ui" já usam currentColor e seguem a mesma cor. */
+  pp-icon[color] {
+    --pp-icon-color: currentColor;
+    color: var(--pp-icon-color);
+  }
+
+  pp-icon[color="primary"] { --pp-icon-color: var(--color-primary-500); }
+  pp-icon[color="secondary"] { --pp-icon-color: var(--color-secondary-500); }
+  pp-icon[color="tertiary"] { --pp-icon-color: var(--color-tertiary-500); }
+  pp-icon[color="cyan"] { --pp-icon-color: var(--color-cyan-500); }
+  pp-icon[color="gray"] { --pp-icon-color: var(--color-gray-500); }
+  pp-icon[color="green"] { --pp-icon-color: var(--color-green-500); }
+  pp-icon[color="red"] { --pp-icon-color: var(--color-red-500); }
+  pp-icon[color="white"] { --pp-icon-color: var(--pp-palette-white); }
+  pp-icon[color="black"] { --pp-icon-color: var(--pp-palette-black); }
+
+  pp-icon[color] svg [fill="#1678dc" i] {
+    fill: var(--pp-icon-color);
+  }
+
+  pp-icon[color] svg [stroke="#1678dc" i] {
+    stroke: var(--pp-icon-color);
+  }
+
+  pp-icon[color]:is([monochrome]:not([monochrome="false"]), [data-monochrome]:not([data-monochrome="false"])) svg :is([fill="white" i], [fill="#fff" i], [fill="#ffffff" i]) {
+    fill: var(--pp-icon-color);
+  }
+
+  pp-icon[color]:is([monochrome]:not([monochrome="false"]), [data-monochrome]:not([data-monochrome="false"])) svg :is([stroke="white" i], [stroke="#fff" i], [stroke="#ffffff" i]) {
+    stroke: var(--pp-icon-color);
+  }
+
+  pp-icon[color][tone="solid"] svg [fill]:not([fill="none"]) {
+    fill: var(--pp-icon-color);
+  }
+
+  pp-icon[color][tone="solid"] svg [stroke]:not([stroke="none"]) {
+    stroke: var(--pp-icon-color);
   }
 
   .pp-btn--outline:not(:disabled):hover,
