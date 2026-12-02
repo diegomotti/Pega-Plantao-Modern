@@ -669,7 +669,8 @@ function updateShiftDuration() {
   const start = document.querySelector("#shift-start-time").value;
   const end = document.querySelector("#shift-end-time").value;
   const duration = document.querySelector("#shift-duration");
-  if (!start || !end) {
+  const isTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+  if (!isTime(start) || !isTime(end)) {
     duration.value = "";
     return;
   }
