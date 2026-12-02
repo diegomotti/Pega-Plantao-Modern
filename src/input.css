@@ -2100,10 +2100,21 @@
   }
 
   .pp-shift-skills :is(th, td):not(:first-child) {
-    @apply w-[25%] text-center;
+    @apply text-center;
   }
 
-  .pp-shift-skills th [data-skills-name] {
+  /* Fixo + de plantão: 25% cada. Na edição em massa podem vir mais
+     profissionais: as colunas dividem o espaço e a habilidade não espreme. */
+  .pp-shift-skills:not(:has(th:nth-child(4))) :is(th, td):not(:first-child) {
+    @apply w-[25%];
+  }
+
+  .pp-shift-skills :is(th, td):first-child {
+    @apply min-w-48;
+  }
+
+  /* Nome do profissional abaixo do papel ("Profissional fixo"). */
+  .pp-shift-skills th > span {
     @apply block text-sm font-semibold text-primary-500;
   }
 
