@@ -406,12 +406,102 @@ function updateMassDuration() {
   output.value = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+/* Abas Detalhes, Produtividade e Anunciar: os valores vêm do formulário
+   salvo de cada plantão (shift.form, o mesmo do "Alterar Plantão"). */
+const MASS_FORM_FIELDS = {
+  otherInfo: "other-info",
+  internalNote: "internal-note",
+  exams: "productivity-exams",
+  displacement: "productivity-displacement",
+  announce: "announce",
+};
+const massAnnounceToggle = massForm.querySelector("#mass-announce");
+const massAnnounceFields = massForm.querySelector("#mass-announce-fields");
+const massAnnounceSearch = massForm.querySelector("#mass-announce-search");
+const massAnnounceList = massForm.querySelector("#mass-announce-list");
+massAnnounceList.innerHTML = document.querySelector("#shift-announce-list").innerHTML;
+
+const formOf = (item) => item.shift.form || {};
+const massGroupInputs = () => [...massAnnounceList.querySelectorAll("input:not([data-announce-all])")];
+
+/* Controles de um campo (o "Todos" e a busca são derivados, ficam de fora). */
+function massFieldControls(wrapper) {
+  return [...wrapper.querySelectorAll("select[name], textarea[name], input[name]:not([type='search']):not([readonly]):not([data-announce-all])")];
+}
+
+/* Checkbox: "true", "false" ou "mixed" (marcado pela metade = diferentes). */
+const controlState = (control) =>
+  control.type === "checkbox" ? (control.indeterminate ? "mixed" : String(control.checked)) : control.value;
+
+function setControlState(control, state) {
+  if (control.type === "checkbox") {
+    control.checked = state === "true";
+    control.indeterminate = state === "mixed";
+  } else {
+    control.value = state;
+  }
+}
+
+function fillMassText(control, values, mixedPlaceholder) {
+  const present = [...new Set(values)];
+  control.value = present.length > 1 ? "" : present[0];
+  control.placeholder = present.length > 1 ? mixedPlaceholder : "";
+  control.dataset.initial = control.value;
+}
+
+function fillMassCheck(input, values) {
+  const all = values.every(Boolean);
+  input.checked = all;
+  input.indeterminate = !all && values.some(Boolean);
+  input.dataset.initial = controlState(input);
+}
+
+function syncMassAnnounce() {
+  massAnnounceFields.disabled = !(massAnnounceToggle.checked || massAnnounceToggle.indeterminate);
+}
+
 function syncMassResets() {
   massForm.querySelectorAll("[data-mass-field]").forEach((wrapper) => {
-    const control = wrapper.querySelector("select, input");
-    wrapper.querySelector("[data-mass-reset]").hidden = control.value === control.dataset.initial;
+    wrapper.querySelector("[data-mass-reset]").hidden = massFieldControls(wrapper).every(
+      (control) => controlState(control) === control.dataset.initial
+    );
   });
 }
+
+function renderMassSkills() {
+  const names = (name) => {
+    const value = massControl(name).value;
+    return value ? [value] : uniqueValues(name).filter(Boolean);
+  };
+  renderSkillsTable(
+    massModal,
+    [
+      { role: "Profissional fixo", names: names("fixedName") },
+      { role: "Profissional de plantão", names: names("name") },
+    ],
+    "Os plantões selecionados não têm profissionais para comparar."
+  );
+}
+
+function selectMassSection(section) {
+  massModal.querySelectorAll("[data-shift-section]").forEach((button) => {
+    if (button.dataset.shiftSection === section) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  massModal.querySelectorAll("[data-shift-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.shiftPanel !== section;
+  });
+  if (section === "habilidades") renderMassSkills();
+}
+
+massModal.querySelectorAll("[data-shift-section]").forEach((button) => {
+  button.addEventListener("click", () => selectMassSection(button.dataset.shiftSection));
+});
+massAnnounceToggle.addEventListener("change", syncMassAnnounce);
+massAnnounceList.addEventListener("change", (event) => onAnnounceListChange(massAnnounceList, event));
+massAnnounceSearch.addEventListener("input", () =>
+  filterAnnounceList(massAnnounceList, massAnnounceSearch, massForm.querySelector("#mass-announce-empty"))
+);
 
 function openMassEdit() {
   massItems = [...massSelection].map((key) => {
@@ -428,6 +518,20 @@ function openMassEdit() {
   dateInput.placeholder = "Diferentes datas";
   massModal.querySelector("[data-mass-modal-count]").textContent =
     `${massItems.length} ${massItems.length === 1 ? "plantão selecionado" : "plantões selecionados"}`;
+
+  const differentTexts = "Diferentes textos nos plantões selecionados. O que você escrever aqui substitui o de todos.";
+  fillMassText(massForm.querySelector("#mass-other-info"), massItems.map((item) => formOf(item)["other-info"] ?? ""), differentTexts);
+  fillMassText(massForm.querySelector("#mass-internal-note"), massItems.map((item) => formOf(item)["internal-note"] ?? ""), differentTexts);
+  fillMassText(massForm.querySelector("#mass-productivity-exams"), massItems.map((item) => formOf(item)["productivity-exams"] ?? ""), "Diferentes");
+  const checked = (name, value) => (item) => (formOf(item)[name] ?? []).some((saved) => value === undefined || saved === value);
+  fillMassCheck(massForm.querySelector('[name="productivity-displacement"]'), massItems.map(checked("productivity-displacement")));
+  fillMassCheck(massAnnounceToggle, massItems.map(checked("announce")));
+  massGroupInputs().forEach((input) => fillMassCheck(input, massItems.map(checked("announce-groups", input.value))));
+  syncAnnounceAll(massAnnounceList);
+  syncMassAnnounce();
+  massAnnounceSearch.value = "";
+  filterAnnounceList(massAnnounceList, massAnnounceSearch, massForm.querySelector("#mass-announce-empty"));
+  selectMassSection("informacoes");
   updateMassDuration();
   syncMassResets();
   syncSelects(massForm);
@@ -446,11 +550,15 @@ massForm.addEventListener("change", syncMassResets);
 massForm.addEventListener("click", (event) => {
   const reset = event.target instanceof Element ? event.target.closest("[data-mass-reset]") : null;
   if (!reset) return;
-  const control = reset.closest("[data-mass-field]").querySelector("select, input");
-  control.value = control.dataset.initial;
-  if (control instanceof HTMLSelectElement) syncSelects(reset.closest("[data-mass-field]"));
+  const wrapper = reset.closest("[data-mass-field]");
+  const controls = massFieldControls(wrapper);
+  controls.forEach((control) => setControlState(control, control.dataset.initial));
+  if (controls.some((control) => control instanceof HTMLSelectElement)) syncSelects(wrapper);
+  syncAnnounceAll(massAnnounceList);
+  syncMassAnnounce();
   updateMassDuration();
   syncMassResets();
+  const [control] = controls;
   (control instanceof HTMLSelectElement ? control.closest("[data-select]")?.querySelector("[data-select-trigger]") : control)?.focus();
 });
 
@@ -462,19 +570,37 @@ massForm.addEventListener("submit", (event) => {
     if (control.value === control.dataset.initial || control.value === "") continue;
     changes[name] = name === "value" ? Number(control.value.replace(",", ".")) : control.value;
   }
-  if (!Object.keys(changes).length) {
+  /* Detalhes, Produtividade e Anunciar: entram no formulário salvo. */
+  const formChanges = {};
+  for (const [name, formName] of Object.entries(MASS_FORM_FIELDS)) {
+    const [control] = massFieldControls(massForm.querySelector(`[data-mass-field="${name}"]`));
+    if (controlState(control) === control.dataset.initial) continue;
+    formChanges[formName] = control.type === "checkbox" ? (control.checked ? [control.value] : []) : control.value;
+  }
+  /* Grupos do anúncio: só os itens alterados; os "Diferentes" ficam como estão. */
+  const groupChanges = massGroupInputs()
+    .filter((input) => controlState(input) !== input.dataset.initial)
+    .map((input) => [input.value, input.checked]);
+  if (!Object.keys(changes).length && !Object.keys(formChanges).length && !groupChanges.length) {
     showToast("Nenhum campo foi alterado.");
     return;
   }
+  const groupValues = massGroupInputs().map((input) => input.value);
   for (const item of massItems) {
     const key = shiftKey(item.sector, item.date, item.ref);
     const previous = shiftOverrides.get(key) || {};
     const next = { ...previous, ...changes };
     /* O "Alterar Plantão" individual restaura o formulário salvo (form): os
        campos alterados aqui também são atualizados nele. */
-    if (previous.form) {
-      next.form = { ...previous.form };
+    if (previous.form || Object.keys(formChanges).length || groupChanges.length) {
+      next.form = { ...previous.form, ...formChanges };
       for (const [name, value] of Object.entries(changes)) next.form[MASS_FIELDS[name].form] = String(value);
+      if (groupChanges.length) {
+        const groups = new Set(next.form["announce-groups"] ?? []);
+        for (const [value, on] of groupChanges) on ? groups.add(value) : groups.delete(value);
+        const ordered = groupValues.filter((value) => groups.has(value));
+        next.form["announce-groups"] = ordered.length === groupValues.length ? ["todos", ...ordered] : ordered;
+      }
     }
     shiftOverrides.set(key, next);
   }
@@ -799,11 +925,7 @@ function applyShiftForm(state) {
   shiftRepeatFields.disabled = !shiftRepeat.checked;
   updateShiftDuration();
   syncAnnounce();
-  const items = announceList.querySelectorAll("input:not([data-announce-all])");
-  const all = announceList.querySelector("[data-announce-all]");
-  const checked = Array.from(items).filter((item) => item.checked).length;
-  all.checked = checked === items.length;
-  all.indeterminate = checked > 0 && checked < items.length;
+  syncAnnounceAll(announceList);
 }
 
 shiftForm.addEventListener("submit", (event) => {
@@ -1023,28 +1145,85 @@ const exampleSkills = {
   "Alena Septimus": ["Atendimento pediátrico", "Plantão em UTI", "Ultrassonografia"],
 };
 
-function renderShiftSkills() {
-  const fixed = document.querySelector("#shift-fixed-professional").value;
-  const onDuty = document.querySelector("#shift-professional").value;
-  document.querySelector('[data-skills-name="fixed"]').textContent = fixed || "Nenhum selecionado";
-  document.querySelector('[data-skills-name="shift"]').textContent = onDuty || "Nenhum selecionado";
-  const fixedSkills = exampleSkills[fixed] ?? [];
-  const onDutySkills = exampleSkills[onDuty] ?? [];
-  const skills = [...new Set([...fixedSkills, ...onDutySkills])].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const body = document.querySelector("#shift-skills-body");
+/* Tabela "Compare as habilidades": uma coluna por profissional (role + nome).
+   O modal individual tem um fixo e um de plantão; o de edição em massa pode
+   ter vários quando os plantões selecionados têm profissionais diferentes. */
+function renderSkillsTable(container, columns, emptyText) {
+  const cols = columns.flatMap(({ role, names }) => (names.length ? names.map((name) => ({ role, name })) : [{ role, name: "" }]));
+  const head = container.querySelector("[data-skills-head]");
+  const habilidade = document.createElement("th");
+  habilidade.scope = "col";
+  habilidade.textContent = "Habilidade";
+  head.replaceChildren(
+    habilidade,
+    ...cols.map(({ role, name }) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      const span = document.createElement("span");
+      span.textContent = name || "Nenhum selecionado";
+      th.append(role, span);
+      return th;
+    })
+  );
+  const skillsOf = (name) => exampleSkills[name] ?? [];
+  const skills = [...new Set(cols.flatMap(({ name }) => skillsOf(name)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const mark = (has) =>
     has
       ? '<pp-icon type="ui" name="check" stroke-width="3" class="text-green-500" aria-hidden="true"></pp-icon><span class="sr-only">Possui</span>'
       : '<span aria-hidden="true">—</span><span class="sr-only">Não possui</span>';
-  body.innerHTML = skills
-    .map((skill) => `<tr><td>${skill}</td><td>${mark(fixedSkills.includes(skill))}</td><td>${mark(onDutySkills.includes(skill))}</td></tr>`)
+  container.querySelector("[data-skills-body]").innerHTML = skills
+    .map((skill) => `<tr><td>${skill}</td>${cols.map(({ name }) => `<td>${mark(skillsOf(name).includes(skill))}</td>`).join("")}</tr>`)
     .join("");
-  const empty = document.querySelector("#shift-skills-empty");
+  const empty = container.querySelector("[data-skills-empty]");
   empty.hidden = skills.length > 0;
-  empty.textContent =
-    fixed || onDuty
-      ? "Os profissionais selecionados não têm habilidades cadastradas."
-      : "Selecione o profissional fixo ou o profissional de plantão na aba Informações para comparar as habilidades.";
+  empty.textContent = cols.some(({ name }) => name) ? "Os profissionais selecionados não têm habilidades cadastradas." : emptyText;
+}
+
+function renderShiftSkills() {
+  const fixed = document.querySelector("#shift-fixed-professional").value;
+  const onDuty = document.querySelector("#shift-professional").value;
+  renderSkillsTable(
+    shiftModal,
+    [
+      { role: "Profissional fixo", names: [fixed].filter(Boolean) },
+      { role: "Profissional de plantão", names: [onDuty].filter(Boolean) },
+    ],
+    "Selecione o profissional fixo ou o profissional de plantão na aba Informações para comparar as habilidades."
+  );
+}
+
+/* "Todos os profissionais" acompanha os itens: marcado com todos, pela metade
+   com alguns (ou com itens "Diferentes" na edição em massa). */
+function syncAnnounceAll(list) {
+  const items = [...list.querySelectorAll("input:not([data-announce-all])")];
+  const all = list.querySelector("[data-announce-all]");
+  const checked = items.filter((item) => item.checked && !item.indeterminate).length;
+  all.checked = checked === items.length;
+  all.indeterminate = !all.checked && (checked > 0 || items.some((item) => item.indeterminate));
+}
+
+function onAnnounceListChange(list, event) {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const all = list.querySelector("[data-announce-all]");
+  if (input === all) {
+    list.querySelectorAll("input:not([data-announce-all])").forEach((item) => {
+      item.checked = all.checked;
+      item.indeterminate = false;
+    });
+  }
+  syncAnnounceAll(list);
+}
+
+function filterAnnounceList(list, search, empty) {
+  const term = search.value.trim().toLocaleLowerCase("pt-BR");
+  let visible = 0;
+  list.querySelectorAll("li").forEach((item) => {
+    const match = !term || item.textContent.toLocaleLowerCase("pt-BR").includes(term);
+    item.hidden = !match;
+    if (match) visible += 1;
+  });
+  empty.hidden = visible > 0;
 }
 
 function syncAnnounce() {
@@ -1052,28 +1231,12 @@ function syncAnnounce() {
 }
 
 function filterAnnounce() {
-  const term = announceSearch.value.trim().toLocaleLowerCase("pt-BR");
-  let visible = 0;
-  announceList.querySelectorAll("li").forEach((item) => {
-    const match = !term || item.textContent.toLocaleLowerCase("pt-BR").includes(term);
-    item.hidden = !match;
-    if (match) visible += 1;
-  });
-  document.querySelector("#shift-announce-empty").hidden = visible > 0;
+  filterAnnounceList(announceList, announceSearch, document.querySelector("#shift-announce-empty"));
 }
 
 announceToggle.addEventListener("change", syncAnnounce);
 announceSearch.addEventListener("input", filterAnnounce);
-announceList.addEventListener("change", (event) => {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement)) return;
-  const items = announceList.querySelectorAll('input:not([data-announce-all])');
-  const all = announceList.querySelector("[data-announce-all]");
-  if (input === all) items.forEach((item) => (item.checked = all.checked));
-  const checked = Array.from(items).filter((item) => item.checked).length;
-  all.checked = checked === items.length;
-  all.indeterminate = checked > 0 && checked < items.length;
-});
+announceList.addEventListener("change", (event) => onAnnounceListChange(announceList, event));
 
 /* Só pagamentos salvos entram no total "Pago". */
 function parsePaymentValue(value) {
