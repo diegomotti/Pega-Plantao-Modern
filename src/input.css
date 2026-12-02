@@ -644,14 +644,19 @@
     @apply opacity-100;
   }
 
-  /* Modal "Alterar plantões em massa": altura do conteúdo. */
-  .pp-modal.pp-mass-modal {
-    @apply max-w-240;
-    height: fit-content;
-  }
-
+  /* Modal "Alterar plantões em massa": mesmo quadro e abas do .pp-shift-modal
+     (a altura fixa evita que o modal pule ao trocar de aba). */
   .pp-mass-hint {
     @apply mb-5 text-[13.5px] leading-5 text-muted;
+  }
+
+  /* Campo alto (textarea): a vassoura fica no topo, ao lado do campo. */
+  .pp-mass-field--top {
+    @apply items-start;
+  }
+
+  .pp-mass-field > .pp-textarea {
+    @apply min-w-0 flex-1;
   }
 
   .pp-mass-duration {
