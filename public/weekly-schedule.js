@@ -73,6 +73,35 @@ function formatMonth(date) {
   return `${month.charAt(0).toUpperCase()}${month.slice(1)}/${String(date.getFullYear()).slice(-2)}`;
 }
 
+/* Alterações salvas pelo "Atualizar plantão", por card (setor + data + plantão).
+   Os dados de exemplo se repetem em todos os setores; a alteração vale só
+   para o card editado. */
+const shiftOverrides = new Map();
+
+/* Edição em massa: o botão de lápis da barra do local liga o modo. Cada
+   plantão ganha um checkbox ao lado do nome e cada setor um checkbox abaixo
+   do nome (marca todos os plantões do setor na semana). A barra mostra
+   "Plantões selecionados x / y" (y = plantões visíveis na semana) e as ações
+   Cancelar e Limpar seleção. A seleção vale para a semana e o filtro visíveis:
+   trocar de semana ou filtrar descarta o que saiu da tela. */
+let massEdit = false;
+const massSelection = new Set();
+
+function shiftKey(sector, key, ref) {
+  return `${sector}|${key}|${ref}`;
+}
+
+function shiftFor(sector, key, ref) {
+  const [weekday, index] = ref.split(":").map(Number);
+  const base = exampleShifts[weekday]?.[index];
+  if (!base) return undefined;
+  return { start: "19:00", end: "07:00", situation: "Designado", ...base, ...shiftOverrides.get(shiftKey(sector, key, ref)) };
+}
+
+function shiftForCard(card) {
+  return shiftFor(card.dataset.shiftEditSector, card.dataset.shiftEditDate, card.dataset.shiftEdit);
+}
+
 function shiftTypeName(shift) {
   return shift.type || "Plantão";
 }
@@ -122,6 +151,17 @@ function renderWeeklySchedule() {
     title.className = "text-[13px] font-medium text-gray-800";
     title.textContent = sector;
     info.append(title);
+    if (massEdit) {
+      info.insertAdjacentHTML("beforeend", `
+        <label class="pp-check pp-weekly-sector-check" title="Selecionar todos os plantões do setor">
+          <input type="checkbox" class="sr-only" data-mass-sector />
+          <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+        </label>
+      `);
+      const sectorCheck = info.querySelector("[data-mass-sector]");
+      sectorCheck.dataset.massSector = sector;
+      sectorCheck.setAttribute("aria-label", `Selecionar todos os plantões do ${sector}`);
+    }
     info.insertAdjacentHTML("beforeend", `
       <button type="button" class="pp-weekly-outline-btn" data-weekly-placeholder="Replicar">
         <pp-icon type="tools" name="copy" class="size-4"></pp-icon>Replicar
@@ -149,7 +189,10 @@ function renderWeeklySchedule() {
       column.append(add);
       const weekday = (date.getDay() + 6) % 7;
       const orderByType = document.querySelector('input[name="weekly-order"]:checked')?.value === "type";
-      const dayShifts = (exampleShifts[weekday] || []).map((shift, index) => ({ shift, index }));
+      const dayShifts = (exampleShifts[weekday] || []).map((_, index) => ({
+        shift: shiftFor(sector, key, `${weekday}:${index}`),
+        index,
+      }));
       if (orderByType) {
         dayShifts.sort((a, b) => shiftTypeName(a.shift).localeCompare(shiftTypeName(b.shift), "pt-BR"));
       }
@@ -161,6 +204,8 @@ function renderWeeklySchedule() {
         card.dataset.shiftEditDate = key;
         card.dataset.shiftEditSector = sector;
         if (shift.tone) card.classList.add(`pp-weekly-shift--${shift.tone}`);
+        const massKey = shiftKey(sector, key, `${weekday}:${index}`);
+        card.dataset.massKey = massKey;
         const person = document.createElement("span");
         person.textContent = shift.name;
         const checkin = checkinStatus[shift.status];
@@ -182,11 +227,22 @@ function renderWeeklySchedule() {
         }
         const time = document.createElement("span");
         time.className = "pp-weekly-time";
-        time.innerHTML = "19:00<br>07:00";
-        card.setAttribute(
-          "aria-label",
-          `Alterar plantão de ${shift.name}, ${date.toLocaleDateString("pt-BR")}, 19:00 às 07:00${checkin ? `, ${checkin.label}` : ""}`
-        );
+        time.innerHTML = `${shift.start}<br>${shift.end}`;
+        const description = `${shift.name}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}${checkin ? `, ${checkin.label}` : ""}`;
+        if (massEdit) {
+          // No modo de edição em massa o card vira um checkbox (é um <button>,
+          // então o checkbox visual é só decorativo).
+          card.setAttribute("role", "checkbox");
+          card.setAttribute("aria-checked", String(massSelection.has(massKey)));
+          card.setAttribute("aria-label", `Selecionar plantão de ${description}`);
+          const check = document.createElement("span");
+          check.className = "pp-check pp-weekly-shift-check";
+          check.setAttribute("aria-hidden", "true");
+          check.innerHTML = '<pp-icon type="ui" name="check" stroke-width="3"></pp-icon>';
+          card.append(check);
+        } else {
+          card.setAttribute("aria-label", `Alterar plantão de ${description}`);
+        }
         card.append(person, time);
         column.append(card);
       });
@@ -196,7 +252,248 @@ function renderWeeklySchedule() {
     row.append(info, columns, document.createElement("div"));
     return row;
   }));
+  syncMassEdit();
 }
+
+/* ------------------------------------------------------ edição em massa */
+const placeBar = document.querySelector("[data-place-bar]");
+const weeklyControls = document.querySelector("[data-weekly-controls]");
+const massEditToggle = document.querySelector("[data-mass-edit-toggle]");
+const massEditStatus = document.querySelector("[data-mass-edit-status]");
+const massEditActions = document.querySelector("[data-mass-edit-actions]");
+const massEditClear = document.querySelector("[data-mass-edit-clear]");
+const massEditOpen = document.querySelector("[data-mass-edit-open]");
+
+/** Atualiza contador, checkboxes dos setores e botões a partir da seleção. */
+function syncMassEdit() {
+  const cards = [...weeklySectors.querySelectorAll("[data-mass-key]")];
+  const visible = new Set(cards.map((card) => card.dataset.massKey));
+  for (const key of massSelection) if (!visible.has(key)) massSelection.delete(key);
+  if (!massEdit) return;
+
+  for (const card of cards) card.setAttribute("aria-checked", String(massSelection.has(card.dataset.massKey)));
+  for (const input of weeklySectors.querySelectorAll("[data-mass-sector]")) {
+    const sectorCards = cards.filter((card) => card.dataset.shiftEditSector === input.dataset.massSector);
+    const selected = sectorCards.filter((card) => massSelection.has(card.dataset.massKey)).length;
+    input.checked = sectorCards.length > 0 && selected === sectorCards.length;
+    input.indeterminate = selected > 0 && selected < sectorCards.length;
+    input.disabled = sectorCards.length === 0;
+  }
+  massEditStatus.querySelector("[data-mass-edit-count]").textContent = massSelection.size;
+  massEditStatus.querySelector("[data-mass-edit-total]").textContent = cards.length;
+  massEditClear.disabled = massSelection.size === 0;
+  massEditOpen.disabled = massSelection.size === 0;
+}
+
+function setMassEdit(active) {
+  massEdit = active;
+  massSelection.clear();
+  placeBar.classList.toggle("pp-weekly-place-bar--mass", active);
+  document.querySelector(".pp-weekly-calendar")?.classList.toggle("pp-weekly-calendar--mass", active);
+  weeklyControls.hidden = active;
+  massEditStatus.hidden = !active;
+  massEditActions.hidden = !active;
+  massEditToggle.setAttribute("aria-pressed", String(active));
+  renderWeeklySchedule();
+  (active ? weeklySectors.querySelector("[data-mass-sector]") ?? massEditActions.querySelector("button") : massEditToggle)?.focus();
+}
+
+massEditToggle.addEventListener("click", () => setMassEdit(true));
+massEditActions.querySelector("[data-mass-edit-cancel]").addEventListener("click", () => setMassEdit(false));
+massEditClear.addEventListener("click", () => {
+  massSelection.clear();
+  syncMassEdit();
+  massEditActions.querySelector("[data-mass-edit-cancel]").focus();
+});
+
+/* ----------------------------------- "Alterar selecionados" (modal em massa) */
+/* Cada campo começa com o valor comum dos plantões selecionados ou, quando
+   eles diferem, com "Diferentes … selecionados" (= manter o valor de cada um).
+   As listas mostram primeiro os valores presentes na seleção e depois as
+   demais opções. Só os campos alterados são aplicados; a vassoura ao lado do
+   campo volta ao valor inicial. Setor e Data só informam (mover plantões de
+   setor ou de dia não faz parte da edição em massa). */
+const massModal = document.querySelector("#mass-shift-modal");
+const massForm = document.querySelector("#mass-shift-form");
+
+/** Campos aplicáveis: chave no plantão, valor atual e opções da lista. */
+const MASS_FIELDS = {
+  sector: { mixed: "Diferentes setores selecionados", get: (item) => item.sector, options: () => sectors },
+  type: {
+    mixed: "Diferentes tipos selecionados",
+    get: (item) => item.shift.type || "Plantão",
+    options: () => Array.from(document.querySelector("#shift-type").options, (option) => option.value),
+    color: (value) => Array.from(document.querySelector("#shift-type").options).find((option) => option.value === value)?.dataset.color,
+    form: "type",
+  },
+  fixedName: {
+    mixed: "Diferentes profissionais selecionados",
+    get: (item) => item.shift.fixedName || item.shift.name,
+    options: () => exampleProfessionals,
+    form: "fixed-professional",
+  },
+  situation: {
+    mixed: "Diferentes situações selecionadas",
+    get: (item) => item.shift.situation,
+    options: () => Array.from(document.querySelector("#shift-situation").options, (option) => option.value),
+    form: "situation",
+  },
+  name: {
+    mixed: "Diferentes profissionais selecionados",
+    get: (item) => item.shift.name,
+    options: () => exampleProfessionals,
+    form: "shift-professional",
+  },
+  start: { get: (item) => item.shift.start, form: "start-time" },
+  end: { get: (item) => item.shift.end, form: "end-time" },
+  value: { get: (item) => String(item.shift.value ?? 1250), form: "value" },
+};
+let massItems = [];
+
+const massControl = (name) => massForm.querySelector(`[data-mass-field="${name}"] :is(select, input)`);
+const uniqueValues = (name) => [...new Set(massItems.map(MASS_FIELDS[name].get))];
+
+function fillMassSelect(name) {
+  const field = MASS_FIELDS[name];
+  const select = massControl(name);
+  const present = uniqueValues(name);
+  const others = [...new Set(field.options())].filter((value) => !present.includes(value));
+  const option = (value, text = value) => {
+    const element = new Option(text, value);
+    const color = field.color?.(value);
+    if (color) element.dataset.color = color;
+    return element;
+  };
+  const group = (text) => {
+    const element = new Option(text, "");
+    element.disabled = true;
+    element.dataset.selectGroup = "";
+    return element;
+  };
+  select.replaceChildren(
+    ...(present.length > 1 ? [option("", field.mixed)] : []),
+    group("Nos plantões selecionados"),
+    ...present.map((value) => option(value)),
+    ...(others.length ? [group("Outras opções"), ...others.map((value) => option(value))] : [])
+  );
+  select.value = present.length > 1 ? "" : present[0];
+  select.dataset.initial = select.value;
+}
+
+function fillMassInput(name) {
+  const input = massControl(name);
+  const present = uniqueValues(name);
+  input.value = present.length > 1 ? "" : present[0].replace(".", ",");
+  input.placeholder = present.length > 1 ? "Diferentes" : "";
+  input.dataset.initial = input.value;
+}
+
+function minutesOf(time) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function updateMassDuration() {
+  const start = minutesOf(massControl("start").value);
+  const end = minutesOf(massControl("end").value);
+  const output = massForm.querySelector("#mass-duration");
+  if (start === null || end === null) {
+    output.value = "";
+    output.placeholder = "Diferentes";
+    return;
+  }
+  const total = (end - start + 24 * 60) % (24 * 60) || 24 * 60;
+  output.value = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function syncMassResets() {
+  massForm.querySelectorAll("[data-mass-field]").forEach((wrapper) => {
+    const control = wrapper.querySelector("select, input");
+    wrapper.querySelector("[data-mass-reset]").hidden = control.value === control.dataset.initial;
+  });
+}
+
+function openMassEdit() {
+  massItems = [...massSelection].map((key) => {
+    const [sector, date, ref] = key.split("|");
+    return { key, sector, date, ref, shift: shiftFor(sector, date, ref) };
+  }).filter((item) => item.shift);
+  if (!massItems.length) return;
+
+  ["sector", "type", "fixedName", "situation", "name"].forEach(fillMassSelect);
+  ["start", "end", "value"].forEach(fillMassInput);
+  const dates = [...new Set(massItems.map((item) => item.date))];
+  const dateInput = massForm.querySelector("#mass-date");
+  dateInput.value = dates.length > 1 ? "" : new Date(`${dates[0]}T00:00`).toLocaleDateString("pt-BR");
+  dateInput.placeholder = "Diferentes datas";
+  massModal.querySelector("[data-mass-modal-count]").textContent =
+    `${massItems.length} ${massItems.length === 1 ? "plantão selecionado" : "plantões selecionados"}`;
+  updateMassDuration();
+  syncMassResets();
+  syncSelects(massForm);
+  massModal.showModal();
+}
+
+massEditOpen.addEventListener("click", openMassEdit);
+massModal.querySelector("[data-mass-modal-close]").addEventListener("click", () => massModal.close());
+
+massForm.addEventListener("input", () => {
+  updateMassDuration();
+  syncMassResets();
+});
+massForm.addEventListener("change", syncMassResets);
+
+massForm.addEventListener("click", (event) => {
+  const reset = event.target instanceof Element ? event.target.closest("[data-mass-reset]") : null;
+  if (!reset) return;
+  const control = reset.closest("[data-mass-field]").querySelector("select, input");
+  control.value = control.dataset.initial;
+  if (control instanceof HTMLSelectElement) syncSelects(reset.closest("[data-mass-field]"));
+  updateMassDuration();
+  syncMassResets();
+  (control instanceof HTMLSelectElement ? control.closest("[data-select]")?.querySelector("[data-select-trigger]") : control)?.focus();
+});
+
+massForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const changes = {};
+  for (const name of ["type", "fixedName", "situation", "name", "start", "end", "value"]) {
+    const control = massControl(name);
+    if (control.value === control.dataset.initial || control.value === "") continue;
+    changes[name] = name === "value" ? Number(control.value.replace(",", ".")) : control.value;
+  }
+  if (!Object.keys(changes).length) {
+    showToast("Nenhum campo foi alterado.");
+    return;
+  }
+  for (const item of massItems) {
+    const key = shiftKey(item.sector, item.date, item.ref);
+    const previous = shiftOverrides.get(key) || {};
+    const next = { ...previous, ...changes };
+    /* O "Alterar Plantão" individual restaura o formulário salvo (form): os
+       campos alterados aqui também são atualizados nele. */
+    if (previous.form) {
+      next.form = { ...previous.form };
+      for (const [name, value] of Object.entries(changes)) next.form[MASS_FIELDS[name].form] = String(value);
+    }
+    shiftOverrides.set(key, next);
+  }
+  const count = massItems.length;
+  massModal.close();
+  setMassEdit(false);
+  showToast(`${count} ${count === 1 ? "plantão atualizado" : "plantões atualizados"} com sucesso!`);
+});
+
+weeklySectors.addEventListener("change", (event) => {
+  const input = event.target instanceof HTMLInputElement ? event.target : null;
+  if (!input?.dataset.massSector) return;
+  for (const card of weeklySectors.querySelectorAll("[data-mass-key]")) {
+    if (card.dataset.shiftEditSector !== input.dataset.massSector) continue;
+    if (input.checked) massSelection.add(card.dataset.massKey);
+    else massSelection.delete(card.dataset.massKey);
+  }
+  syncMassEdit();
+});
 
 /* ------------------------------------------- calendário (ícone do período) */
 /* Igual à escala atual: o ícone de calendário abre um mês; escolher um dia
@@ -314,6 +611,13 @@ sectorSearch.addEventListener("input", renderWeeklySchedule);
 document.querySelector("main").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const card = event.target.closest("[data-shift-edit]");
+  if (card instanceof HTMLElement && massEdit) {
+    const key = card.dataset.massKey;
+    if (massSelection.has(key)) massSelection.delete(key);
+    else massSelection.add(key);
+    syncMassEdit();
+    return;
+  }
   if (card instanceof HTMLElement) {
     openShiftEdit(card);
     return;
@@ -404,7 +708,8 @@ function startShiftNoticeTimer() {
   if (!shiftNotice.hidden) shiftNoticeTimer = setTimeout(hideShiftNotice, SHIFT_NOTICE_TIMEOUT);
 }
 
-function showShiftNotice(message) {
+function showShiftNotice(message, tone) {
+  shiftNotice.classList.toggle("pp-shift-notice--success", tone === "success");
   shiftNotice.hidden = false;
   shiftNoticeText.textContent = "";
   requestAnimationFrame(() => {
@@ -422,13 +727,112 @@ shiftNotice.querySelector("[data-shift-notice-close]").addEventListener("click",
   shiftForm.querySelector('[type="submit"]').focus();
 });
 
+/* "Atualizar plantão": guarda os dados do modal para o card editado, atualiza
+   a escala, fecha o modal e mostra o toast verde do pp-app-header. */
+let editingShift;
+let shiftFocusAfterClose;
+
+function collectShiftData() {
+  const field = (selector) => shiftForm.querySelector(selector).value.trim();
+  const checkin = field("#shift-checkin-time");
+  const checkout = field("#shift-checkout-time");
+  const base = shiftFor(editingShift.sector, editingShift.key, editingShift.ref);
+  return {
+    name: field("#shift-professional"),
+    fixedName: field("#shift-fixed-professional"),
+    type: field("#shift-type"),
+    situation: field("#shift-situation"),
+    start: field("#shift-start-time"),
+    end: field("#shift-end-time"),
+    value: Number(shiftValue.value) || 0,
+    checkin: checkin || undefined,
+    checkout: checkout || undefined,
+    status: checkin && checkout ? "done" : checkin ? "alert" : base.status,
+    paid: shiftForm.querySelector('input[name="paid"]:checked')?.value === "sim",
+    payments: Array.from(paymentsBody.querySelectorAll('tr[data-payment-state="saved"]')).map((row) =>
+      JSON.parse(row.dataset.snapshot || "{}")
+    ),
+    form: serializeShiftForm(),
+  };
+}
+
+/* Todos os campos com name do modal (inputs, selects, textareas, checkboxes
+   e radios de todas as abas). Ficam de fora as linhas de pagamento (salvas à
+   parte, com seu próprio estado) e campos calculados/só leitura. */
+function shiftFormControls() {
+  return Array.from(shiftForm.elements).filter(
+    (element) =>
+      element.name &&
+      !element.name.startsWith("payment-") &&
+      !element.readOnly &&
+      (element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)
+  );
+}
+
+function serializeShiftForm() {
+  const state = {};
+  shiftFormControls().forEach((element) => {
+    if (element.type === "checkbox" || element.type === "radio") {
+      state[element.name] ??= [];
+      if (element.checked) state[element.name].push(element.value);
+    } else {
+      state[element.name] = element.value;
+    }
+  });
+  return state;
+}
+
+function applyShiftForm(state) {
+  if (!state) return;
+  shiftFormControls().forEach((element) => {
+    if (!(element.name in state)) return;
+    const saved = state[element.name];
+    if (element.type === "checkbox" || element.type === "radio") {
+      element.checked = saved.includes(element.value);
+    } else if (element instanceof HTMLSelectElement) {
+      setSelectValue(element, saved);
+    } else {
+      element.value = saved;
+    }
+  });
+  /* Estados que dependem dos campos: repetição, duração, anúncio e "Todos". */
+  shiftRepeatFields.disabled = !shiftRepeat.checked;
+  updateShiftDuration();
+  syncAnnounce();
+  const items = announceList.querySelectorAll("input:not([data-announce-all])");
+  const all = announceList.querySelector("[data-announce-all]");
+  const checked = Array.from(items).filter((item) => item.checked).length;
+  all.checked = checked === items.length;
+  all.indeterminate = checked > 0 && checked < items.length;
+}
+
 shiftForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  showShiftNotice(
-    shiftModal.dataset.mode === "edit"
-      ? "A alteração de plantões ainda não está disponível. Nenhum dado foi salvo."
-      : "A criação de plantões ainda não está disponível. Nenhum dado foi salvo."
-  );
+  if (shiftModal.dataset.mode !== "edit" || !editingShift) {
+    showShiftNotice("A criação de plantões ainda não está disponível. Nenhum dado foi salvo.");
+    return;
+  }
+  const { sector, key, ref } = editingShift;
+  shiftOverrides.set(shiftKey(sector, key, ref), collectShiftData());
+  renderWeeklySchedule();
+  shiftFocusAfterClose = { sector, key, ref };
+  shiftModal.close();
+  showToast("Plantão atualizado com sucesso!");
+});
+
+shiftModal.addEventListener("close", () => {
+  editingShift = undefined;
+  /* O card antigo foi recriado: devolve o foco ao card atualizado. */
+  if (shiftFocusAfterClose) {
+    const { sector, key, ref } = shiftFocusAfterClose;
+    shiftFocusAfterClose = undefined;
+    /* Depois da restauração de foco do próprio <dialog>. */
+    setTimeout(() => {
+      weeklySectors
+        .querySelector(`[data-shift-edit="${ref}"][data-shift-edit-date="${key}"][data-shift-edit-sector="${CSS.escape(sector)}"]`)
+        ?.focus();
+    });
+  }
 });
 
 /* --------------------------------------- modo "Alterar Plantão" (edição) */
@@ -512,23 +916,25 @@ function renderShiftHistory(shift, key, sector) {
 }
 
 function openShiftEdit(card) {
-  const [weekday, index] = card.dataset.shiftEdit.split(":").map(Number);
-  const shift = exampleShifts[weekday]?.[index];
+  const shift = shiftForCard(card);
   if (!shift) return;
   const key = card.dataset.shiftEditDate;
   const sector = card.dataset.shiftEditSector;
   prepareShiftForm("edit");
+  editingShift = { sector, key, ref: card.dataset.shiftEdit };
 
   setSelectValue(shiftSector, sector);
   setSelectValue(document.querySelector("#shift-type"), shift.type || "Plantão");
   shiftDate.value = key;
-  document.querySelector("#shift-start-time").value = "19:00";
-  document.querySelector("#shift-end-time").value = "07:00";
+  document.querySelector("#shift-start-time").value = shift.start;
+  document.querySelector("#shift-end-time").value = shift.end;
   updateShiftDuration();
   shiftValue.value = String(shift.value ?? 1250);
-  setSelectValue(document.querySelector("#shift-fixed-professional"), shift.name);
+  setSelectValue(document.querySelector("#shift-fixed-professional"), shift.fixedName || shift.name);
   setSelectValue(document.querySelector("#shift-professional"), shift.name);
-  setSelectValue(document.querySelector("#shift-situation"), "Designado");
+  setSelectValue(document.querySelector("#shift-situation"), shift.situation);
+  const paid = shiftForm.querySelector(`input[name="paid"][value="${shift.paid ? "sim" : "nao"}"]`);
+  if (paid) paid.checked = true;
 
   document.querySelector("#shift-checkin-date").value = shift.checkin ? key : "";
   document.querySelector("#shift-checkin-time").value = shift.checkin || "";
@@ -537,6 +943,8 @@ function openShiftEdit(card) {
   document.querySelector("#shift-professional-comment").textContent =
     shift.comment || "O profissional não deixou um comentário.";
   renderShiftHistory(shift, key, sector);
+  (shift.payments || []).forEach(restorePayment);
+  applyShiftForm(shift.form);
 
   syncSelects(shiftForm);
   syncPaymentValues();
@@ -667,9 +1075,14 @@ announceList.addEventListener("change", (event) => {
   all.indeterminate = checked > 0 && checked < items.length;
 });
 
+/* Só pagamentos salvos entram no total "Pago". */
+function parsePaymentValue(value) {
+  return Number(String(value).trim().replace(",", ".")) || 0;
+}
+
 function paymentsTotal() {
-  return Array.from(paymentsBody.querySelectorAll('input[name="payment-value"]')).reduce(
-    (sum, input) => sum + (Number(input.value) || 0),
+  return Array.from(paymentsBody.querySelectorAll('tr[data-payment-state="saved"]')).reduce(
+    (sum, row) => sum + parsePaymentValue(row.dataset.savedValue),
     0
   );
 }
@@ -699,20 +1112,134 @@ function addPayment() {
     <td><input type="date" name="payment-date" class="pp-input w-52" value="${iso}" aria-label="Data do pagamento ${paymentId}" /></td>
     <td><input type="text" name="payment-value" class="pp-input w-52" placeholder="${shiftValue.value}" aria-label="Valor pago ${paymentId}" /></td>
     <td><input type="text" name="payment-note" class="pp-input w-full" placeholder="Observação" aria-label="Observação do pagamento ${paymentId}" /></td>
-    <td><button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Remover pagamento" aria-label="Remover pagamento ${paymentId}" data-remove-payment>
-      <pp-icon type="tools" name="delete" class="size-5"></pp-icon></button></td>`;
+    <td><div class="pp-shift-row-actions"></div></td>`;
+  row.dataset.paymentId = paymentId;
   paymentsBody.append(row);
+  setPaymentState(row, "new");
   syncPaymentValues();
   row.querySelector('input[name="payment-value"]').focus();
 }
 
+/* Estados da linha de pagamento:
+   new/editing → campos editáveis, botões Cancelar + Salvar;
+   saved       → campos só leitura, botões Remover + Editar. */
+const paymentFields = ["payment-date", "payment-value", "payment-note"];
+
+function paymentActionsHtml(state, id) {
+  if (state === "saved") {
+    return `
+      <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Remover pagamento" aria-label="Remover pagamento ${id}" data-remove-payment>
+        <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
+      </button>
+      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Editar pagamento" aria-label="Editar pagamento ${id}" data-edit-payment>
+        <pp-icon type="tools" name="edit" class="size-5"></pp-icon>
+      </button>`;
+  }
+  return `
+    <button type="button" class="pp-btn pp-btn--gray pp-btn--outline pp-btn--icon" title="Cancelar" aria-label="Cancelar ${state === "new" ? "novo pagamento" : "edição do pagamento"} ${id}" data-cancel-payment>
+      <pp-icon type="tools" name="cancel" class="size-5"></pp-icon>
+    </button>
+    <button type="button" class="pp-btn pp-btn--primary" title="Salvar" aria-label="Salvar pagamento ${id}" data-save-payment>
+      <pp-icon type="tools" name="save" monochrome="true" class="size-5"></pp-icon> Salvar
+    </button>`;
+}
+
+function setPaymentState(row, state) {
+  row.dataset.paymentState = state;
+  const readonly = state === "saved";
+  paymentFields.forEach((name) => {
+    const input = row.querySelector(`[name="${name}"]`);
+    input.readOnly = readonly;
+    input.tabIndex = readonly ? -1 : 0;
+  });
+  row.querySelector(".pp-shift-row-actions").innerHTML = paymentActionsHtml(state, row.dataset.paymentId);
+}
+
+function paymentSnapshot(row) {
+  return Object.fromEntries(paymentFields.map((name) => [name, row.querySelector(`[name="${name}"]`).value]));
+}
+
+/* Recria uma linha já salva (ao reabrir um plantão atualizado). */
+function restorePayment(payment) {
+  paymentId += 1;
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><input type="date" name="payment-date" class="pp-input w-52" aria-label="Data do pagamento ${paymentId}" /></td>
+    <td><input type="text" name="payment-value" class="pp-input w-52" aria-label="Valor pago ${paymentId}" /></td>
+    <td><input type="text" name="payment-note" class="pp-input w-full" placeholder="Observação" aria-label="Observação do pagamento ${paymentId}" /></td>
+    <td><div class="pp-shift-row-actions"></div></td>`;
+  row.dataset.paymentId = paymentId;
+  paymentFields.forEach((name) => {
+    row.querySelector(`[name="${name}"]`).value = payment[name] ?? "";
+  });
+  row.dataset.savedValue = payment["payment-value"] ?? "";
+  row.dataset.snapshot = JSON.stringify(payment);
+  paymentsBody.append(row);
+  setPaymentState(row, "saved");
+}
+
+function savePayment(row) {
+  const date = row.querySelector('[name="payment-date"]');
+  const value = row.querySelector('[name="payment-value"]');
+  date.required = true;
+  if (!date.reportValidity()) return;
+  if (!value.value.trim()) value.value = value.placeholder;
+  const wasNew = row.dataset.paymentState === "new";
+  row.dataset.savedValue = value.value;
+  row.dataset.snapshot = JSON.stringify(paymentSnapshot(row));
+  setPaymentState(row, "saved");
+  syncPaymentValues();
+  showShiftNotice(wasNew ? "Pagamento salvo." : "Pagamento atualizado.", "success");
+  row.querySelector("[data-edit-payment]").focus();
+}
+
+function editPayment(row) {
+  setPaymentState(row, "editing");
+  row.querySelector('[name="payment-value"]').focus();
+}
+
+function cancelPayment(row) {
+  if (row.dataset.paymentState === "new") {
+    row.remove();
+    syncPaymentValues();
+    shiftModal.querySelector("[data-shift-add-payment]").focus();
+    return;
+  }
+  const snapshot = JSON.parse(row.dataset.snapshot || "{}");
+  paymentFields.forEach((name) => {
+    row.querySelector(`[name="${name}"]`).value = snapshot[name] ?? "";
+  });
+  setPaymentState(row, "saved");
+  row.querySelector("[data-edit-payment]").focus();
+}
+
 shiftModal.querySelector("[data-shift-add-payment]").addEventListener("click", addPayment);
 paymentsBody.addEventListener("click", (event) => {
-  const button = event.target instanceof Element && event.target.closest("[data-remove-payment]");
-  if (!button) return;
-  button.closest("tr").remove();
-  syncPaymentValues();
-  shiftModal.querySelector("[data-shift-add-payment]").focus();
+  if (!(event.target instanceof Element)) return;
+  const row = event.target.closest("tr");
+  if (!row) return;
+  if (event.target.closest("[data-save-payment]")) savePayment(row);
+  else if (event.target.closest("[data-edit-payment]")) editPayment(row);
+  else if (event.target.closest("[data-cancel-payment]")) cancelPayment(row);
+  else if (event.target.closest("[data-remove-payment]")) {
+    row.remove();
+    syncPaymentValues();
+    shiftModal.querySelector("[data-shift-add-payment]").focus();
+  }
+});
+/* Enter num campo salva a linha; Esc cancela a edição (sem fechar o modal). */
+paymentsBody.addEventListener("keydown", (event) => {
+  if (!(event.target instanceof HTMLInputElement)) return;
+  const row = event.target.closest("tr");
+  if (!row || row.dataset.paymentState === "saved") return;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    savePayment(row);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    cancelPayment(row);
+  }
 });
 paymentsBody.addEventListener("input", syncPaymentValues);
 shiftModal.querySelector("[data-shift-placeholder]").addEventListener("click", (event) => {
@@ -774,24 +1301,27 @@ function shiftPreviewSection(title, value) {
 }
 
 function fillShiftPreview(card) {
-  const [weekday, index] = card.dataset.shiftEdit.split(":").map(Number);
-  const shift = exampleShifts[weekday]?.[index];
+  const shift = shiftForCard(card);
   if (!shift) return false;
   const date = new Date(`${card.dataset.shiftEditDate}T00:00:00`);
   const header = shiftPreviewSection(
     card.dataset.shiftEditSector,
-    `${new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).format(date)} · 19:00 às 07:00`
+    `${new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).format(date)} · ${shift.start} às ${shift.end}`
   );
   const sections = [
     header,
-    shiftPreviewSection("Profissional fixo", shift.name),
+    shiftPreviewSection("Profissional fixo", shift.fixedName || shift.name),
     shiftPreviewSection("Profissional de plantão", shift.name),
   ];
 
   const details = document.createElement("div");
   details.className = "pp-dialog-menu__section";
   const situation = document.createElement("span");
-  situation.innerHTML = "Situação: <strong class=\"pp-dialog-menu__value\">Designado</strong>";
+  situation.append("Situação: ");
+  const situationValue = document.createElement("strong");
+  situationValue.className = "pp-dialog-menu__value";
+  situationValue.textContent = shift.situation;
+  situation.append(situationValue);
   details.append(situation);
   const checkin = checkinStatus[shift.status];
   if (checkin) {

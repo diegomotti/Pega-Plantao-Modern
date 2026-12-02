@@ -146,6 +146,25 @@ lista inteira. Conflitos de horários e Horas consecutivas por setor usam o
 diálogo de Locais e Setores (coluna de checkbox e coluna numérica,
 respectivamente). As demais seções continuam como áreas ilustrativas.
 
+### Temas
+
+**Menu da conta › Temas** abre o diálogo `#temas-modal` (montado em
+`app-shell.js`, comportamento em `app.js`). Há três temas: **Padrão** (azul
+atual), **Cinza** (paleta `gray`) e **Marinho** (`primary-900`). Escolher uma
+opção já aplica o tema na página; **Salvar tema** grava em `localStorage`
+(`pp-tema`) e fechar sem salvar volta ao tema salvo.
+
+O tema é o atributo `data-pp-theme` do `<html>` (sem atributo = Padrão),
+aplicado por `app-shell.js` antes de a página pintar. As cores ficam em
+`src/input.css`, seção "Temas", como variáveis `--pp-theme-*` (accent, hover,
+soft, divider, logo, icon, surface e `--pp-page-background`). O tema troca só a
+moldura: logo (`.pp-logo`, o SVG como máscara), rail, ícones do topbar, menus,
+diálogos e botões (a cor `#1678DC` dos SVGs, a menos que o `pp-icon` tenha
+`color`), o `.pp-btn` padrão, o fundo da página, cabeçalho/rodapé dos diálogos
+e os divisores (`.pp-shell-divider`). Para um novo tema, crie um bloco
+`[data-pp-theme="…"]` com as mesmas variáveis e adicione-o a `THEMES` em
+`app-shell.js`.
+
 ### Botões
 
 Use `pp-btn` para o botão preenchido primário do catálogo Lumen. Combine-o com
@@ -162,9 +181,12 @@ O atributo nativo `disabled` aplica o estado desabilitado.
 ```
 
 As cores seguem as variáveis de paleta usadas no catálogo, que podem diferir dos
-tokens semânticos de botão. Diferentemente da prévia do catálogo, o estilo
-`text` usa fundo transparente e a cor do estilo `outline`. Algumas combinações
-claras, como `white` e `secondary` em `outline`, exigem fundo escuro.
+tokens semânticos de botão. A exceção é `secondary`, que usa os tokens
+`pp-color-button-secondary-*` como o componente do Figma: preenchido `#777777`
+com texto branco; `outline` com borda `#777777` e texto `#4E4E4E`, para fundos
+claros. Diferentemente da prévia do catálogo, o estilo `text` usa fundo
+transparente e a cor do estilo `outline`. O `white` em `outline` exige fundo
+escuro ou colorido.
 
 ### Seletores
 
@@ -192,6 +214,24 @@ atual e destaca o dia conforme a data local; as setas navegam entre semanas e
 o campo Setor filtra os exemplos. Plantões só aparecem na semana ilustrativa
 de 15/06/2026, e as ações
 de edição, replicação e opções ainda não estão implementadas.
+
+**Edição em massa**: o botão de lápis ao lado de **Filtrar** liga o modo. A
+barra do local passa a mostrar "Plantões selecionados x / y" no centro (y =
+plantões visíveis na semana) e **Cancelar** e **Limpar seleção** à direita. Cada
+setor ganha um checkbox abaixo do nome (marca ou desmarca todos os plantões do
+setor; fica parcial quando só alguns estão marcados) e cada plantão um checkbox
+ao lado do nome — no modo, clicar no card seleciona em vez de abrir "Alterar
+Plantão". A seleção vale para a semana e o filtro visíveis.
+
+**Alterar selecionados** (ativo com ao menos um plantão marcado) abre o diálogo
+`#mass-shift-modal`. Cada campo começa com o valor comum dos selecionados ou,
+quando eles diferem, com "Diferentes … selecionados" (mantém o valor de cada
+plantão). As listas mostram primeiro os valores presentes na seleção
+("Nos plantões selecionados") e depois as demais opções — cabeçalhos de grupo
+são `<option disabled data-select-group>` no `<select>`. Só os campos alterados
+são aplicados a todos os plantões; a vassoura ao lado do campo volta ao valor
+inicial. Setor e Data são só informativos. Campos aplicáveis: Tipo, Início,
+Fim, Valor, Profissional fixo, Situação e Profissional de plantão.
 
 ### Tokens (referência ao Lumen DS publicado)
 

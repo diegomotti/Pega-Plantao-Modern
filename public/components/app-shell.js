@@ -15,7 +15,8 @@
      </div>
 
    - <pp-app-header>: logo, menu de Escalas (mobile), toast, busca,
-     notificações e menu da conta, seguido do divisor. O atributo breadcrumb
+     notificações e menu da conta (com Temas, que abre #temas-modal), seguido
+     do divisor. O atributo breadcrumb
      (JSON) é opcional; itens com href viram links e o último é a página atual.
    - <pp-app-sidebar>: divisor lateral e o menu de módulos (rail de 85px).
    - O link da página atual (rail, menu da conta e menu de Escalas) recebe
@@ -26,6 +27,16 @@
      segue em app.js.
    --------------------------------------------------------------------------- */
 (() => {
+  /* Tema de cores salvo (menu da conta › Temas). Aplicado aqui, antes de a
+     página pintar, para não piscar o tema padrão. A troca e o diálogo ficam
+     em app.js. */
+  try {
+    const savedTheme = localStorage.getItem("pp-tema");
+    if (savedTheme && savedTheme !== "padrao") document.documentElement.dataset.ppTheme = savedTheme;
+  } catch {
+    /* localStorage indisponível: fica o tema padrão. */
+  }
+
   const escape = (value) =>
     String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -47,7 +58,7 @@
     class="flex shrink-0 items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
     aria-label="Pega Plantão — início"
   >
-    <img src="/assets/logo.svg" alt="" width="192" height="24" class="max-sm:w-36" />
+    <span class="pp-logo max-sm:w-36" aria-hidden="true"></span>
   </a>
 
   <details class="relative ml-2 lg:hidden">
@@ -61,16 +72,16 @@
   <!--BREADCRUMB-->
 
   <div class="relative ml-auto flex items-center gap-[22px]">
-    <!-- success toast: logo à esquerda do ícone de busca -->
+    <!-- success toast (verde claro): logo à esquerda do ícone de busca -->
     <div class="pointer-events-none absolute top-1/2 right-[calc(100%+20px)] z-50 w-max -translate-y-1/2">
       <div
         id="toast"
         hidden
         role="status"
         aria-live="polite"
-        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md bg-green-700 px-4 py-3 text-[13px] font-medium text-white opacity-0 shadow-lg shadow-black/20 transition-all duration-200"
+        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-[13px] font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-200"
       >
-        <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>
+        <pp-icon type="ui" name="circleCheck" class="size-5 shrink-0 text-green-600" aria-hidden="true"></pp-icon>
         <span data-toast-text>Preferências salvas com sucesso.</span>
       </div>
     </div>
@@ -112,6 +123,9 @@
         <a href="/account-preferences.html" class="pp-sidebar-menu__item">
           <pp-icon type="sidebar" name="settings"></pp-icon>Preferências
         </a>
+        <button type="button" class="pp-sidebar-menu__item w-full text-left" aria-haspopup="dialog" aria-controls="temas-modal" data-theme-open>
+          <pp-icon type="sidebar" name="checkinWeb"></pp-icon>Temas
+        </button>
         <button type="button" class="pp-sidebar-menu__item w-full text-left" data-account-action="Central de Ajuda">
           <pp-icon type="topbar" name="helpDesk"></pp-icon>Central de Ajuda
         </button>
@@ -122,11 +136,60 @@
     </div>
   </div>
 </header>
-<div aria-hidden="true" class="h-px shrink-0 bg-primary-50"></div>`;
+<div aria-hidden="true" class="pp-shell-divider"></div>
+<!--THEME_MODAL-->`;
+
+  /* Temas do menu da conta. O id vira o atributo data-pp-theme do <html>; as
+     cores de cada tema ficam em src/input.css (seção "Temas"). */
+  const THEMES = [
+    { id: "padrao", label: "Padrão" },
+    { id: "cinza", label: "Cinza" },
+    { id: "marinho", label: "Marinho" },
+  ];
+
+  /* Cada opção declara o próprio data-pp-theme, então a miniatura já é pintada
+     com as cores do tema que representa. */
+  const themeOption = ({ id, label }) => `<label class="pp-theme-option" data-pp-theme="${id}">
+        <span class="pp-theme-preview" aria-hidden="true">
+          <span class="pp-theme-preview__top"><span class="pp-logo pp-theme-preview__logo"></span></span>
+          <span class="pp-theme-preview__divider"></span>
+          <span class="pp-theme-preview__body">
+            <span class="pp-theme-preview__rail"><i class="pp-theme-preview__dot--active"></i><i></i><i></i><i></i></span>
+            <span class="pp-theme-preview__panel"><i></i><i></i><i></i><b></b></span>
+          </span>
+        </span>
+        <span class="pp-theme-option__name">
+          <span class="pp-check pp-check--radio"><input type="radio" name="tema" value="${id}" class="sr-only" /></span>
+          ${escape(label)}
+        </span>
+      </label>`;
+
+  const THEME_MODAL = `<dialog id="temas-modal" class="pp-modal pp-modal--compact" aria-labelledby="temas-modal-title" aria-describedby="temas-modal-desc">
+  <form method="dialog" class="pp-modal__layout" data-theme-form>
+    <div class="pp-modal__header">
+      <h2 id="temas-modal-title" class="text-base font-semibold text-ink">Temas</h2>
+      <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar" data-theme-close>
+        <pp-icon type="appbar" name="modalClose" class="size-5"></pp-icon>
+      </button>
+    </div>
+    <div class="pp-modal__body scrollbar-slim">
+      <p id="temas-modal-desc" class="mb-5 text-[13.5px] leading-5 text-muted">Escolha as cores do logo, menus, botões e fundo das páginas.</p>
+      <fieldset class="pp-theme-grid">
+        <legend class="sr-only">Tema</legend>
+        ${THEMES.map(themeOption).join("")}
+      </fieldset>
+    </div>
+    <div class="pp-modal__footer">
+      <button type="submit" class="pp-btn">
+        <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-5"></pp-icon>Aplicar tema
+      </button>
+    </div>
+  </form>
+</dialog>`;
 
   const RAIL = `<div
   aria-hidden="true"
-  class="pointer-events-none absolute -top-px bottom-0 left-[88px] hidden w-px bg-[linear-gradient(to_bottom,var(--pp-palette-primary-50),rgba(188,242,255,0))] lg:block"
+  class="pp-shell-divider--vertical pointer-events-none absolute -top-px bottom-0 left-[88px] hidden w-px lg:block"
 ></div>
 <nav aria-label="Módulos" class="hidden min-h-0 w-[85px] shrink-0 flex-col items-center gap-[18px] overflow-y-auto pt-[23px] scrollbar-slim lg:flex">
   <button type="button" title="Painel" aria-label="Painel" aria-expanded="false" aria-controls="rail-painel" data-rail-toggle class="pp-sidebar-link">
@@ -225,7 +288,10 @@
     connectedCallback() {
       if (this.dataset.rendered) return;
       this.dataset.rendered = "true";
-      this.innerHTML = HEADER.replace("<!--BREADCRUMB-->", breadcrumbHtml(this.getAttribute("breadcrumb")));
+      this.innerHTML = HEADER.replace("<!--BREADCRUMB-->", breadcrumbHtml(this.getAttribute("breadcrumb"))).replace(
+        "<!--THEME_MODAL-->",
+        THEME_MODAL
+      );
       markCurrentLinks(this);
     }
   }
