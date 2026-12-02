@@ -1647,3 +1647,52 @@ toleranciaLista?.addEventListener("click", (event) => {
 });
 
 renderTolerancias();
+
+/* ------------------------------------------------------------------------
+   Campos de horário em 24h — <input data-time-24h>.
+
+   O <input type="time"> nativo segue o idioma do sistema e pode mostrar
+   AM/PM. Estes campos são texto com máscara HH:MM, sempre em 24h:
+   digitar "730" vira 07:30, "19" vira 19:00 e "7:3" vira 07:30.
+   ------------------------------------------------------------------------ */
+function maskTime24h(value) {
+  const [hourPart = "", minutePart] = value.split(":");
+  let hours = hourPart.replace(/\D/g, "");
+  if (minutePart !== undefined) return `${hours.slice(0, 2)}:${minutePart.replace(/\D/g, "").slice(0, 2)}`;
+  /* Hora de um dígito: "7" já é 07, e "25" é 02:5 (não existe hora 25). */
+  if (hours[0] > "2" || Number(hours.slice(0, 2)) > 23) hours = `0${hours}`;
+  return hours.length > 2 ? `${hours.slice(0, 2)}:${hours.slice(2, 4)}` : hours;
+}
+
+function normalizeTime24h(value) {
+  if (!value.replace(/\D/g, "")) return "";
+  let hours;
+  let minutes;
+  if (value.includes(":")) {
+    [hours, minutes] = value.split(":").map((part) => part.replace(/\D/g, ""));
+    minutes = minutes.padEnd(2, "0");
+  } else {
+    const digits = value.replace(/\D/g, "");
+    hours = digits.length <= 2 ? digits : digits.slice(0, -2);
+    minutes = digits.length <= 2 ? "00" : digits.slice(-2);
+  }
+  return `${(hours || "0").padStart(2, "0")}:${minutes}`;
+}
+
+/* Captura: a máscara roda antes dos outros ouvintes (ex.: duração do plantão). */
+document.addEventListener("input", (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || !input.hasAttribute("data-time-24h")) return;
+  const masked = maskTime24h(input.value);
+  if (masked !== input.value) input.value = masked;
+}, true);
+
+document.addEventListener("focusout", (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || !input.hasAttribute("data-time-24h")) return;
+  const normalized = normalizeTime24h(input.value);
+  if (normalized === input.value) return;
+  input.value = normalized;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+});

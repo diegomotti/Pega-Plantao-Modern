@@ -258,8 +258,8 @@
                     <h3>Informe a duração em dias e horas:</h3>
                   </div>
                   <div class="pp-shift-box pp-shift-duration">
-                    <label class="pp-field w-26"><span>Início</span><input id="shift-start-time" type="time" name="start-time" value="08:00" /></label>
-                    <label class="pp-field w-26"><span>Fim</span><input id="shift-end-time" type="time" name="end-time" value="17:30" /></label>
+                    <label class="pp-field w-26"><span>Início</span><input id="shift-start-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="start-time" value="08:00" /></label>
+                    <label class="pp-field w-26"><span>Fim</span><input id="shift-end-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="end-time" value="17:30" /></label>
                     <label class="pp-field w-18"><span>Duração</span><input id="shift-duration" value="09:30" readonly /></label>
                     <label class="pp-field w-24"><span>Valor (R$)</span><input type="text" name="value" value="1250.00" /></label>
                     <label class="pp-field w-32"><span>Data de início</span><input id="shift-date" type="date" name="date" /></label>
@@ -322,9 +322,9 @@
                 </div>
                 <div class="pp-shift-box pp-shift-duration">
                   <label class="pp-field w-36"><span>Entrada (data)</span><input id="shift-checkin-date" type="date" name="checkin-date" /></label>
-                  <label class="pp-field w-32"><span>Entrada (hora)</span><input id="shift-checkin-time" type="time" name="checkin-time" /></label>
+                  <label class="pp-field w-32"><span>Entrada (hora)</span><input id="shift-checkin-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkin-time" /></label>
                   <label class="pp-field w-36"><span>Saída (data)</span><input id="shift-checkout-date" type="date" name="checkout-date" /></label>
-                  <label class="pp-field w-32"><span>Saída (hora)</span><input id="shift-checkout-time" type="time" name="checkout-time" /></label>
+                  <label class="pp-field w-32"><span>Saída (hora)</span><input id="shift-checkout-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkout-time" /></label>
                   <button type="button" class="pp-btn pp-btn--outline py-2" data-shift-copy-times>
                     <pp-icon type="tools" name="copy" class="size-5" data-copy-icon></pp-icon>
                     <span data-copy-label>Copiar dados do plantão</span>
