@@ -157,7 +157,8 @@ const MASS_SHIFT_MODAL_HTML = String.raw`<!-- Edição em massa: "Alterar seleci
                       <label for="mass-professional" class="pp-select-label">Profissional de plantão</label>
                       <select id="mass-professional" name="shift-professional" class="pp-select"></select>
                     </div>
-                    <span class="pp-tooltip">
+                    <!-- --end: o campo ocupa a linha toda, o ícone fica na borda direita. -->
+                    <span class="pp-tooltip pp-tooltip--end">
                       <button type="button" class="pp-tooltip__trigger" aria-label="Informações do profissional de plantão" aria-describedby="mass-professional-tip">
                         <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
                       </button>
