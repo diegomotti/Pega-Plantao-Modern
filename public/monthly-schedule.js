@@ -55,6 +55,11 @@ function monthlyHash(text) {
   return hash >>> 0;
 }
 
+/* Alterações salvas pelo "Atualizar plantão" (modal compartilhado,
+   shift-modal.js), por card: setor + data + posição no dia. */
+const monthlyOverrides = new Map();
+const monthlyShiftKey = (sector, key, ref) => `${sector}|${key}|${ref}`;
+
 function monthlyShiftsFor(sector, date) {
   const key = monthlyDateKey(date);
   const weekday = (date.getDay() + 6) % 7;
@@ -64,7 +69,17 @@ function monthlyShiftsFor(sector, date) {
     let pick = (seed + index * 7) % monthlyProfessionals.length;
     while (used.has(pick)) pick = (pick + 1) % monthlyProfessionals.length;
     used.add(pick);
-    return { name: monthlyProfessionals[pick], sector, start: "19:00", end: "07:00" };
+    const ref = String(index);
+    return {
+      name: monthlyProfessionals[pick],
+      start: "19:00",
+      end: "07:00",
+      situation: "Designado",
+      ...monthlyOverrides.get(monthlyShiftKey(sector, key, ref)),
+      sector,
+      key,
+      ref,
+    };
   });
 }
 
@@ -141,6 +156,8 @@ function renderMonthlySchedule() {
       card.type = "button";
       card.className = "pp-weekly-shift pp-monthly-shift";
       card.dataset.monthlyShift = key;
+      card.dataset.monthlySector = shift.sector;
+      card.dataset.monthlyRef = shift.ref;
       card.setAttribute("aria-label", `Alterar plantão de ${shift.name}, ${shift.sector}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}`);
       const person = document.createElement("span");
       person.textContent = label;
@@ -301,16 +318,47 @@ confirmForm.addEventListener("submit", () => {
     : `Solicitação de confirmação enviada para ${confirmProfessionals} profissionais.`);
 });
 
-/* Criar/Alterar plantão e as ações da barra ainda não estão ligados nesta
-   página: avisam que estão em construção. */
+/* ------------------------------------------ Criar / Alterar Plantão */
+/* Mesmo modal da escala semanal (shift-modal.js). O card abre o "Alterar
+   Plantão" com os dados dele; o "+" abre o "Criar Plantão" com a data e o
+   setor (em "Por profissional", o primeiro setor e o profissional
+   escolhido). */
+fillSelect(shiftSector, monthlySectors, false);
+fillSelect(document.querySelector("#shift-fixed-professional"), monthlyProfessionals, true);
+fillSelect(document.querySelector("#shift-professional"), monthlyProfessionals, true);
+
+function monthlyDateFromKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+shiftModalHooks.save = ({ sector, key, ref }, data) => {
+  monthlyOverrides.set(monthlyShiftKey(sector, key, ref), data);
+  renderMonthlySchedule();
+};
+shiftModalHooks.cardFor = ({ sector, key, ref }) =>
+  monthlyGrid.querySelector(
+    `[data-monthly-shift="${key}"][data-monthly-sector="${CSS.escape(sector)}"][data-monthly-ref="${ref}"]`
+  );
+
 document.querySelector("main").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
-  if (event.target.closest("[data-monthly-shift]")) {
-    showToast("Alterar plantão — em construção.");
+  const card = event.target.closest("[data-monthly-shift]");
+  if (card instanceof HTMLElement) {
+    const { monthlyShift: key, monthlySector: sector, monthlyRef: ref } = card.dataset;
+    const shift = monthlyShiftsFor(sector, monthlyDateFromKey(key))[Number(ref)];
+    openShiftEdit(shift, { sector, key, ref });
     return;
   }
-  if (event.target.closest("[data-monthly-add]")) {
-    showToast("Criar plantão — em construção.");
+  const add = event.target.closest("[data-monthly-add]");
+  if (add instanceof HTMLElement) {
+    const bySector = monthlyMode.value === "sector";
+    openShiftCreate(add.dataset.monthlyAdd, bySector ? monthlyFilter.value : monthlySectors[0]);
+    if (!bySector) {
+      setSelectValue(document.querySelector("#shift-professional"), monthlyFilter.value);
+      setSelectValue(document.querySelector("#shift-fixed-professional"), monthlyFilter.value);
+      syncSelects(shiftForm);
+    }
     return;
   }
   const action = event.target.closest("[data-monthly-placeholder]");
