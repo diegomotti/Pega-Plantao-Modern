@@ -1836,7 +1836,8 @@
   }
 
   .pp-shift-nav-item[aria-current="page"] {
-    @apply border-secondary-200 bg-[#EFF7FA] font-medium text-primary-500;
+    @apply border-secondary-200 bg-[#EFF7FA] font-medium;
+    color: var(--pp-theme-accent);
   }
 
   .pp-shift-panel {
