@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas · Mensal · Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-[15px] text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Mensal"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala mensal">
+          <!-- Barra de filtros: modo + setor/profissional | mês | ações -->
+          <div class="pp-monthly-toolbar relative z-20" data-monthly-toolbar>
+            <div class="flex items-center gap-2.5">
+              <div class="pp-field relative">
+                <label for="monthly-mode" class="pp-select-label">Visualizar</label>
+                <select id="monthly-mode" name="mode" class="pp-select w-36">
+                  <option value="sector">Por setor</option>
+                  <option value="professional">Por profissional</option>
+                </select>
+              </div>
+              <div class="pp-field relative">
+                <label for="monthly-filter" class="pp-select-label" data-monthly-filter-label>Setor</label>
+                <select id="monthly-filter" name="filter" class="pp-select w-60"></select>
+              </div>
+            </div>
+
+            <div class="pp-monthly-period">
+              <button type="button" class="pp-weekly-arrow" aria-label="Mês anterior" data-monthly-prev>
+                <pp-icon type="ui" name="chevronRight" class="size-5 rotate-180"></pp-icon>
+              </button>
+              <h1 id="monthly-title" class="pp-monthly-title" aria-live="polite"></h1>
+              <button type="button" class="pp-weekly-arrow" aria-label="Próximo mês" data-monthly-next>
+                <pp-icon type="ui" name="chevronRight" class="size-5"></pp-icon>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Liberar até">
+                <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon>Liberar até
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Replicar mês">
+                <pp-icon type="tools" name="copy" class="size-5"></pp-icon>Replicar mês
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Solicitar confirmação">
+                <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon>Solicitar confirmação
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" data-monthly-placeholder="Edição em massa">
+                <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
+              </button>
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+                <button type="button" class="pp-dialog-menu__icon-trigger" aria-label="Legenda: Tipos de Plantão" aria-expanded="false" aria-controls="monthly-type-index" data-dialog-menu-trigger>
+                  <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
+                </button>
+                <div id="monthly-type-index" class="pp-dialog-menu pp-dialog-menu--end" role="dialog" aria-labelledby="monthly-type-index-title" hidden>
+                  <div class="pp-dialog-menu__section">
+                    <span id="monthly-type-index-title" class="pp-dialog-menu__title">Tipos de Plantão</span>
+                    <ul class="pp-dialog-menu__list" data-monthly-type-index></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="min-h-0 flex-1 overflow-auto scrollbar-slim pb-6" tabindex="0" aria-label="Calendário mensal, role para ver todas as semanas">
+            <div class="pp-monthly-calendar">
+              <div class="pp-monthly-weekdays" aria-hidden="true">
+                <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+              </div>
+              <div id="monthly-grid" class="pp-monthly-grid" role="list" aria-labelledby="monthly-title"></div>
+              <p id="monthly-empty" class="py-6 text-sm" hidden>Nenhum plantão encontrado para este filtro.</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/monthly-schedule.js"></script>
+  </body>
+</html>

@@ -845,6 +845,74 @@
     @apply shrink-0 font-roboto border-b-[3px] border-red-500 text-right text-xs font-semibold leading-3 text-primary-500;
   }
 
+  /* ------------------------------------------------------ monthly schedule */
+  /* Escala / Mensal: filtros | mês | ações numa barra, grade Seg → Dom com
+     as semanas do mês. Os cartões são os mesmos da semanal (.pp-weekly-shift). */
+  .pp-monthly-toolbar {
+    @apply flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 py-2;
+    border-bottom: 1px solid var(--pp-theme-border);
+  }
+
+  .pp-monthly-period {
+    @apply flex items-center gap-3;
+  }
+
+  .pp-monthly-toolbar .pp-btn {
+    @apply whitespace-nowrap;
+  }
+
+  .pp-monthly-title {
+    @apply min-w-36 text-center text-[17px] font-medium text-ink;
+  }
+
+  .pp-monthly-calendar {
+    @apply min-w-262;
+  }
+
+  .pp-monthly-weekdays {
+    @apply sticky top-0 z-10 mt-2 grid h-10 grid-cols-7 items-center text-center text-xs font-medium tracking-wide text-gray-500 uppercase;
+    background-color: var(--pp-theme-surface);
+    background-image: var(--pp-page-background);
+    background-attachment: fixed;
+  }
+
+  .pp-monthly-grid {
+    @apply grid grid-cols-7 border-t border-l border-cyan-200;
+  }
+
+  .pp-monthly-cell {
+    @apply min-h-[139px] min-w-0 border-r border-b border-cyan-200 bg-white/30 px-[5px] pt-1.5 pb-1;
+  }
+
+  /* Dias do mês anterior/seguinte, só para completar as semanas. */
+  .pp-monthly-cell--outside {
+    @apply opacity-45;
+  }
+
+  .pp-monthly-cell--today {
+    @apply relative bg-white/60 outline outline-1 -outline-offset-1 outline-cyan-300;
+  }
+
+  .pp-monthly-day {
+    @apply mb-1 grid grid-cols-[24px_minmax(0,1fr)_24px] items-center;
+  }
+
+  .pp-monthly-day-number {
+    @apply col-start-2 text-center text-[17px] leading-6 text-gray-800;
+  }
+
+  .pp-monthly-cell--today .pp-monthly-day-number {
+    @apply font-semibold text-primary-500;
+  }
+
+  .pp-monthly-add {
+    @apply grid size-6 place-items-center rounded-md text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-monthly-shift > span:first-child {
+    @apply min-w-0;
+  }
+
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
     @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-[16px] leading-5 text-nav transition-colors hover:text-primary-500;

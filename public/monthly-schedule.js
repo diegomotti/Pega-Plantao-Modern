@@ -1,0 +1,201 @@
+/* Escala mensal (Figma "Gestor e Coordenador" › Escala / Mensal, nó 151:139971).
+
+   Grade de 7 colunas (Seg → Dom) com as semanas do mês; os dias do mês
+   anterior/seguinte aparecem esmaecidos para completar as semanas. Cada dia
+   tem o "+" (criar plantão) e os cartões de plantão, que reaproveitam o
+   cartão da escala semanal (.pp-weekly-shift / .pp-weekly-time).
+
+   Filtros: "Por setor" lista os setores e mostra a escala do setor escolhido;
+   "Por profissional" lista os profissionais e mostra os plantões dele em
+   todos os setores (o cartão mostra o setor no lugar do nome).
+
+   Dados de exemplo gerados de forma determinística (mesmo setor + data =
+   mesmos plantões), para a tela não mudar a cada recarga. */
+
+const monthlyGrid = document.querySelector("#monthly-grid");
+const monthlyTitle = document.querySelector("#monthly-title");
+const monthlyEmpty = document.querySelector("#monthly-empty");
+const monthlyMode = document.querySelector("#monthly-mode");
+const monthlyFilter = document.querySelector("#monthly-filter");
+const monthlyFilterLabel = document.querySelector("[data-monthly-filter-label]");
+
+const monthlySectors = ["Clínica médica", "Pediatria", "UTI Neonatal", "Cardiologia", "Pronto-socorro"];
+const monthlyProfessionals = [
+  "Ana Beatriz Souza", "Bruno Carvalho", "Camila Rocha", "Daniel Ferreira", "Eduarda Lima",
+  "Felipe Martins", "Gabriela Nunes", "Henrique Alves", "Isabela Costa", "João Pedro Ramos",
+  "Larissa Mendes", "Lucas Oliveira", "Mariana Teixeira", "Mateus Barbosa", "Natália Duarte",
+  "Otávio Pires", "Paula Moreira", "Rafael Cunha", "Renata Azevedo", "Sofia Ribeiro",
+  "Thiago Moura", "Vitória Santos",
+];
+
+/* Mesmas cores do select "Tipo" do modal de plantão (escala semanal). */
+const monthlyShiftTypes = [
+  { name: "CH Clínico", color: "var(--pp-palette-primary-500)" },
+  { name: "Plantão", color: "var(--pp-palette-tertiary-500)" },
+  { name: "Noturno", color: "var(--pp-palette-secondary-500)" },
+  { name: "Fim de semana", color: "var(--pp-palette-green-500)" },
+];
+
+/* Plantões por dia da semana (Seg → Dom), como no Figma. */
+const SHIFTS_PER_WEEKDAY = [2, 1, 2, 1, 2, 1, 2];
+
+const monthlyToday = new Date();
+let monthlyCursor = new Date(monthlyToday.getFullYear(), monthlyToday.getMonth(), 1);
+
+function monthlyDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function monthlyHash(text) {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function monthlyShiftsFor(sector, date) {
+  const key = monthlyDateKey(date);
+  const weekday = (date.getDay() + 6) % 7;
+  const seed = monthlyHash(`${sector}|${key}`);
+  const used = new Set();
+  return Array.from({ length: SHIFTS_PER_WEEKDAY[weekday] }, (_, index) => {
+    let pick = (seed + index * 7) % monthlyProfessionals.length;
+    while (used.has(pick)) pick = (pick + 1) % monthlyProfessionals.length;
+    used.add(pick);
+    return { name: monthlyProfessionals[pick], sector, start: "19:00", end: "07:00" };
+  });
+}
+
+function monthlyCapitalize(text) {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function fillMonthlyFilter() {
+  const bySector = monthlyMode.value === "sector";
+  const values = bySector ? monthlySectors : monthlyProfessionals;
+  monthlyFilterLabel.textContent = bySector ? "Setor" : "Profissional";
+  monthlyFilter.replaceChildren(...values.map((value) => new Option(value, value)));
+  syncSelects(monthlyFilter.closest(".pp-field"));
+}
+
+function monthlyShiftsForDay(date) {
+  if (monthlyMode.value === "sector") return monthlyShiftsFor(monthlyFilter.value, date);
+  const professional = monthlyFilter.value;
+  return monthlySectors.flatMap((sector) => monthlyShiftsFor(sector, date)).filter((shift) => shift.name === professional);
+}
+
+function renderMonthlySchedule() {
+  const year = monthlyCursor.getFullYear();
+  const month = monthlyCursor.getMonth();
+  monthlyTitle.textContent = monthlyCapitalize(
+    new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(monthlyCursor).replace(" de ", " "),
+  );
+
+  const first = new Date(year, month, 1);
+  const start = new Date(year, month, 1 - ((first.getDay() + 6) % 7));
+  const last = new Date(year, month + 1, 0);
+  const end = new Date(year, month + 1, (7 - last.getDay()) % 7);
+  const todayKey = monthlyDateKey(monthlyToday);
+  const byProfessional = monthlyMode.value === "professional";
+  const fullDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" });
+  let total = 0;
+
+  const cells = [];
+  for (const date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
+    const key = monthlyDateKey(date);
+    const outside = date.getMonth() !== month;
+    const cell = document.createElement("div");
+    cell.className = "pp-monthly-cell";
+    cell.setAttribute("role", "listitem");
+    cell.setAttribute("aria-label", fullDate.format(date));
+    cell.classList.toggle("pp-monthly-cell--outside", outside);
+    if (key === todayKey) {
+      cell.classList.add("pp-monthly-cell--today");
+      cell.setAttribute("aria-current", "date");
+    }
+
+    const head = document.createElement("div");
+    head.className = "pp-monthly-day";
+    const number = document.createElement("span");
+    number.className = "pp-monthly-day-number";
+    number.textContent = String(date.getDate()).padStart(2, "0");
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "pp-monthly-add";
+    add.dataset.monthlyAdd = key;
+    add.setAttribute("aria-label", `Adicionar plantão em ${date.toLocaleDateString("pt-BR")}`);
+    add.title = "Adicionar plantão";
+    add.innerHTML = '<pp-icon type="services" name="add" class="size-5"></pp-icon>';
+    head.append(number, add);
+    cell.append(head);
+
+    monthlyShiftsForDay(date).forEach((shift) => {
+      if (!outside) total += 1;
+      const label = byProfessional ? shift.sector : shift.name;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pp-weekly-shift pp-monthly-shift";
+      card.dataset.monthlyShift = key;
+      card.setAttribute("aria-label", `Alterar plantão de ${shift.name}, ${shift.sector}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}`);
+      const person = document.createElement("span");
+      person.textContent = label;
+      person.title = label;
+      const time = document.createElement("span");
+      time.className = "pp-weekly-time";
+      time.innerHTML = `${shift.start}<br>${shift.end}`;
+      card.append(person, time);
+      cell.append(card);
+    });
+    cells.push(cell);
+  }
+
+  monthlyGrid.replaceChildren(...cells);
+  monthlyEmpty.hidden = total > 0;
+}
+
+function renderMonthlyTypeIndex() {
+  const list = document.querySelector("[data-monthly-type-index]");
+  list?.replaceChildren(...monthlyShiftTypes.map((type) => {
+    const item = document.createElement("li");
+    item.className = "pp-dialog-menu__type";
+    item.textContent = type.name;
+    item.style.setProperty("--pp-dialog-menu-type", type.color);
+    return item;
+  }));
+}
+
+document.querySelector("[data-monthly-prev]").addEventListener("click", () => {
+  monthlyCursor.setMonth(monthlyCursor.getMonth() - 1);
+  renderMonthlySchedule();
+});
+document.querySelector("[data-monthly-next]").addEventListener("click", () => {
+  monthlyCursor.setMonth(monthlyCursor.getMonth() + 1);
+  renderMonthlySchedule();
+});
+monthlyMode.addEventListener("change", () => {
+  fillMonthlyFilter();
+  renderMonthlySchedule();
+});
+monthlyFilter.addEventListener("change", renderMonthlySchedule);
+
+/* Criar/Alterar plantão e as ações da barra ainda não estão ligados nesta
+   página: avisam que estão em construção. */
+document.querySelector("main").addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest("[data-monthly-shift]")) {
+    showToast("Alterar plantão — em construção.");
+    return;
+  }
+  if (event.target.closest("[data-monthly-add]")) {
+    showToast("Criar plantão — em construção.");
+    return;
+  }
+  const action = event.target.closest("[data-monthly-placeholder]");
+  if (action) showToast(`${action.dataset.monthlyPlaceholder} — em construção.`);
+});
+
+fillMonthlyFilter();
+renderMonthlyTypeIndex();
+renderMonthlySchedule();

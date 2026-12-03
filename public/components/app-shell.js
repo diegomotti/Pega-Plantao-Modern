@@ -67,6 +67,7 @@
     </summary>
     <nav aria-label="Escalas" class="pp-sidebar-menu pp-account-menu left-0 right-auto">
       <a href="/escala/semanal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="weekly"></pp-icon>Semanal</a>
+      <a href="/escala/mensal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="monthly"></pp-icon>Mensal</a>
     </nav>
   </details>
   <!--BREADCRUMB-->
