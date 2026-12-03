@@ -51,6 +51,7 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
+    --blur-sm: 8px;
     --blur-lg: 16px;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -2682,20 +2683,19 @@
     line-height: calc(var(--spacing) * 4);
     color: var(--color-muted);
   }
-  .pp-monthly-popover:has(.pp-monthly-popover__help:not([hidden])) {
-    width: 420px;
-    max-width: calc(100vw - 32px);
-  }
   .pp-monthly-popover__demo {
+    position: relative;
     margin-inline: calc(var(--spacing) * -1);
     margin-bottom: var(--spacing);
     display: block;
+    height: calc(var(--spacing) * 32);
     overflow: hidden;
     border-radius: var(--radius-md);
     border-style: var(--tw-border-style);
     border-width: 1px;
     border-color: var(--color-gray-100);
     background-color: var(--color-white);
+    text-align: left;
     &:focus-visible {
       outline-style: var(--tw-outline-style);
       outline-width: 2px;
@@ -2709,8 +2709,58 @@
   }
   .pp-monthly-popover__demo img {
     display: block;
-    height: auto;
     width: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+    --tw-duration: 200ms;
+    transition-duration: 200ms;
+  }
+  .pp-monthly-popover__demo:hover img {
+    scale: 1.03;
+  }
+  .pp-monthly-popover__demo-label {
+    position: absolute;
+    inset-inline: 0px;
+    bottom: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+    background-color: color-mix(in srgb, #fff 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 90%, transparent);
+    }
+    padding-block: calc(var(--spacing) * 1.5);
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+    --tw-backdrop-blur: blur(var(--blur-sm));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    color: var(--pp-theme-accent);
+  }
+  .pp-monthly-popover__demo:hover .pp-monthly-popover__demo-label {
+    text-decoration-line: underline;
+  }
+  .pp-modal.pp-monthly-demo-modal {
+    max-width: calc(100% - 30px);
+    width: fit-content;
+    height: fit-content;
+  }
+  .pp-monthly-demo-modal .pp-modal__body {
+    padding: calc(var(--spacing) * 4);
+  }
+  .pp-monthly-demo-modal img {
+    display: block;
+    height: auto;
+    width: auto;
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    max-height: calc(100dvh - 30px - 80px - 34px);
   }
   .pp-monthly-popover__help strong {
     --tw-font-weight: var(--font-weight-semibold);

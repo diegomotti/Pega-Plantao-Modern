@@ -94,14 +94,30 @@
                       </button>
                     </div>
                     <div id="monthly-weekdays-help" class="pp-monthly-popover__help" hidden>
-                      <!-- Animação alternando "Manter" e "Não manter dias da semana"; quem
-                           prefere menos movimento vê o primeiro quadro parado. -->
-                      <a href="/assets/copiar-escala.gif" target="_blank" rel="noopener" class="pp-monthly-popover__demo" title="Abrir animação em tamanho maior">
-                        <picture>
-                          <source media="(prefers-reduced-motion: reduce)" srcset="/assets/copiar-escala.png" />
-                          <img src="/assets/copiar-escala.gif" width="700" height="720" loading="lazy" alt="Exemplo em novembro de 2026: com Manter dias da semana, os plantões de segunda, quarta e sexta continuam nesses dias no mês seguinte; sem a opção, são copiados em sequência." />
-                        </picture>
-                      </a>
+                      <!-- Prévia (primeiro quadro, parado); o clique abre a animação no modal. -->
+                      <button type="button" class="pp-monthly-popover__demo" aria-haspopup="dialog" aria-controls="monthly-weekdays-modal" data-monthly-demo-open>
+                        <img src="/assets/copiar-escala.png" width="700" height="720" loading="lazy" alt="" />
+                        <span class="pp-monthly-popover__demo-label"><pp-icon type="tools" name="fullscreen" class="size-4" aria-hidden="true"></pp-icon>Ver exemplo animado</span>
+                      </button>
+                      <!-- Fica dentro do popover para ele não fechar enquanto o modal está aberto. -->
+                      <dialog id="monthly-weekdays-modal" class="pp-modal pp-monthly-demo-modal" aria-labelledby="monthly-weekdays-modal-title">
+                        <div class="pp-modal__layout">
+                          <div class="pp-modal__header">
+                            <h2 id="monthly-weekdays-modal-title" class="text-base font-semibold text-ink">Manter dias da semana</h2>
+                            <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar" data-monthly-demo-close>
+                              <pp-icon type="appbar" name="modalClose" class="size-5"></pp-icon>
+                            </button>
+                          </div>
+                          <div class="pp-modal__body scrollbar-slim">
+                            <!-- Animação alternando "Manter" e "Não manter dias da semana"; quem
+                                 prefere menos movimento vê o primeiro quadro parado. -->
+                            <picture>
+                              <source media="(prefers-reduced-motion: reduce)" srcset="/assets/copiar-escala.png" />
+                              <img src="/assets/copiar-escala.gif" width="700" height="720" loading="lazy" alt="Exemplo em novembro de 2026: com Manter dias da semana, os plantões de segunda, quarta e sexta continuam nesses dias no mês seguinte; sem a opção, são copiados em sequência." />
+                            </picture>
+                          </div>
+                        </div>
+                      </dialog>
                     </div>
                   </div>
                   <div class="pp-dialog-menu__section items-center">

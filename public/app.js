@@ -366,6 +366,8 @@ function setupDialogMenu(root) {
   root.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !isOpen()) return;
     if (menu.querySelector(".pp-select-menu:not([hidden])")) return;
+    /* Modal aberto de dentro do painel: o Esc fecha só o modal. */
+    if (menu.querySelector("dialog[open]")) return;
     event.stopPropagation();
     /* Dentro de um <dialog>, o Esc também fecharia o diálogo inteiro. */
     event.preventDefault();

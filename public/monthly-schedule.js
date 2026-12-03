@@ -236,6 +236,15 @@ weekdaysHelpButton.addEventListener("click", () => {
   weekdaysHelp.hidden = !weekdaysHelp.hidden;
   weekdaysHelpButton.setAttribute("aria-expanded", String(!weekdaysHelp.hidden));
 });
+/* Exemplo animado de "Manter dias da semana" em tamanho grande. */
+const weekdaysModal = document.querySelector("#monthly-weekdays-modal");
+replicateForm.querySelector("[data-monthly-demo-open]").addEventListener("click", () => weekdaysModal.showModal());
+weekdaysModal.querySelector("[data-monthly-demo-close]").addEventListener("click", () => weekdaysModal.close());
+/* Clique no fundo escurecido fecha. */
+weekdaysModal.addEventListener("click", (event) => {
+  if (event.target === weekdaysModal) weekdaysModal.close();
+});
+
 replicateForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const longMonth = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
