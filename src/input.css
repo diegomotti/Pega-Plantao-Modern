@@ -965,6 +965,37 @@
     @apply min-w-36 text-center text-[17px] font-medium text-ink;
   }
 
+  /* Popovers "Liberar até" e "Replicar mês" (pp-dialog-menu, abrem no clique). */
+  .pp-monthly-popover {
+    @apply w-72;
+  }
+
+  .pp-monthly-popover__target {
+    @apply text-[17px] leading-6 font-medium text-ink;
+  }
+
+  .pp-monthly-popover__info {
+    @apply grid size-7 shrink-0 place-items-center rounded-full transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500 aria-expanded:bg-cyan-100;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-monthly-popover__info > pp-icon {
+    @apply size-[18px];
+  }
+
+  .pp-monthly-popover__help {
+    @apply flex flex-col gap-1.5 rounded-lg bg-cyan-50 px-3 py-2 text-xs leading-4 text-muted;
+  }
+
+  .pp-monthly-popover__help strong {
+    @apply font-semibold text-gray-700;
+  }
+
+  .pp-monthly-popover__help[hidden],
+  .pp-monthly-popover .pp-field[hidden] {
+    @apply hidden;
+  }
+
   .pp-monthly-calendar {
     @apply min-w-262;
   }

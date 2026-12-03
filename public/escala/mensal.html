@@ -50,12 +50,59 @@
             </div>
 
             <div class="flex items-center justify-end gap-2.5">
-              <button type="button" class="pp-btn pp-btn--outline py-2" title="Liberar até" data-monthly-placeholder="Liberar até">
-                <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
-              </button>
-              <button type="button" class="pp-btn pp-btn--outline py-2" title="Replicar mês" data-monthly-placeholder="Replicar mês">
-                <pp-icon type="tools" name="copy" class="size-5"></pp-icon><span class="pp-monthly-action-label">Replicar</span>
-              </button>
+              <!-- Liberar até: até que data a escala fica liberada (ou sem restrição). -->
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+                <button type="button" class="pp-btn pp-btn--outline py-2" title="Liberar até" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-release" data-dialog-menu-trigger>
+                  <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
+                </button>
+                <form id="monthly-release" class="pp-dialog-menu pp-dialog-menu--end pp-monthly-popover" role="dialog" aria-labelledby="monthly-release-title" hidden data-monthly-release novalidate>
+                  <div class="pp-dialog-menu__section gap-3">
+                    <span id="monthly-release-title" class="pp-dialog-menu__title">Escala liberada até</span>
+                    <label class="pp-field mt-1" data-monthly-release-date hidden><span>Data</span><input type="date" name="until" /></label>
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" name="unrestricted" checked data-dialog-menu-autofocus class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Sem restrição
+                    </label>
+                  </div>
+                  <div class="pp-dialog-menu__section items-center">
+                    <button type="submit" class="pp-btn py-2"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar</button>
+                  </div>
+                </form>
+              </div>
+              <!-- Replicar mês: copia os plantões deste mês para o seguinte. -->
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+                <button type="button" class="pp-btn pp-btn--outline py-2" title="Replicar mês" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-replicate" data-dialog-menu-trigger>
+                  <pp-icon type="tools" name="copy" class="size-5"></pp-icon><span class="pp-monthly-action-label">Replicar</span>
+                </button>
+                <form id="monthly-replicate" class="pp-dialog-menu pp-dialog-menu--end pp-monthly-popover" role="dialog" aria-labelledby="monthly-replicate-title" hidden data-monthly-replicate>
+                  <div class="pp-dialog-menu__section">
+                    <span id="monthly-replicate-title" class="pp-dialog-menu__title">Copiar este mês para</span>
+                    <strong class="pp-monthly-popover__target" data-monthly-replicate-target></strong>
+                  </div>
+                  <div class="pp-dialog-menu__section gap-2.5">
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" name="productivity" data-dialog-menu-autofocus class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Copiar produtividades
+                    </label>
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="pp-check-field">
+                        <span class="pp-check"><input type="checkbox" name="keep-weekdays" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                        Manter dias da semana
+                      </label>
+                      <button type="button" class="pp-monthly-popover__info" aria-label="Sobre manter dias da semana" aria-expanded="false" aria-controls="monthly-weekdays-help" data-monthly-weekdays-help>
+                        <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
+                      </button>
+                    </div>
+                    <div id="monthly-weekdays-help" class="pp-monthly-popover__help" hidden>
+                      <p><strong>Marcada:</strong> cada plantão vai para o mesmo dia da semana. Os da primeira segunda-feira deste mês vão para a primeira segunda-feira do próximo, mesmo que ela caia na segunda semana.</p>
+                      <p><strong>Desmarcada:</strong> os plantões são copiados em sequência, a partir do dia da semana em que o próximo mês começa.</p>
+                    </div>
+                  </div>
+                  <div class="pp-dialog-menu__section items-center">
+                    <button type="submit" class="pp-btn py-2"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Replicar plantões</button>
+                  </div>
+                </form>
+              </div>
               <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" data-monthly-placeholder="Solicitar confirmação">
                 <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon><span class="pp-monthly-action-label">Confirmações</span>
               </button>

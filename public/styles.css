@@ -2622,6 +2622,70 @@
     font-weight: var(--font-weight-medium);
     color: var(--color-ink);
   }
+  .pp-monthly-popover {
+    width: calc(var(--spacing) * 72);
+  }
+  .pp-monthly-popover__target {
+    font-size: 17px;
+    --tw-leading: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6);
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-ink);
+  }
+  .pp-monthly-popover__info {
+    display: grid;
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: calc(infinity * 1px);
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--color-cyan-100);
+      }
+    }
+    &:focus-visible {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
+    &:focus-visible {
+      outline-color: var(--color-primary-500);
+    }
+    &[aria-expanded="true"] {
+      background-color: var(--color-cyan-100);
+    }
+    color: var(--pp-theme-accent);
+  }
+  .pp-monthly-popover__info > pp-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .pp-monthly-popover__help {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-cyan-50);
+    padding-inline: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2);
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+    --tw-leading: calc(var(--spacing) * 4);
+    line-height: calc(var(--spacing) * 4);
+    color: var(--color-muted);
+  }
+  .pp-monthly-popover__help strong {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-gray-700);
+  }
+  .pp-monthly-popover__help[hidden], .pp-monthly-popover .pp-field[hidden] {
+    display: none;
+  }
   .pp-monthly-calendar {
     min-width: calc(var(--spacing) * 262);
   }
