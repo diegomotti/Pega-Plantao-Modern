@@ -966,8 +966,12 @@
   }
 
   /* Popovers "Liberar até" e "Replicar mês" (pp-dialog-menu, abrem no clique). */
+  /* Altura limitada à janela (abaixo da barra): com a animação aberta o
+     conteúdo rola dentro do popover. */
   .pp-monthly-popover {
-    @apply w-72;
+    @apply w-72 overflow-y-auto overscroll-contain;
+    max-height: calc(100vh - var(--pp-monthly-popover-top, 152px));
+    scrollbar-width: thin;
   }
 
   .pp-monthly-popover__target {
@@ -985,6 +989,19 @@
 
   .pp-monthly-popover__help {
     @apply flex flex-col gap-1.5 rounded-lg bg-cyan-50 px-3 py-2 text-xs leading-4 text-muted;
+  }
+
+  /* Com a explicação aberta o popover alarga, para a animação ficar legível. */
+  .pp-monthly-popover:has(.pp-monthly-popover__help:not([hidden])) {
+    @apply w-[420px] max-w-[calc(100vw-32px)];
+  }
+
+  .pp-monthly-popover__demo {
+    @apply -mx-1 mb-1 block overflow-hidden rounded-md border border-gray-100 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-monthly-popover__demo img {
+    @apply block h-auto w-full;
   }
 
   .pp-monthly-popover__help strong {

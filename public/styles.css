@@ -2624,6 +2624,10 @@
   }
   .pp-monthly-popover {
     width: calc(var(--spacing) * 72);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - var(--pp-monthly-popover-top, 152px));
+    scrollbar-width: thin;
   }
   .pp-monthly-popover__target {
     font-size: 17px;
@@ -2677,6 +2681,36 @@
     --tw-leading: calc(var(--spacing) * 4);
     line-height: calc(var(--spacing) * 4);
     color: var(--color-muted);
+  }
+  .pp-monthly-popover:has(.pp-monthly-popover__help:not([hidden])) {
+    width: 420px;
+    max-width: calc(100vw - 32px);
+  }
+  .pp-monthly-popover__demo {
+    margin-inline: calc(var(--spacing) * -1);
+    margin-bottom: var(--spacing);
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    border-color: var(--color-gray-100);
+    background-color: var(--color-white);
+    &:focus-visible {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+    &:focus-visible {
+      outline-color: var(--color-primary-500);
+    }
+  }
+  .pp-monthly-popover__demo img {
+    display: block;
+    height: auto;
+    width: 100%;
   }
   .pp-monthly-popover__help strong {
     --tw-font-weight: var(--font-weight-semibold);

@@ -94,6 +94,14 @@
                       </button>
                     </div>
                     <div id="monthly-weekdays-help" class="pp-monthly-popover__help" hidden>
+                      <!-- Animação alternando "Manter" e "Não manter dias da semana"; quem
+                           prefere menos movimento vê o primeiro quadro parado. -->
+                      <a href="/assets/copiar-escala.gif" target="_blank" rel="noopener" class="pp-monthly-popover__demo" title="Abrir animação em tamanho maior">
+                        <picture>
+                          <source media="(prefers-reduced-motion: reduce)" srcset="/assets/copiar-escala.png" />
+                          <img src="/assets/copiar-escala.gif" width="700" height="720" loading="lazy" alt="Exemplo em novembro de 2026: com Manter dias da semana, os plantões de segunda, quarta e sexta continuam nesses dias no mês seguinte; sem a opção, são copiados em sequência." />
+                        </picture>
+                      </a>
                       <p><strong>Marcada:</strong> cada plantão vai para o mesmo dia da semana. Os da primeira segunda-feira deste mês vão para a primeira segunda-feira do próximo, mesmo que ela caia na segunda semana.</p>
                       <p><strong>Desmarcada:</strong> os plantões são copiados em sequência, a partir do dia da semana em que o próximo mês começa.</p>
                     </div>
