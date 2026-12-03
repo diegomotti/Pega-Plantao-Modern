@@ -1054,7 +1054,7 @@
   }
 
   .pp-monthly-cell {
-    @apply min-h-[139px] min-w-0 border-r border-b border-cyan-200 bg-white/30 px-[5px] pt-1.5 pb-1;
+    @apply min-h-[139px] min-w-0 border-r border-b border-cyan-200 bg-transparent px-[5px] pt-1.5 pb-1;
   }
 
   /* Dias do mês anterior/seguinte, só para completar as semanas. */
@@ -1063,7 +1063,7 @@
   }
 
   .pp-monthly-cell--today {
-    @apply relative bg-white/60 outline outline-1 -outline-offset-1 outline-cyan-300;
+    @apply relative bg-white/75;
   }
 
   .pp-monthly-day {
