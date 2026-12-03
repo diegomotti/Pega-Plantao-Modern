@@ -508,7 +508,12 @@
   }
 
   .pp-calendar__title {
-    @apply text-[14px] font-semibold text-primary-500 first-letter:uppercase;
+    @apply pl-1 text-[14px] font-semibold text-primary-500 first-letter:uppercase;
+  }
+
+  /* ↑ mês anterior / ↓ próximo mês, à direita do título. */
+  .pp-calendar__navs {
+    @apply flex items-center gap-0.5;
   }
 
   .pp-calendar__nav {
@@ -525,6 +530,36 @@
 
   .pp-calendar__grid td {
     @apply p-0 py-0.5;
+  }
+
+  /* Troca de mês: a grade entra de baixo (próximo) ou de cima (anterior). */
+  .pp-calendar__body--next {
+    animation: pp-calendar-from-below 180ms ease-out;
+  }
+
+  .pp-calendar__body--prev {
+    animation: pp-calendar-from-above 180ms ease-out;
+  }
+
+  @keyframes pp-calendar-from-below {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes pp-calendar-from-above {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-calendar__body--next,
+    .pp-calendar__body--prev {
+      animation: none;
+    }
   }
 
   .pp-calendar__day {
@@ -725,11 +760,17 @@
   }
 
   .pp-weekly-day--highlight {
-    @apply rounded-t-lg border-x border-t border-cyan-300 bg-white/40 text-primary-500;
+    @apply rounded-t-lg border-x border-t border-cyan-300 bg-white/75 text-primary-500;
   }
 
   .pp-weekly-day--highlight small {
     @apply text-primary-500;
+  }
+
+  /* Dia escolhido no calendário (#weekly-date-picker): só o fundo do
+     destaque de hoje, sem borda nem cor de texto. */
+  .pp-weekly-day--picked {
+    @apply rounded-t-lg bg-white/75;
   }
 
   .pp-weekly-sector {
@@ -758,11 +799,15 @@
   }
 
   .pp-weekly-column--highlight {
-    @apply border-x border-cyan-300 bg-white/50;
+    @apply border-x border-cyan-300 bg-white/75;
+  }
+
+  .pp-weekly-column--picked {
+    @apply bg-white/75;
   }
 
   .pp-weekly-add {
-    @apply mb-0.5 flex h-6 w-full items-center justify-center rounded-md bg-white/80 text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply mb-0.5 flex h-6 w-full items-center justify-center rounded-md bg-white/85 text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
   /* Edição em massa: "+" (criar plantão) desabilitado. */
@@ -1645,6 +1690,25 @@
     @apply min-h-0 flex-1 overflow-y-auto bg-white p-5;
   }
 
+  /* Confirmação (ex.: "Plantão pago"): altura do conteúdo, texto centrado. */
+  .pp-modal.pp-confirm-modal {
+    height: fit-content;
+  }
+
+  .pp-confirm-modal__title {
+    @apply flex items-center gap-4 text-lg font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-confirm-modal__body {
+    @apply flex flex-col gap-4 bg-white px-8 py-7 text-center text-sm leading-5 text-muted;
+  }
+
+  .pp-confirm-modal__heading {
+    @apply text-base font-semibold uppercase;
+    color: var(--pp-theme-accent);
+  }
+
   .pp-modal__footer {
     @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line px-5 py-3;
     background-color: color-mix(in srgb, var(--pp-theme-surface) 93%, transparent);
@@ -1756,8 +1820,10 @@
     height: min(740px, calc(100dvh - 30px));
   }
 
+  /* relative z-20: tooltips do cabeçalho ficam acima do conteúdo, inclusive
+     do menu lateral (.pp-shift-nav, z-10). */
   .pp-shift-header {
-    @apply flex-wrap;
+    @apply relative z-20 flex-wrap;
   }
 
   .pp-shift-title-group {
@@ -2018,6 +2084,19 @@
 
   .pp-shift-professional-row > .pp-field:first-child {
     @apply w-[350px] max-w-full;
+  }
+
+  /* Botões Informações e Habilidades ao lado do select do profissional. */
+  .pp-professional-field {
+    @apply flex max-w-full items-center gap-1.5;
+  }
+
+  .pp-professional-field > .pp-field {
+    @apply w-[350px] max-w-full;
+  }
+
+  .pp-professional-actions {
+    @apply flex shrink-0 items-center gap-1.5;
   }
 
   .pp-shift-situation {

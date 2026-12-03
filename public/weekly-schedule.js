@@ -125,6 +125,7 @@ function renderWeeklySchedule() {
     day.className = "pp-weekly-day";
     const isToday = dateKey(date) === todayKey;
     day.classList.toggle("pp-weekly-day--highlight", isToday);
+    day.classList.toggle("pp-weekly-day--picked", !isToday && dateKey(date) === pickedDateKey);
     if (isToday) day.setAttribute("aria-current", "date");
     day.setAttribute("aria-label", new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(date));
     const number = document.createElement("span");
@@ -179,6 +180,7 @@ function renderWeeklySchedule() {
       const column = document.createElement("div");
       column.className = "pp-weekly-column";
       column.classList.toggle("pp-weekly-column--highlight", key === todayKey);
+      column.classList.toggle("pp-weekly-column--picked", key !== todayKey && key === pickedDateKey);
       const add = document.createElement("button");
       add.type = "button";
       add.className = "pp-weekly-add";
@@ -541,7 +543,14 @@ function openMassEdit() {
   massModal.showModal();
 }
 
-massEditOpen.addEventListener("click", openMassEdit);
+massEditOpen.addEventListener("click", () => {
+  massModal.querySelector("[data-mass-notice]").hidden = false;
+  openMassEdit();
+});
+massModal.querySelector("[data-mass-notice-close]").addEventListener("click", () => {
+  massModal.querySelector("[data-mass-notice]").hidden = true;
+  massModal.querySelector('[data-shift-section="informacoes"]')?.focus();
+});
 massModal.querySelector("[data-mass-modal-close]").addEventListener("click", () => massModal.close());
 
 massForm.addEventListener("input", () => {
@@ -626,8 +635,10 @@ weeklySectors.addEventListener("change", (event) => {
 
 /* ------------------------------------------- calendário (ícone do período) */
 /* Igual à escala atual: o ícone de calendário abre um mês; escolher um dia
-   leva a escala para a semana dele. Teclado: setas mudam o dia, PageUp/
-   PageDown o mês, Home/End o início/fim da semana, Enter escolhe. */
+   leva a escala para a semana dele. As setas ↑/↓ do cabeçalho e a roda do
+   mouse sobre o calendário trocam o mês (rolar para baixo = próximo).
+   Teclado: setas mudam o dia, PageUp/PageDown o mês, Home/End o início/fim
+   da semana, Enter escolhe. */
 const datePicker = document.querySelector("#weekly-date-picker");
 const datePickerTitle = document.querySelector("#weekly-date-picker-title");
 const datePickerBody = datePicker?.querySelector("[data-calendar-body]");
@@ -646,7 +657,8 @@ function addCalendarMonths(date, months) {
   return next;
 }
 
-function renderDatePicker(focusDay = false) {
+/** direction: -1 (mês anterior) ou 1 (próximo) anima a grade nesse sentido. */
+function renderDatePicker(focusDay = false, direction = 0) {
   if (!datePicker) return;
   const month = calendarFocus.getMonth();
   const year = calendarFocus.getFullYear();
@@ -683,10 +695,26 @@ function renderDatePicker(focusDay = false) {
     rows.push(row);
   }
   datePickerBody.replaceChildren(...rows);
+  if (direction) {
+    datePickerBody.classList.remove("pp-calendar__body--next", "pp-calendar__body--prev");
+    void datePickerBody.offsetWidth; // reinicia a animação a cada troca
+    datePickerBody.classList.add(direction > 0 ? "pp-calendar__body--next" : "pp-calendar__body--prev");
+  }
   if (focusDay) datePickerBody.querySelector('[tabindex="0"]')?.focus();
 }
 
+function shiftCalendarMonth(direction) {
+  calendarFocus = addCalendarMonths(calendarFocus, direction);
+  /* Mantém o foco do teclado dentro da grade, se ele já estava lá. */
+  renderDatePicker(datePickerBody.contains(document.activeElement), direction);
+}
+
+/* Dia escolhido no calendário: o cabeçalho e a coluna dele ganham só o fundo
+   do destaque de hoje (sem a borda), até outro dia ser escolhido. */
+let pickedDateKey = null;
+
 function pickCalendarDate(date) {
+  pickedDateKey = dateKey(date);
   weekStart = startOfWeek(date);
   renderWeeklySchedule();
   datePicker.dispatchEvent(new CustomEvent("dialog-menu-close"));
@@ -696,14 +724,29 @@ datePicker?.addEventListener("dialog-menu-open", () => {
   calendarFocus = new Date(weekStart);
   renderDatePicker();
 });
-datePicker?.querySelector("[data-calendar-prev]").addEventListener("click", () => {
-  calendarFocus = addCalendarMonths(calendarFocus, -1);
-  renderDatePicker();
-});
-datePicker?.querySelector("[data-calendar-next]").addEventListener("click", () => {
-  calendarFocus = addCalendarMonths(calendarFocus, 1);
-  renderDatePicker();
-});
+datePicker?.querySelector("[data-calendar-prev]").addEventListener("click", () => shiftCalendarMonth(-1));
+datePicker?.querySelector("[data-calendar-next]").addEventListener("click", () => shiftCalendarMonth(1));
+
+/* Roda do mouse: um mês por "clique" da roda. Trackpads mandam muitos
+   eventos pequenos, então o deslocamento é somado até um limite e há um
+   intervalo mínimo entre trocas, para um gesto não pular vários meses. */
+let calendarWheelDelta = 0;
+let calendarWheelLock = 0;
+datePicker?.addEventListener(
+  "wheel",
+  (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return; // zoom ou rolagem lateral
+    event.preventDefault();
+    const pixels = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY;
+    if (Math.sign(pixels) !== Math.sign(calendarWheelDelta)) calendarWheelDelta = 0;
+    calendarWheelDelta += pixels;
+    if (Math.abs(calendarWheelDelta) < 40 || event.timeStamp < calendarWheelLock) return;
+    shiftCalendarMonth(Math.sign(calendarWheelDelta));
+    calendarWheelDelta = 0;
+    calendarWheelLock = event.timeStamp + 180;
+  },
+  { passive: false }
+);
 datePicker?.querySelector("[data-calendar-today]").addEventListener("click", () => pickCalendarDate(today));
 datePickerBody?.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
@@ -931,6 +974,18 @@ function applyShiftForm(state) {
   syncAnnounceAll(announceList);
 }
 
+const paidConfirmModal = document.querySelector("#paid-confirm-modal");
+let paidConfirmed = false;
+
+paidConfirmModal.querySelector("[data-paid-confirm-accept]").addEventListener("click", () => {
+  paidConfirmed = true;
+  paidConfirmModal.close();
+  shiftForm.requestSubmit();
+});
+paidConfirmModal.querySelectorAll("[data-paid-confirm-cancel]").forEach((button) =>
+  button.addEventListener("click", () => paidConfirmModal.close())
+);
+
 shiftForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (shiftModal.dataset.mode !== "edit" || !editingShift) {
@@ -938,6 +993,16 @@ shiftForm.addEventListener("submit", (event) => {
     return;
   }
   const { sector, key, ref } = editingShift;
+  /* Marcar como pago (Sim) num plantão que ainda não estava pago pede
+     confirmação antes de salvar (#paid-confirm-modal). */
+  const markingPaid =
+    shiftForm.querySelector('input[name="paid"]:checked')?.value === "sim" && !shiftFor(sector, key, ref)?.paid;
+  if (markingPaid && !paidConfirmed) {
+    paidConfirmModal.showModal();
+    paidConfirmModal.querySelector("[data-paid-confirm-accept]").focus();
+    return;
+  }
+  paidConfirmed = false;
   shiftOverrides.set(shiftKey(sector, key, ref), collectShiftData());
   renderWeeklySchedule();
   shiftFocusAfterClose = { sector, key, ref };
@@ -1181,6 +1246,20 @@ function renderSkillsTable(container, columns, emptyText) {
   empty.hidden = skills.length > 0;
   empty.textContent = cols.some(({ name }) => name) ? "Os profissionais selecionados não têm habilidades cadastradas." : emptyText;
 }
+
+/* --------------------------- botão Habilidades ao lado dos profissionais */
+/* Ao lado de "Profissional fixo" e "Profissional de plantão" (Alterar Plantão
+   e edição em massa): o "i" é só um tooltip (pp-tooltip, no HTML) e o botão
+   de Habilidades leva à aba Habilidades do modal. */
+document.querySelectorAll("[data-professional-for]").forEach((actions) => {
+  const select = document.getElementById(actions.dataset.professionalFor);
+  actions.querySelector("[data-professional-skills-tab]").addEventListener("click", () => {
+    const inMass = massForm.contains(select);
+    if (inMass) selectMassSection("habilidades");
+    else selectShiftSection("habilidades");
+    (inMass ? massModal : shiftModal).querySelector('[data-shift-section="habilidades"]')?.focus();
+  });
+});
 
 function renderShiftSkills() {
   const fixed = document.querySelector("#shift-fixed-professional").value;

@@ -367,6 +367,8 @@ function setupDialogMenu(root) {
     if (event.key !== "Escape" || !isOpen()) return;
     if (menu.querySelector(".pp-select-menu:not([hidden])")) return;
     event.stopPropagation();
+    /* Dentro de um <dialog>, o Esc também fecharia o diálogo inteiro. */
+    event.preventDefault();
     setOpen(false);
     trigger.focus();
   }, true);

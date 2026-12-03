@@ -112,13 +112,15 @@
                     </button>
                     <div id="weekly-date-picker" class="pp-dialog-menu pp-dialog-menu--fixed pp-calendar" role="dialog" aria-labelledby="weekly-date-picker-title" hidden>
                       <div class="pp-calendar__header">
-                        <button type="button" class="pp-calendar__nav" aria-label="Mês anterior" data-calendar-prev>
-                          <pp-icon type="ui" name="chevronRight" class="size-5 rotate-180" aria-hidden="true"></pp-icon>
-                        </button>
                         <h2 id="weekly-date-picker-title" class="pp-calendar__title" aria-live="polite"></h2>
-                        <button type="button" class="pp-calendar__nav" aria-label="Próximo mês" data-calendar-next>
-                          <pp-icon type="ui" name="chevronRight" class="size-5" aria-hidden="true"></pp-icon>
-                        </button>
+                        <div class="pp-calendar__navs">
+                          <button type="button" class="pp-calendar__nav" aria-label="Mês anterior" title="Mês anterior" data-calendar-prev>
+                            <pp-icon type="ui" name="chevronRight" class="size-5 -rotate-90" aria-hidden="true"></pp-icon>
+                          </button>
+                          <button type="button" class="pp-calendar__nav" aria-label="Próximo mês" title="Próximo mês (ou role o mouse sobre o calendário)" data-calendar-next>
+                            <pp-icon type="ui" name="chevronRight" class="size-5 rotate-90" aria-hidden="true"></pp-icon>
+                          </button>
+                        </div>
                       </div>
                       <table class="pp-calendar__grid" role="grid" aria-labelledby="weekly-date-picker-title">
                         <thead>
@@ -178,7 +180,9 @@
             <pp-icon type="services" name="duty" class="size-8"></pp-icon>
             <div>
               <h2 id="mass-shift-title" class="pp-shift-title font-red-hat-display">Alterar plantões em massa</h2>
-              <p id="mass-shift-count" class="text-[13px] font-medium text-muted" data-mass-modal-count></p>
+              <div class="flex items-center gap-1">
+                <p id="mass-shift-count" class="text-[13px] font-medium text-muted" data-mass-modal-count></p>
+              </div>
             </div>
           </div>
           <div class="pp-shift-header-actions">
@@ -209,8 +213,19 @@
             </button>
           </nav>
           <div class="pp-shift-panel">
-            <p class="pp-mass-hint">Cada campo mostra o valor comum dos plantões selecionados. Campos com "Diferentes…" (ou caixas marcadas pela metade) mantêm o valor de cada plantão; altere-os para aplicar o mesmo valor a todos.</p>
             <div data-shift-panel="informacoes">
+              <!-- Aviso de como funciona a edição em massa: fecha no X e volta a
+                   aparecer na próxima abertura do modal. -->
+              <div class="pp-shift-notice" data-mass-notice>
+                <p>
+                  Cada campo mostra o valor comum dos plantões selecionados.<br>
+                  Campos com "Diferentes…" (ou caixas marcadas pela metade) mantêm o valor de cada plantão;<br>
+                  Altere-os para aplicar o mesmo valor a todos.
+                </p>
+                <button type="button" class="pp-shift-notice__close" title="Fechar aviso" aria-label="Fechar aviso" data-mass-notice-close>
+                  <pp-icon type="appbar" name="modalClose" class="size-4"></pp-icon>
+                </button>
+              </div>
               <section class="pp-shift-section">
                 <h3>Configure o Setor, Tipo e Valor:</h3>
                 <div class="pp-shift-box pp-shift-settings">
@@ -264,10 +279,21 @@
                 <div class="pp-shift-box pp-shift-professionals">
                   <div class="pp-shift-professional-row">
                     <div class="pp-mass-field flex-1" data-mass-field="fixedName">
-                        <div class="pp-field">
+                        <div class="pp-professional-actions" data-professional-for="mass-fixed-professional">
+                      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Habilidades do profissional fixo: abre a aba Habilidades" aria-label="Habilidades do profissional fixo (abre a aba Habilidades)" data-professional-skills-tab>
+                          <pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon>
+                      </button>
+                    </div>
+                    <div class="pp-field">
                           <label for="mass-fixed-professional" class="pp-select-label">Profissional fixo</label>
                           <select id="mass-fixed-professional" name="fixed-professional" class="pp-select"></select>
                         </div>
+                        <span class="pp-tooltip">
+                          <button type="button" class="pp-tooltip__trigger" aria-label="Informações do profissional fixo" aria-describedby="mass-fixed-professional-tip">
+                            <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                          </button>
+                          <span role="tooltip" id="mass-fixed-professional-tip" class="pp-tooltip__bubble">Se houver, coloque o profissional fixo dessa escala. Vale para todos os plantões selecionados.</span>
+                        </span>
                         <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Profissional fixo" data-mass-reset hidden>
                           <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
                         </button>
@@ -284,10 +310,21 @@
                   </div>
                   <div class="pp-shift-professional-row">
                     <div class="pp-mass-field flex-1" data-mass-field="name">
-                        <div class="pp-field">
+                        <div class="pp-professional-actions" data-professional-for="mass-professional">
+                      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Habilidades do profissional de plantão: abre a aba Habilidades" aria-label="Habilidades do profissional de plantão (abre a aba Habilidades)" data-professional-skills-tab>
+                          <pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon>
+                      </button>
+                    </div>
+                    <div class="pp-field">
                           <label for="mass-professional" class="pp-select-label">Profissional de plantão</label>
                           <select id="mass-professional" name="shift-professional" class="pp-select"></select>
                         </div>
+                        <span class="pp-tooltip">
+                          <button type="button" class="pp-tooltip__trigger" aria-label="Informações do profissional de plantão" aria-describedby="mass-professional-tip">
+                            <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                          </button>
+                          <span role="tooltip" id="mass-professional-tip" class="pp-tooltip__bubble">Profissional que fará os plantões selecionados.</span>
+                        </span>
                         <button type="button" class="pp-mass-reset" title="Manter os valores atuais" aria-label="Manter os valores atuais de Profissional de plantão" data-mass-reset hidden>
                           <pp-icon type="tools" name="clear" class="size-5" color="red" tone="solid"></pp-icon>
                         </button>
@@ -404,6 +441,35 @@
           </div>
         </div>
       </form>
+    </dialog>
+
+    <!-- Confirmação ao salvar um plantão marcado como pago (Pagamentos ›
+         Marcar como pago: Sim) no "Alterar Plantão". -->
+    <dialog id="paid-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="paid-confirm-title" aria-describedby="paid-confirm-desc">
+      <div class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="paid-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-8" aria-hidden="true"></pp-icon>Plantão pago
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-paid-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="paid-confirm-desc">
+          <p class="pp-confirm-modal__heading">Atenção: você marcou o plantão como pago.</p>
+          <p>Marcando o plantão como pago, o mesmo não poderá ser alterado, e o seu saldo será zerado nos relatórios.<br />
+            Caso não tenha pagamentos lançados para este plantão, recomendamos que efetue o lançamento dos valores pagos.</p>
+          <p>Deseja continuar?</p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-paid-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="button" class="pp-btn" data-paid-confirm-accept>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Sim, salvar alterações.
+          </button>
+        </div>
+      </div>
     </dialog>
 
     <dialog id="create-shift-modal" class="pp-modal pp-shift-modal" aria-labelledby="create-shift-title">
@@ -542,12 +608,25 @@
                 <h3>Selecione o(s) profissional(is) para este plantão:</h3>
                 <div class="pp-shift-box pp-shift-professionals">
                   <div class="pp-shift-professional-row">
+                    <div class="pp-professional-field">
+                    <div class="pp-professional-actions" data-professional-for="shift-fixed-professional">
+                      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Habilidades do profissional fixo: abre a aba Habilidades" aria-label="Habilidades do profissional fixo (abre a aba Habilidades)" data-professional-skills-tab>
+                          <pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon>
+                      </button>
+                    </div>
                     <div class="pp-field">
                       <label for="shift-fixed-professional" class="pp-select-label">Profissional fixo</label>
                       <select id="shift-fixed-professional" name="fixed-professional" class="pp-select">
                         <option value="">Selecione um profissional</option>
                         <option>Alfonso Calzoni</option><option>Gretchen George</option><option>Alena Septimus</option>
                       </select>
+                    </div>
+                    <span class="pp-tooltip">
+                      <button type="button" class="pp-tooltip__trigger" aria-label="Informações do profissional fixo" aria-describedby="shift-fixed-professional-tip">
+                        <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                      </button>
+                      <span role="tooltip" id="shift-fixed-professional-tip" class="pp-tooltip__bubble">Se houver, coloque o profissional fixo dessa escala.</span>
+                    </span>
                     </div>
                     <label class="pp-check-field"><span class="pp-check"><input type="checkbox" name="list-fixed" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span> Listar todos</label>
                     <label class="pp-check-field"><span class="pp-check"><input type="checkbox" name="coverage" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span> Precisa de cobertura</label>
@@ -557,12 +636,25 @@
                     </div>
                   </div>
                   <div class="pp-shift-professional-row">
+                    <div class="pp-professional-field">
+                    <div class="pp-professional-actions" data-professional-for="shift-professional">
+                      <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" title="Habilidades do profissional de plantão: abre a aba Habilidades" aria-label="Habilidades do profissional de plantão (abre a aba Habilidades)" data-professional-skills-tab>
+                          <pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon>
+                      </button>
+                    </div>
                     <div class="pp-field">
                       <label for="shift-professional" class="pp-select-label">Profissional de plantão</label>
                       <select id="shift-professional" name="shift-professional" class="pp-select">
                         <option value="">Selecione um profissional</option>
                         <option>Alfonso Calzoni</option><option>Gretchen George</option><option>Alena Septimus</option>
                       </select>
+                    </div>
+                    <span class="pp-tooltip">
+                      <button type="button" class="pp-tooltip__trigger" aria-label="Informações do profissional de plantão" aria-describedby="shift-professional-tip">
+                        <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                      </button>
+                      <span role="tooltip" id="shift-professional-tip" class="pp-tooltip__bubble">Profissional que fará o plantão.</span>
+                    </span>
                     </div>
                     <label class="pp-check-field"><span class="pp-check"><input type="checkbox" name="list-professionals" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span> Listar todos</label>
                   </div>
