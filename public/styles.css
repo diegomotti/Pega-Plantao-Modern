@@ -2184,7 +2184,7 @@
     width: calc(var(--spacing) * 2.5);
     height: calc(var(--spacing) * 2.5);
   }
-  .pp-weekly-calendar--mass .pp-weekly-shift > span:not(.pp-weekly-time, .pp-check) {
+  :is(.pp-weekly-calendar--mass, .pp-monthly-calendar--mass) .pp-weekly-shift > span:not(.pp-weekly-time, .pp-check) {
     min-width: 0px;
     flex: 1;
   }
@@ -2606,6 +2606,12 @@
     .pp-monthly-toolbar .pp-btn:has(.pp-monthly-action-label) {
       padding-inline: calc(var(--spacing) * 2.5);
     }
+    .pp-monthly-toolbar .pp-mass-edit-actions {
+      gap: calc(var(--spacing) * 2);
+    }
+    .pp-monthly-toolbar .pp-mass-edit-actions .pp-btn {
+      padding-inline: calc(var(--spacing) * 3);
+    }
   }
   .pp-monthly-period {
     display: flex;
@@ -2845,6 +2851,31 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
     color: var(--color-primary-500);
+  }
+  .pp-monthly-day-check {
+    grid-column-start: 1;
+    grid-row-start: 1;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    justify-self: center;
+    border-radius: 4px;
+  }
+  .pp-monthly-day-check > pp-icon {
+    width: calc(var(--spacing) * 2.5);
+    height: calc(var(--spacing) * 2.5);
+  }
+  .pp-monthly-day-check:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 50%;
+  }
+  .pp-monthly-add:disabled {
+    cursor: not-allowed;
+    opacity: 40%;
+    &:hover {
+      @media (hover: hover) {
+        background-color: transparent;
+      }
+    }
   }
   .pp-monthly-add {
     display: grid;

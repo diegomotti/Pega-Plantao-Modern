@@ -60,6 +60,12 @@ function monthlyHash(text) {
 const monthlyOverrides = new Map();
 const monthlyShiftKey = (sector, key, ref) => `${sector}|${key}|${ref}`;
 
+/* Edição em massa (como na semanal): o lápis liga o modo; cada plantão do
+   mês vira um checkbox e cada dia ganha um "marcar todos". A seleção vale
+   para o mês e o filtro visíveis: trocar de mês descarta o que saiu da tela. */
+let monthlyMassEdit = false;
+const monthlyMassSelection = new Set();
+
 function monthlyShiftsFor(sector, date) {
   const key = monthlyDateKey(date);
   const weekday = (date.getDay() + 6) % 7;
@@ -136,6 +142,17 @@ function renderMonthlySchedule() {
 
     const head = document.createElement("div");
     head.className = "pp-monthly-day";
+    /* Edição em massa: checkbox que marca todos os plantões do dia (só
+       nos dias do mês; os de fora ficam só para referência). */
+    if (monthlyMassEdit && !outside) {
+      head.insertAdjacentHTML("beforeend", `
+        <label class="pp-check pp-monthly-day-check" title="Selecionar todos os plantões do dia">
+          <input type="checkbox" class="sr-only" data-mass-day="${key}" />
+          <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+        </label>
+      `);
+      head.querySelector("[data-mass-day]").setAttribute("aria-label", `Selecionar todos os plantões de ${date.toLocaleDateString("pt-BR")}`);
+    }
     const number = document.createElement("span");
     number.className = "pp-monthly-day-number";
     number.textContent = String(date.getDate()).padStart(2, "0");
@@ -145,6 +162,9 @@ function renderMonthlySchedule() {
     add.dataset.monthlyAdd = key;
     add.setAttribute("aria-label", `Adicionar plantão em ${date.toLocaleDateString("pt-BR")}`);
     add.title = "Adicionar plantão";
+    /* Na edição em massa não se cria plantão. */
+    add.disabled = monthlyMassEdit;
+    if (monthlyMassEdit) add.title = "Saia da edição em massa para criar plantões";
     add.innerHTML = '<pp-icon type="services" name="add" class="size-5"></pp-icon>';
     head.append(number, add);
     cell.append(head);
@@ -158,7 +178,22 @@ function renderMonthlySchedule() {
       card.dataset.monthlyShift = key;
       card.dataset.monthlySector = shift.sector;
       card.dataset.monthlyRef = shift.ref;
-      card.setAttribute("aria-label", `Alterar plantão de ${shift.name}, ${shift.sector}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}`);
+      const description = `${shift.name}, ${shift.sector}, ${date.toLocaleDateString("pt-BR")}, ${shift.start} às ${shift.end}`;
+      const massKey = monthlyShiftKey(shift.sector, key, shift.ref);
+      if (monthlyMassEdit && !outside) {
+        /* O card vira um checkbox (o visual ao lado do nome é decorativo). */
+        card.dataset.massKey = massKey;
+        card.setAttribute("role", "checkbox");
+        card.setAttribute("aria-checked", String(monthlyMassSelection.has(massKey)));
+        card.setAttribute("aria-label", `Selecionar plantão de ${description}`);
+        card.insertAdjacentHTML("beforeend",
+          '<span class="pp-check pp-weekly-shift-check" aria-hidden="true"><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>');
+      } else if (monthlyMassEdit) {
+        card.disabled = true;
+        card.setAttribute("aria-label", `Plantão de ${description} (fora do mês)`);
+      } else {
+        card.setAttribute("aria-label", `Alterar plantão de ${description}`);
+      }
       const person = document.createElement("span");
       person.textContent = label;
       person.title = label;
@@ -172,6 +207,7 @@ function renderMonthlySchedule() {
   }
 
   monthlyGrid.replaceChildren(...cells);
+  syncMonthlyMassEdit();
   monthlyEmpty.hidden = total > 0;
 }
 
@@ -318,6 +354,77 @@ confirmForm.addEventListener("submit", () => {
     : `Solicitação de confirmação enviada para ${confirmProfessionals} profissionais.`);
 });
 
+/* ------------------------------------------------------ edição em massa */
+const massEditToggle = document.querySelector("[data-mass-edit-toggle]");
+const massEditStatus = document.querySelector("[data-mass-edit-status]");
+const massEditActions = document.querySelector("[data-mass-edit-actions]");
+const massEditClear = document.querySelector("[data-mass-edit-clear]");
+const massEditOpen = document.querySelector("[data-mass-edit-open]");
+
+/** Contador, checkboxes dos dias e botões a partir da seleção. */
+function syncMonthlyMassEdit() {
+  const cards = [...monthlyGrid.querySelectorAll("[data-mass-key]")];
+  const visible = new Set(cards.map((card) => card.dataset.massKey));
+  for (const key of monthlyMassSelection) if (!visible.has(key)) monthlyMassSelection.delete(key);
+  if (!monthlyMassEdit) return;
+
+  for (const card of cards) card.setAttribute("aria-checked", String(monthlyMassSelection.has(card.dataset.massKey)));
+  for (const input of monthlyGrid.querySelectorAll("[data-mass-day]")) {
+    const dayCards = cards.filter((card) => card.dataset.monthlyShift === input.dataset.massDay);
+    const selected = dayCards.filter((card) => monthlyMassSelection.has(card.dataset.massKey)).length;
+    input.checked = dayCards.length > 0 && selected === dayCards.length;
+    input.indeterminate = selected > 0 && selected < dayCards.length;
+    input.disabled = dayCards.length === 0;
+  }
+  massEditStatus.querySelector("[data-mass-edit-count]").textContent = monthlyMassSelection.size;
+  massEditStatus.querySelector("[data-mass-edit-total]").textContent = cards.length;
+  massEditClear.disabled = monthlyMassSelection.size === 0;
+  massEditOpen.disabled = monthlyMassSelection.size === 0;
+}
+
+function setMonthlyMassEdit(active) {
+  monthlyMassEdit = active;
+  monthlyMassSelection.clear();
+  document.querySelectorAll("[data-monthly-normal]").forEach((element) => (element.hidden = active));
+  massEditStatus.hidden = !active;
+  massEditActions.hidden = !active;
+  massEditToggle.setAttribute("aria-pressed", String(active));
+  document.querySelector(".pp-monthly-calendar").classList.toggle("pp-monthly-calendar--mass", active);
+  renderMonthlySchedule();
+  (active ? monthlyGrid.querySelector("[data-mass-day]:not(:disabled)") ?? massEditActions.querySelector("button") : massEditToggle)?.focus();
+}
+
+massEditToggle.addEventListener("click", () => setMonthlyMassEdit(true));
+massEditActions.querySelector("[data-mass-edit-cancel]").addEventListener("click", () => setMonthlyMassEdit(false));
+massEditClear.addEventListener("click", () => {
+  monthlyMassSelection.clear();
+  syncMonthlyMassEdit();
+  massEditActions.querySelector("[data-mass-edit-cancel]").focus();
+});
+monthlyGrid.addEventListener("change", (event) => {
+  const input = event.target instanceof HTMLInputElement ? event.target : null;
+  if (!input?.dataset.massDay) return;
+  for (const card of monthlyGrid.querySelectorAll(`[data-mass-key][data-monthly-shift="${input.dataset.massDay}"]`)) {
+    if (input.checked) monthlyMassSelection.add(card.dataset.massKey);
+    else monthlyMassSelection.delete(card.dataset.massKey);
+  }
+  syncMonthlyMassEdit();
+});
+
+/* Modal compartilhado "Alterar selecionados" (mass-shift-modal.js). */
+massShiftHooks.sectors = () => monthlySectors;
+massShiftHooks.professionals = () => monthlyProfessionals;
+massShiftHooks.previous = ({ sector, date, ref }) => monthlyOverrides.get(monthlyShiftKey(sector, date, ref));
+massShiftHooks.save = ({ sector, date, ref }, next) => monthlyOverrides.set(monthlyShiftKey(sector, date, ref), next);
+massShiftHooks.done = () => setMonthlyMassEdit(false);
+
+massEditOpen.addEventListener("click", () => {
+  openMassEdit([...monthlyMassSelection].map((massKey) => {
+    const [sector, date, ref] = massKey.split("|");
+    return { sector, date, ref, shift: monthlyShiftsFor(sector, monthlyDateFromKey(date))[Number(ref)] };
+  }));
+});
+
 /* ------------------------------------------ Criar / Alterar Plantão */
 /* Mesmo modal da escala semanal (shift-modal.js). O card abre o "Alterar
    Plantão" com os dados dele; o "+" abre o "Criar Plantão" com a data e o
@@ -344,6 +451,14 @@ shiftModalHooks.cardFor = ({ sector, key, ref }) =>
 document.querySelector("main").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const card = event.target.closest("[data-monthly-shift]");
+  if (card instanceof HTMLElement && monthlyMassEdit) {
+    const key = card.dataset.massKey;
+    if (!key) return;
+    if (monthlyMassSelection.has(key)) monthlyMassSelection.delete(key);
+    else monthlyMassSelection.add(key);
+    syncMonthlyMassEdit();
+    return;
+  }
   if (card instanceof HTMLElement) {
     const { monthlyShift: key, monthlySector: sector, monthlyRef: ref } = card.dataset;
     const shift = monthlyShiftsFor(sector, monthlyDateFromKey(key))[Number(ref)];

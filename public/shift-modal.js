@@ -924,14 +924,15 @@ function renderSkillsTable(container, columns, emptyText) {
 /* Ao lado de "Profissional fixo" e "Profissional de plantão" (Alterar Plantão
    e edição em massa): o "i" é só um tooltip (pp-tooltip, no HTML) e o botão
    de Habilidades leva à aba Habilidades do modal. */
-document.querySelectorAll("[data-professional-for]").forEach((actions) => {
-  const select = document.getElementById(actions.dataset.professionalFor);
-  actions.querySelector("[data-professional-skills-tab]").addEventListener("click", () => {
-    const inMass = Boolean(select.closest("#mass-shift-modal"));
-    if (inMass) selectMassSection("habilidades");
-    else selectShiftSection("habilidades");
-    (inMass ? select.closest("#mass-shift-modal") : shiftModal).querySelector('[data-shift-section="habilidades"]')?.focus();
-  });
+/* Delegado: os botões também ficam no modal de edição em massa
+   (mass-shift-modal.js), inserido depois deste arquivo. */
+document.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("[data-professional-skills-tab]") : null;
+  if (!button) return;
+  const massModalEl = button.closest("#mass-shift-modal");
+  if (massModalEl) selectMassSection("habilidades");
+  else selectShiftSection("habilidades");
+  (massModalEl || shiftModal).querySelector('[data-shift-section="habilidades"]')?.focus();
 });
 
 function renderShiftSkills() {

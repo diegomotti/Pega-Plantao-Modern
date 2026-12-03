@@ -24,16 +24,21 @@
 
         <main class="@container flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala mensal">
           <!-- Barra de filtros: modo + setor/profissional | mês | ações -->
+          <!-- Edição em massa: os filtros dão lugar ao contador e as ações
+               (Liberar até, Replicar, Confirmações e o lápis) às do modo. -->
           <div class="pp-monthly-toolbar relative z-20" data-monthly-toolbar>
             <div class="flex items-center gap-2.5">
-              <div class="pp-field relative">
+              <p class="pp-mass-edit-status" aria-live="polite" data-mass-edit-status hidden>
+                Plantões selecionados <strong data-mass-edit-count>0</strong> / <span data-mass-edit-total>0</span>
+              </p>
+              <div class="pp-field relative" data-monthly-normal>
                 <label for="monthly-mode" class="pp-select-label">Visualizar</label>
                 <select id="monthly-mode" name="mode" class="pp-select w-36">
                   <option value="sector">Por setor</option>
                   <option value="professional">Por profissional</option>
                 </select>
               </div>
-              <div class="pp-field relative">
+              <div class="pp-field relative" data-monthly-normal>
                 <label for="monthly-filter" class="pp-select-label" data-monthly-filter-label>Setor</label>
                 <select id="monthly-filter" name="filter" class="pp-select w-60"></select>
               </div>
@@ -51,7 +56,7 @@
 
             <div class="flex items-center justify-end gap-2.5">
               <!-- Liberar até: até que data a escala fica liberada (ou sem restrição). -->
-              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-monthly-normal>
                 <button type="button" class="pp-btn pp-btn--outline py-2" title="Liberar até" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-release" data-dialog-menu-trigger>
                   <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
                 </button>
@@ -70,7 +75,7 @@
                 </form>
               </div>
               <!-- Replicar mês: copia os plantões deste mês para o seguinte. -->
-              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-monthly-normal>
                 <button type="button" class="pp-btn pp-btn--outline py-2" title="Replicar mês" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-replicate" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="copy" class="size-5"></pp-icon><span class="pp-monthly-action-label">Replicar</span>
                 </button>
@@ -125,13 +130,24 @@
                   </div>
                 </form>
               </div>
-              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" aria-haspopup="dialog" aria-controls="monthly-confirm-modal" data-monthly-confirm-open>
+              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" aria-haspopup="dialog" aria-controls="monthly-confirm-modal" data-monthly-confirm-open data-monthly-normal>
                 <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon><span class="pp-monthly-action-label">Confirmações</span>
               </button>
-              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" data-monthly-placeholder="Edição em massa">
+              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" aria-pressed="false" data-mass-edit-toggle data-monthly-normal>
                 <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
               </button>
-              <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
+              <div class="pp-mass-edit-actions" data-mass-edit-actions hidden>
+                <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-cancel>
+                  <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Cancelar
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-clear disabled>
+                  <pp-icon type="tools" name="clear" tone="solid" color="currentColor" class="size-4"></pp-icon>Limpar seleção
+                </button>
+                <button type="button" class="pp-btn py-2" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
+                  <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Alterar selecionados
+                </button>
+              </div>
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-monthly-normal>
                 <button type="button" class="pp-dialog-menu__icon-trigger" aria-label="Legenda: Tipos de Plantão" aria-expanded="false" aria-controls="monthly-type-index" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
                 </button>
@@ -198,6 +214,7 @@
 
     <script src="/app.js"></script>
     <script src="/shift-modal.js"></script>
+    <script src="/mass-shift-modal.js"></script>
     <script src="/monthly-schedule.js"></script>
   </body>
 </html>
