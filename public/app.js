@@ -383,6 +383,102 @@ function setupDialogMenu(root) {
 
 document.querySelectorAll("[data-dialog-menu]").forEach(setupDialogMenu);
 
+/* ---------------------------------------------------------- notificações */
+/* Painel do sino no cabeçalho (Figma "Gestor e Coordenador", nó 151:105339).
+   Abre no hover pelo pp-dialog-menu. Mostra as 5 mais recentes; clicar numa
+   notificação a marca como lida e mostra o texto inteiro. O contador do
+   título e a bolinha do sino seguem o total de não lidas. Dados de exemplo. */
+const notificationsRoot = document.querySelector("[data-notifications]");
+const notificationTypes = {
+  announce: { icon: "announce", title: (n) => `${n.who} anunciou um plantão` },
+  candidate: { icon: "candidateAccept", title: (n) => `${n.who} se candidatou a um plantão` },
+  switch: { icon: "switch", title: (n) => `${n.who} solicitou uma troca` },
+  waiting: { icon: "waitingApproval", title: () => "Plantão aguardando aprovação" },
+  limit: { icon: "limitHour", title: (n) => `${n.who} atingiu o limite de horas` },
+};
+const exampleNotifications = [
+  { type: "announce", when: "03/12/2026 às 10:42h", who: "Fernando Bezerra", text: "O plantão 05/12/2026 às 19:00h - Clínica médica (HMPP - Hospital e Maternidade Pega Plantão) foi anunciado pelo profissional responsável, Fernando Bezerra." },
+  { type: "candidate", when: "03/12/2026 às 09:15h", who: "Camila Rocha", text: "Camila Rocha se candidatou ao plantão 07/12/2026 às 07:00h - Pediatria (HMPP - Hospital e Maternidade Pega Plantão). Aprove ou recuse a candidatura na escala." },
+  { type: "switch", when: "02/12/2026 às 18:30h", who: "Rafael Cunha", text: "Rafael Cunha pediu para trocar o plantão 10/12/2026 às 19:00h - UTI Neonatal com Thiago Moura, no plantão 12/12/2026 às 19:00h." },
+  { type: "waiting", when: "02/12/2026 às 14:05h", who: "", text: "O plantão 09/12/2026 às 07:00h - Cardiologia (HMPP - Hospital e Maternidade Pega Plantão) tem uma alteração aguardando a sua aprovação." },
+  { type: "limit", when: "01/12/2026 às 22:48h", who: "Sofia Ribeiro", text: "Sofia Ribeiro atingiu o limite de 60 horas semanais com o plantão 04/12/2026 às 19:00h - Pronto-socorro.", read: true },
+];
+/* Não lidas além das 5 mostradas no painel (o resto fica em "Ver todas"). */
+let olderUnreadNotifications = 26;
+
+function renderNotifications() {
+  if (!notificationsRoot) return;
+  const unread = olderUnreadNotifications + exampleNotifications.filter((item) => !item.read).length;
+  notificationsRoot.querySelector("[data-notifications-title]").textContent =
+    unread === 0 ? "Nenhuma notificação não lida" : unread === 1 ? "1 notificação não lida" : `${unread} notificações não lidas`;
+  notificationsRoot.querySelector("[data-notifications-dot]").hidden = unread === 0;
+  notificationsRoot.querySelector("[data-dialog-menu-trigger]").setAttribute(
+    "aria-label",
+    unread ? `Notificações, ${unread} não lidas` : "Notificações",
+  );
+
+  notificationsRoot.querySelector("[data-notifications-list]").replaceChildren(...exampleNotifications.map((item, index) => {
+    const type = notificationTypes[item.type];
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pp-notification";
+    button.classList.toggle("pp-notification--read", Boolean(item.read));
+    button.dataset.notification = String(index);
+    button.setAttribute("aria-expanded", String(Boolean(item.open)));
+    const textId = `notification-text-${index}`;
+    button.setAttribute("aria-controls", textId);
+
+    const icon = document.createElement("pp-icon");
+    icon.setAttribute("type", "notifications");
+    icon.setAttribute("name", `${type.icon}${item.read ? "Read" : "Unread"}`);
+    icon.setAttribute("aria-hidden", "true");
+    icon.className = "pp-notification__icon";
+
+    const body = document.createElement("span");
+    body.className = "pp-notification__body";
+    const [date, time] = item.when.split(" às ");
+    body.innerHTML = `<span class="pp-notification__when"><strong></strong> às <span></span></span>
+      <strong class="pp-notification__title"></strong>
+      <span class="pp-notification__text"></span>
+      <span class="pp-notification__more" aria-hidden="true"></span>`;
+    body.querySelector(".pp-notification__when strong").textContent = date;
+    body.querySelector(".pp-notification__when span").textContent = time;
+    body.querySelector(".pp-notification__title").textContent = `${type.title(item)}:`;
+    const text = body.querySelector(".pp-notification__text");
+    text.id = textId;
+    text.textContent = item.text;
+    body.querySelector(".pp-notification__more").textContent = item.open ? "mostrar menos" : "continue lendo";
+    if (!item.read) {
+      const status = document.createElement("span");
+      status.className = "sr-only";
+      status.textContent = "Não lida. ";
+      body.prepend(status);
+    }
+    button.append(icon, body);
+    li.append(button);
+    return li;
+  }));
+}
+
+notificationsRoot?.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("[data-notification]");
+  if (button) {
+    const item = exampleNotifications[Number(button.dataset.notification)];
+    item.open = !item.open;
+    item.read = true;
+    renderNotifications();
+    notificationsRoot.querySelector(`[data-notification="${button.dataset.notification}"]`)?.focus();
+    return;
+  }
+  if (event.target.closest("[data-notifications-all]")) {
+    notificationsRoot.querySelector(".pp-dialog-menu").dispatchEvent(new CustomEvent("dialog-menu-close"));
+    showToast("Notificações — em construção.");
+  }
+});
+renderNotifications();
+
 /* ------------------------------------------------------------ rail menus */
 const rail = document.querySelector('nav[aria-label="Módulos"]');
 const railToggles = rail?.querySelectorAll("[data-rail-toggle]");

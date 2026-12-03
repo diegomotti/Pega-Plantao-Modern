@@ -496,6 +496,86 @@
     @apply flex flex-col gap-2;
   }
 
+  /* -------------------------------------------------------- notificações */
+  /* Painel do sino (pp-dialog-menu): cabeçalho e rodapé ciano, como nos
+     modais; lista das últimas notificações; lidas ficam esmaecidas. */
+  .pp-notifications {
+    @apply top-[calc(100%+20px)] flex w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-100;
+    max-height: calc(100vh - 100px);
+  }
+
+  /* A ponte invisível cobre os 20px até o sino. */
+  .pp-notifications::before {
+    @apply h-5;
+  }
+
+  .pp-notifications__header {
+    @apply shrink-0 border-b border-gray-100 bg-cyan-50 px-4 py-4 text-center text-[16px] leading-6 font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-notifications__list {
+    @apply min-h-0 flex-1 overflow-y-auto;
+  }
+
+  .pp-notifications__list > li {
+    @apply border-b border-gray-100 last:border-b-0;
+  }
+
+  .pp-notifications__footer {
+    @apply flex shrink-0 justify-center border-t border-gray-100 bg-cyan-50 px-4 py-2.5;
+  }
+
+  .pp-notification {
+    @apply flex w-full gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-notification:hover {
+    background-color: color-mix(in srgb, var(--pp-theme-soft) 60%, transparent);
+  }
+
+  .pp-notification__icon {
+    @apply mt-0.5 size-6 shrink-0;
+  }
+
+  .pp-notification__body {
+    @apply flex min-w-0 flex-col text-[12px] leading-4 text-gray-700;
+  }
+
+  .pp-notification__when {
+    @apply mb-1 text-[14px] leading-5 text-gray-700;
+  }
+
+  .pp-notification__when strong,
+  .pp-notification__title {
+    @apply font-semibold text-gray-800;
+  }
+
+  .pp-notification__title {
+    @apply text-[13px];
+  }
+
+  .pp-notification__text {
+    @apply line-clamp-2;
+  }
+
+  .pp-notification[aria-expanded="true"] .pp-notification__text {
+    @apply line-clamp-none;
+  }
+
+  .pp-notification__more {
+    @apply mt-0.5 text-primary-500;
+  }
+
+  .pp-notification:hover .pp-notification__more {
+    @apply underline;
+  }
+
+  .pp-notification--read .pp-notification__body,
+  .pp-notification--read :is(.pp-notification__when strong, .pp-notification__title) {
+    @apply text-gray-500;
+  }
+
   /* ------------------------------------------------------------- calendar */
   /* Calendário mensal (semana começa na segunda), usado dentro de um
      pp-dialog-menu. A semana exibida na escala fica destacada. */

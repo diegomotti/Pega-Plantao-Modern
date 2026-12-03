@@ -96,15 +96,29 @@
       <pp-icon type="topbar" name="search" class="size-[22px]"></pp-icon>
     </button>
 
-    <button
-      type="button"
-      aria-label="Notificações"
-      title="Notificações"
-      class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
-    >
-      <pp-icon type="sidebarandtopbar" name="notification" class="size-[22px]"></pp-icon>
-      <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-tertiary-500 ring-2 ring-primary-25"></span>
-    </button>
+    <!-- Notificações: abre no hover (pp-dialog-menu); clique fixa o painel.
+         Lista e contador preenchidos pelo app.js (seção "notificações"). -->
+    <div class="pp-dialog-menu-anchor" data-dialog-menu data-notifications>
+      <button
+        type="button"
+        aria-label="Notificações"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="notifications-menu"
+        data-dialog-menu-trigger
+        class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 aria-expanded:text-primary-500"
+      >
+        <pp-icon type="sidebarandtopbar" name="notification" class="size-[22px]"></pp-icon>
+        <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
+      </button>
+      <div id="notifications-menu" class="pp-dialog-menu pp-dialog-menu--end pp-notifications" role="dialog" aria-labelledby="notifications-title" hidden>
+        <h2 id="notifications-title" class="pp-notifications__header" aria-live="polite" data-notifications-title>Notificações</h2>
+        <ul class="pp-notifications__list scrollbar-slim" data-notifications-list></ul>
+        <div class="pp-notifications__footer">
+          <button type="button" class="pp-btn pp-btn--outline px-3 py-1" data-notifications-all>Ver todas</button>
+        </div>
+      </div>
+    </div>
 
     <div id="account-menu-container" class="relative shrink-0">
       <button
