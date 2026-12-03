@@ -928,9 +928,29 @@
   /* ------------------------------------------------------ monthly schedule */
   /* Escala / Mensal: filtros | mês | ações numa barra, grade Seg → Dom com
      as semanas do mês. Os cartões são os mesmos da semanal (.pp-weekly-shift). */
+  /* Estreito: uma linha que quebra. A partir de 800px de conteúdo: grade com
+     laterais iguais, então o mês fica no centro exato da seção. Até 1430px as
+     ações viram só ícone (com title), para caber na metade direita. O <main>
+     da página é o contêiner (@container). */
   .pp-monthly-toolbar {
     @apply flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 py-2;
     border-bottom: 1px solid var(--pp-theme-border);
+  }
+
+  @container (min-width: 800px) {
+    .pp-monthly-toolbar {
+      @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
+    }
+  }
+
+  @container (min-width: 800px) and (max-width: 1429.98px) {
+    .pp-monthly-action-label {
+      @apply sr-only;
+    }
+
+    .pp-monthly-toolbar .pp-btn:has(.pp-monthly-action-label) {
+      @apply px-2.5;
+    }
   }
 
   .pp-monthly-period {

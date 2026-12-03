@@ -22,7 +22,7 @@
       <div class="relative flex min-h-0 flex-1">
         <pp-app-sidebar></pp-app-sidebar>
 
-        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala mensal">
+        <main class="@container flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Escala mensal">
           <!-- Barra de filtros: modo + setor/profissional | mês | ações -->
           <div class="pp-monthly-toolbar relative z-20" data-monthly-toolbar>
             <div class="flex items-center gap-2.5">
@@ -50,14 +50,14 @@
             </div>
 
             <div class="flex items-center justify-end gap-2.5">
-              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Liberar até">
-                <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon>Liberar até
+              <button type="button" class="pp-btn pp-btn--outline py-2" title="Liberar até" data-monthly-placeholder="Liberar até">
+                <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
               </button>
-              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Replicar mês">
-                <pp-icon type="tools" name="copy" class="size-5"></pp-icon>Replicar mês
+              <button type="button" class="pp-btn pp-btn--outline py-2" title="Replicar mês" data-monthly-placeholder="Replicar mês">
+                <pp-icon type="tools" name="copy" class="size-5"></pp-icon><span class="pp-monthly-action-label">Replicar mês</span>
               </button>
-              <button type="button" class="pp-btn pp-btn--outline py-2" data-monthly-placeholder="Solicitar confirmação">
-                <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon>Solicitar confirmação
+              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" data-monthly-placeholder="Solicitar confirmação">
+                <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon><span class="pp-monthly-action-label">Solicitar confirmação</span>
               </button>
               <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" data-monthly-placeholder="Edição em massa">
                 <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
