@@ -2623,7 +2623,7 @@
     color: var(--color-ink);
   }
   .pp-monthly-popover {
-    width: calc(var(--spacing) * 72);
+    width: calc(var(--spacing) * 60);
     overflow-y: auto;
     overscroll-behavior: contain;
     max-height: calc(100vh - var(--pp-monthly-popover-top, 152px));

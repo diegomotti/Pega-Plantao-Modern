@@ -969,7 +969,7 @@
   /* Altura limitada à janela (abaixo da barra): com a animação aberta o
      conteúdo rola dentro do popover. */
   .pp-monthly-popover {
-    @apply w-72 overflow-y-auto overscroll-contain;
+    @apply w-60 overflow-y-auto overscroll-contain;
     max-height: calc(100vh - var(--pp-monthly-popover-top, 152px));
     scrollbar-width: thin;
   }
