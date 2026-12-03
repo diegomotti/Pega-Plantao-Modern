@@ -163,7 +163,7 @@ function renderWeeklySchedule() {
       sectorCheck.setAttribute("aria-label", `Selecionar todos os plantões do ${sector}`);
     }
     info.insertAdjacentHTML("beforeend", `
-      <button type="button" class="pp-weekly-outline-btn" data-weekly-placeholder="Replicar">
+      <button type="button" class="pp-weekly-outline-btn" data-weekly-placeholder="Replicar"${massEdit ? ' disabled title="Saia da edição em massa para replicar"' : ""}>
         <pp-icon type="tools" name="copy" class="size-4"></pp-icon>Replicar
       </button>
       <div class="pp-weekly-restricted">

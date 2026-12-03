@@ -609,8 +609,8 @@
     @apply flex items-center justify-self-end gap-2.5;
   }
 
-  /* Só o nome e o checkbox do setor ficam na coluna do setor. */
-  .pp-weekly-calendar--mass :is(.pp-weekly-outline-btn, .pp-weekly-restricted) {
+  /* Na coluna do setor ficam o nome, o checkbox e o Replicar (desabilitado). */
+  .pp-weekly-calendar--mass .pp-weekly-restricted {
     @apply hidden;
   }
 
@@ -742,6 +742,11 @@
 
   .pp-weekly-outline-btn {
     @apply inline-flex h-[30px] items-center gap-1 rounded border border-primary-500 bg-white px-2 text-[13px] text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  /* Edição em massa: Replicar desabilitado. */
+  .pp-weekly-outline-btn:disabled {
+    @apply cursor-not-allowed opacity-40 hover:bg-white;
   }
 
   .pp-weekly-restricted {
@@ -1793,7 +1798,8 @@
   }
 
   .pp-shift-title {
-    @apply flex items-center gap-3 text-xl font-semibold uppercase text-primary-500;
+    @apply flex items-center gap-3 text-xl font-semibold uppercase;
+    color: var(--pp-theme-accent);
   }
 
   .pp-shift-header-actions {
