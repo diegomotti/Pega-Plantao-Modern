@@ -3964,7 +3964,7 @@
     background-color: #EFF7FA;
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
-    color: var(--color-primary-500);
+    color: var(--pp-theme-accent);
   }
   .pp-shift-panel {
     min-width: 0px;
