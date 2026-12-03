@@ -72,6 +72,11 @@ function monthlyCapitalize(text) {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
+/* "Dezembro 2026" */
+function monthlyMonthLabel(date) {
+  return monthlyCapitalize(new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(date).replace(" de ", " "));
+}
+
 function fillMonthlyFilter() {
   const bySector = monthlyMode.value === "sector";
   const values = bySector ? monthlySectors : monthlyProfessionals;
@@ -89,9 +94,7 @@ function monthlyShiftsForDay(date) {
 function renderMonthlySchedule() {
   const year = monthlyCursor.getFullYear();
   const month = monthlyCursor.getMonth();
-  monthlyTitle.textContent = monthlyCapitalize(
-    new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(monthlyCursor).replace(" de ", " "),
-  );
+  monthlyTitle.textContent = monthlyMonthLabel(monthlyCursor);
 
   const first = new Date(year, month, 1);
   const start = new Date(year, month, 1 - ((first.getDay() + 6) % 7));
@@ -179,6 +182,68 @@ monthlyMode.addEventListener("change", () => {
   renderMonthlySchedule();
 });
 monthlyFilter.addEventListener("change", renderMonthlySchedule);
+
+/* ------------------------------------------------------------ Liberar até */
+/* Até que data a escala fica liberada. "Sem restrição" (padrão) esconde a
+   data. Salvar só avisa (sem backend) e guarda a escolha no título do botão. */
+const releaseForm = document.querySelector("[data-monthly-release]");
+const releaseDateField = releaseForm.querySelector("[data-monthly-release-date]");
+const releaseDate = releaseForm.elements.until;
+const releaseUnrestricted = releaseForm.elements.unrestricted;
+const releaseTrigger = document.querySelector('[aria-controls="monthly-release"]');
+
+function syncReleaseDate() {
+  releaseDateField.hidden = releaseUnrestricted.checked;
+  releaseDate.required = !releaseUnrestricted.checked;
+}
+
+releaseForm.addEventListener("dialog-menu-open", () => {
+  if (!releaseDate.value) {
+    releaseDate.value = monthlyDateKey(new Date(monthlyCursor.getFullYear(), monthlyCursor.getMonth() + 1, 0));
+  }
+  syncReleaseDate();
+});
+releaseUnrestricted.addEventListener("change", () => {
+  syncReleaseDate();
+  if (!releaseUnrestricted.checked) releaseDate.focus();
+});
+releaseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!releaseForm.reportValidity()) return;
+  const message = releaseUnrestricted.checked
+    ? "Escala liberada sem restrição."
+    : `Escala liberada até ${releaseDate.value.split("-").reverse().join("/")}.`;
+  releaseTrigger.title = message.slice(0, -1);
+  releaseForm.dispatchEvent(new CustomEvent("dialog-menu-close"));
+  showToast(message);
+});
+
+/* ---------------------------------------------------------- Replicar mês */
+/* Copia os plantões do mês exibido para o seguinte (só aviso, sem backend). */
+const replicateForm = document.querySelector("[data-monthly-replicate]");
+const replicateTarget = replicateForm.querySelector("[data-monthly-replicate-target]");
+const weekdaysHelpButton = replicateForm.querySelector("[data-monthly-weekdays-help]");
+const weekdaysHelp = document.querySelector("#monthly-weekdays-help");
+
+function nextMonth() {
+  return new Date(monthlyCursor.getFullYear(), monthlyCursor.getMonth() + 1, 1);
+}
+
+replicateForm.addEventListener("dialog-menu-open", () => {
+  replicateTarget.textContent = monthlyMonthLabel(nextMonth());
+});
+weekdaysHelpButton.addEventListener("click", () => {
+  weekdaysHelp.hidden = !weekdaysHelp.hidden;
+  weekdaysHelpButton.setAttribute("aria-expanded", String(!weekdaysHelp.hidden));
+});
+replicateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const longMonth = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
+  const from = longMonth.format(monthlyCursor);
+  const to = longMonth.format(nextMonth());
+  replicateForm.dispatchEvent(new CustomEvent("dialog-menu-close"));
+  showToast(`Plantões de ${from} replicados para ${to}.`);
+});
 
 /* Criar/Alterar plantão e as ações da barra ainda não estão ligados nesta
    página: avisam que estão em construção. */
