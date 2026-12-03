@@ -254,6 +254,53 @@ replicateForm.addEventListener("submit", (event) => {
   showToast(`Plantões de ${from} replicados para ${to}.`);
 });
 
+/* -------------------------------------------------- Solicitar confirmação */
+/* Modal de confirmação (como no alpha): diz o que acontece, para qual setor
+   (ou profissional) e mês, e quantos profissionais/plantões serão notificados.
+   Enviar só avisa (sem backend). */
+const confirmModal = document.querySelector("#monthly-confirm-modal");
+const confirmForm = confirmModal.querySelector("[data-monthly-confirm-form]");
+let confirmProfessionals = 0;
+
+function monthlyMonthShifts() {
+  const year = monthlyCursor.getFullYear();
+  const month = monthlyCursor.getMonth();
+  const days = new Date(year, month + 1, 0).getDate();
+  return Array.from({ length: days }, (_, index) => monthlyShiftsForDay(new Date(year, month, index + 1))).flat();
+}
+
+function fillConfirmModal() {
+  const scope = confirmModal.querySelector("[data-monthly-confirm-scope]");
+  const bySector = monthlyMode.value === "sector";
+  scope.replaceChildren(bySector ? "do setor " : "de ", Object.assign(document.createElement("strong"), { textContent: monthlyFilter.value }));
+  confirmModal.querySelector("[data-monthly-confirm-month]").textContent =
+    new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(monthlyCursor);
+  const shifts = monthlyMonthShifts();
+  confirmProfessionals = new Set(shifts.map((shift) => shift.name)).size;
+  const people = confirmProfessionals === 1 ? "1 profissional" : `${confirmProfessionals} profissionais`;
+  const total = shifts.length === 1 ? "1 plantão" : `${shifts.length} plantões`;
+  confirmModal.querySelector("[data-monthly-confirm-count]").textContent =
+    shifts.length ? `${people} · ${total}` : "Nenhum plantão neste mês.";
+  confirmModal.querySelector("[data-monthly-confirm-accept]").disabled = shifts.length === 0;
+}
+
+document.querySelector("[data-monthly-confirm-open]").addEventListener("click", () => {
+  fillConfirmModal();
+  confirmModal.showModal();
+});
+confirmModal.querySelectorAll("[data-monthly-confirm-cancel]").forEach((button) => {
+  button.addEventListener("click", () => confirmModal.close());
+});
+confirmModal.addEventListener("click", (event) => {
+  if (event.target === confirmModal) confirmModal.close();
+});
+confirmForm.addEventListener("submit", () => {
+  /* method="dialog" fecha o modal sozinho. */
+  showToast(confirmProfessionals === 1
+    ? "Solicitação de confirmação enviada para 1 profissional."
+    : `Solicitação de confirmação enviada para ${confirmProfessionals} profissionais.`);
+});
+
 /* Criar/Alterar plantão e as ações da barra ainda não estão ligados nesta
    página: avisam que estão em construção. */
 document.querySelector("main").addEventListener("click", (event) => {

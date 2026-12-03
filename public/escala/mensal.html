@@ -125,7 +125,7 @@
                   </div>
                 </form>
               </div>
-              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" data-monthly-placeholder="Solicitar confirmação">
+              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" aria-haspopup="dialog" aria-controls="monthly-confirm-modal" data-monthly-confirm-open>
                 <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon><span class="pp-monthly-action-label">Confirmações</span>
               </button>
               <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" data-monthly-placeholder="Edição em massa">
@@ -168,6 +168,33 @@
     >
       <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
     </button>
+
+    <!-- Solicitar confirmação: avisa quem será notificado antes de enviar. -->
+    <dialog id="monthly-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="monthly-confirm-title" aria-describedby="monthly-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-monthly-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="monthly-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-8" aria-hidden="true"></pp-icon>Solicitação de confirmação
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-monthly-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="monthly-confirm-desc">
+          <p>Os profissionais receberão uma notificação no aplicativo para confirmar seus plantões. Depois que confirmarem, os plantões confirmados aparecem nesta tela.</p>
+          <p class="pp-monthly-confirm__scope"><strong>Atenção:</strong> as notificações serão sobre os plantões <span data-monthly-confirm-scope></span> em <strong data-monthly-confirm-month></strong>.</p>
+          <p class="pp-confirm-modal__heading" data-monthly-confirm-count></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-monthly-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-monthly-confirm-accept>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Solicitar confirmação
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <script src="/app.js"></script>
     <script src="/monthly-schedule.js"></script>
