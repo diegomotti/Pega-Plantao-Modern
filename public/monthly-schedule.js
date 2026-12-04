@@ -275,8 +275,6 @@ releaseForm.addEventListener("submit", (event) => {
 /* Copia os plantões do mês exibido para o seguinte (só aviso, sem backend). */
 const replicateForm = document.querySelector("[data-monthly-replicate]");
 const replicateTarget = replicateForm.querySelector("[data-monthly-replicate-target]");
-const weekdaysHelpButton = replicateForm.querySelector("[data-monthly-weekdays-help]");
-const weekdaysHelp = document.querySelector("#monthly-weekdays-help");
 
 function nextMonth() {
   return new Date(monthlyCursor.getFullYear(), monthlyCursor.getMonth() + 1, 1);
@@ -284,10 +282,6 @@ function nextMonth() {
 
 replicateForm.addEventListener("dialog-menu-open", () => {
   replicateTarget.textContent = monthlyMonthLabel(nextMonth());
-});
-weekdaysHelpButton.addEventListener("click", () => {
-  weekdaysHelp.hidden = !weekdaysHelp.hidden;
-  weekdaysHelpButton.setAttribute("aria-expanded", String(!weekdaysHelp.hidden));
 });
 /* Exemplo animado de "Manter dias da semana" em tamanho grande. */
 const weekdaysModal = document.querySelector("#monthly-weekdays-modal");

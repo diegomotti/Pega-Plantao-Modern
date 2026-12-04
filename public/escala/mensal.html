@@ -89,18 +89,13 @@
                       <span class="pp-check"><input type="checkbox" name="productivity" data-dialog-menu-autofocus class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
                       Copiar produtividades
                     </label>
-                    <div class="flex items-center justify-between gap-2">
-                      <label class="pp-check-field">
-                        <span class="pp-check"><input type="checkbox" name="keep-weekdays" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                        Manter dias da semana
-                      </label>
-                      <button type="button" class="pp-monthly-popover__info" aria-label="Sobre manter dias da semana" aria-expanded="false" aria-controls="monthly-weekdays-help" data-monthly-weekdays-help>
-                        <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
-                      </button>
-                    </div>
-                    <div id="monthly-weekdays-help" class="pp-monthly-popover__help" hidden>
-                      <!-- Prévia (primeiro quadro, parado); o clique abre a animação no modal. -->
-                      <button type="button" class="pp-monthly-popover__demo" aria-haspopup="dialog" aria-controls="monthly-weekdays-modal" data-monthly-demo-open>
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" name="keep-weekdays" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Manter dias da semana
+                    </label>
+                    <div class="pp-monthly-popover__help">
+                      <!-- Prévia sempre visível (primeiro quadro, parado); o clique abre a animação no modal. -->
+                      <button type="button" class="pp-monthly-popover__demo" aria-label="Ver exemplo animado de Manter dias da semana" aria-haspopup="dialog" aria-controls="monthly-weekdays-modal" data-monthly-demo-open>
                         <img src="/assets/copiar-escala.png" width="700" height="720" loading="lazy" alt="" />
                         <span class="pp-monthly-popover__demo-label"><pp-icon type="tools" name="fullscreen" class="size-4" aria-hidden="true"></pp-icon>Ver exemplo animado</span>
                       </button>
