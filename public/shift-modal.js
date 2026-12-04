@@ -151,7 +151,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
                 <label class="pp-field w-26"><span>Fim</span><input id="shift-end-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="end-time" value="17:30" /></label>
                 <label class="pp-field w-18"><span>Duração</span><input id="shift-duration" value="09:30" readonly /></label>
                 <label class="pp-field w-24"><span>Valor (R$)</span><input type="text" name="value" value="1250.00" /></label>
-                <label class="pp-field w-32"><span>Data de início</span><input id="shift-date" type="date" name="date" /></label>
+                <label class="pp-field w-36"><span>Data de início</span><input id="shift-date" type="date" name="date" /></label>
               </div>
             </section>
             <section class="pp-shift-section pp-shift-days">
@@ -160,7 +160,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
                 <label class="pp-check-field pp-shift-repeat-label"><span class="pp-check"><input id="shift-repeat" type="checkbox" name="repeat" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span> Repetir</label>
               </div>
               <fieldset id="shift-repeat-fields" class="pp-shift-box pp-shift-repeat" aria-labelledby="shift-days-title" disabled>
-                <label class="pp-field"><span>Repetir até</span><input type="date" name="repeat-until" /></label>
+                <label class="pp-field"><span>Repetir até</span><input type="date" name="repeat-until" data-date-min="#shift-date" /></label>
                 <div class="pp-shift-weekdays" aria-label="Dias da semana">
                   <label title="Segunda-feira"><input type="checkbox" name="weekdays" value="1" aria-label="Segunda-feira" /><span>S</span></label>
                   <label title="Terça-feira"><input type="checkbox" name="weekdays" value="2" aria-label="Terça-feira" /><span>T</span></label>
@@ -238,7 +238,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
             <div class="pp-shift-box pp-shift-duration">
               <label class="pp-field w-36"><span>Entrada (data)</span><input id="shift-checkin-date" type="date" name="checkin-date" /></label>
               <label class="pp-field w-32"><span>Entrada (hora)</span><input id="shift-checkin-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkin-time" /></label>
-              <label class="pp-field w-36"><span>Saída (data)</span><input id="shift-checkout-date" type="date" name="checkout-date" /></label>
+              <label class="pp-field w-36"><span>Saída (data)</span><input id="shift-checkout-date" type="date" name="checkout-date" data-date-min="#shift-checkin-date" /></label>
               <label class="pp-field w-32"><span>Saída (hora)</span><input id="shift-checkout-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkout-time" /></label>
               <button type="button" class="pp-btn pp-btn--outline py-2" data-shift-copy-times>
                 <pp-icon type="tools" name="copy" class="size-5" data-copy-icon></pp-icon>

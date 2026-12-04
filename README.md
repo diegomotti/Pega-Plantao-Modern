@@ -165,6 +165,57 @@ e os divisores (`.pp-shell-divider`). Para um novo tema, crie um bloco
 `[data-pp-theme="…"]` com as mesmas variáveis e adicione-o a `THEMES` em
 `app-shell.js`.
 
+### Escala › Busca
+
+`public/escala/busca.html` + `public/shift-search.js` recriam a busca de
+plantões atual (`/BuscaPlantoes`) com os componentes do projeto:
+
+- **Título + paginação**: a paginação (Anterior, páginas, Próximo, "Ir
+  para") fica à direita do título. Título, filtros e a barra do resultado
+  ficam fixos: só a lista rola, com o cabeçalho da tabela preso no topo.
+- **Filtros** (painel branco, uma linha): Início/Fim (calendário dos campos
+  de data), Hora, Duração (HH:MM), dias da semana (as bolinhas do "Criar
+  plantão") e, ao lado deles, **+ Filtros**; **Filtrar** à direita. O
+  "+ Filtros" abre um painel com os filtros de seleção um abaixo do outro:
+  Setor(es) agrupados por local, Profissional(is), Profissional de Plantão /
+  Fixo, Condição (Preenchidos, Furos, Coberturas), Anunciado, Tipo (cores do
+  select Tipo do modal) e Pagamento. "Limpar estes filtros" volta o painel ao
+  padrão e "Aplicar" só guarda as escolhas e fecha: a busca roda no
+  **Filtrar**. O botão mostra quantos desses filtros estão em uso.
+- **Resultado**: tabela paginada (25 por página), com a
+  borda da linha na cor da condição, o horário sublinhado na cor do tipo e
+  etiquetas de condição/anúncio. Seleção por linha ou pela página inteira
+  (vale entre páginas). Ações para os selecionados: **Alterar** e **Alterar
+  anúncio** (modal em massa, aba Anunciar), **Marcar como pago** e **Apagar**
+  (confirmação) e **Imprimir** (só a lista). Clicar num plantão abre o
+  "Alterar Plantão".
+- Dados de exemplo gerados no script (60 dias a partir de duas semanas atrás).
+
+Padrões novos (sem componente no Lumen): seleção múltipla
+(`components/multi-select.js`, `<select multiple data-multi-select>`), tabela
+de resultado (`.pp-search-table`) e paginação (`.pp-pagination`).
+
+### Campos de data (calendário)
+
+`public/components/date-picker.js` (carregado depois de `app.js` nas páginas
+com datas) faz todo `<input type="date">` abrir o mesmo calendário do
+cabeçalho da escala semanal (`pp-calendar`), em vez do seletor do navegador.
+Vale só em telas com mouse/trackpad; em telas de toque fica o seletor nativo
+do aparelho. O campo continua um input de data: o valor segue em
+`AAAA-MM-DD`, aceita digitação e os scripts que leem/gravam `input.value` não
+mudam (escolher um dia dispara `input` e `change`).
+
+- Abre no clique do campo ou com Alt+↓ / F4; Esc fecha só o calendário (não o
+  modal ou o menu onde o campo está). Setas, PageUp/PageDown, Home/End e a
+  roda do mouse navegam como no calendário da semanal.
+- Limites: `min` / `max` fixos, ou `data-date-min="#outro-campo"` /
+  `data-date-max="…"` para depender de outro campo (ex.: "Repetir até" ≥
+  "Data de início", "Saída" ≥ "Entrada", "Fim" ≥ "Início"). Dias fora do
+  limite ficam desabilitados.
+- `data-date-picker="native"` mantém o seletor do navegador num campo.
+- O painel é um popover (camada de cima): aparece acima de modais sem ser
+  cortado e acompanha o zoom do tamanho do texto.
+
 ### Tamanho do texto
 
 Os botões **A−** / **A** / **A+** do topbar (à esquerda da busca, em

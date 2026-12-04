@@ -1804,7 +1804,7 @@
               <div class="relative"><label for="tol-inicio" class="pp-select-label">Início</label><input id="tol-inicio"
                   name="inicio" type="date" class="pp-input w-[170px]" required /></div>
               <div class="relative"><label for="tol-fim" class="pp-select-label">Fim</label><input id="tol-fim"
-                  name="fim" type="date" class="pp-input w-[170px]" required /></div>
+                  name="fim" type="date" class="pp-input w-[170px]" data-date-min="#tol-inicio" required /></div>
             </div>
           </fieldset>
           <div class="pp-tolerancia-form__row" data-tolerancia-local hidden>
@@ -1922,6 +1922,7 @@
   </button>
 
   <script src="/app.js"></script>
+  <script src="/components/date-picker.js"></script>
 </body>
 
 </html>

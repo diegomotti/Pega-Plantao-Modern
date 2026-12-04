@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas | Busca | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Busca"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Busca de plantões (atual: alpha.pegaplantao.com.br/BuscaPlantoes):
+             filtros em cima, resultado em lista paginada com seleção e ações
+             em massa. Clicar num plantão abre o "Alterar Plantão". -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Busca de plantões">
+          <!-- Título + paginação: fica fixo enquanto o resultado rola. -->
+          <div class="pp-search-bar">
+            <h1 class="pp-search-title">Busca de plantões</h1>
+            <nav class="pp-pagination" aria-label="Páginas do resultado" data-search-pagination></nav>
+          </div>
+
+          <!-- Filtros -->
+          <form class="pp-search-filters" aria-label="Filtros da busca" data-search-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
+              <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[name='inicio']" required /></label>
+              <label class="pp-field w-28"><span>Hora</span><input type="time" name="hora" /></label>
+              <label class="pp-field w-24"><span>Duração</span><input type="text" name="duracao" inputmode="numeric" placeholder="HH:MM" pattern="\d{1,2}:\d{2}" maxlength="5" title="Duração no formato HH:MM, ex.: 12:00" /></label>
+              <fieldset class="pp-search-weekdays">
+                <legend class="pp-select-label">Dias da semana</legend>
+                <div class="pp-shift-weekdays">
+                  <label title="Segunda-feira"><input type="checkbox" name="dias" value="1" checked aria-label="Segunda-feira" /><span>S</span></label>
+                  <label title="Terça-feira"><input type="checkbox" name="dias" value="2" checked aria-label="Terça-feira" /><span>T</span></label>
+                  <label title="Quarta-feira"><input type="checkbox" name="dias" value="3" checked aria-label="Quarta-feira" /><span>Q</span></label>
+                  <label title="Quinta-feira"><input type="checkbox" name="dias" value="4" checked aria-label="Quinta-feira" /><span>Q</span></label>
+                  <label title="Sexta-feira"><input type="checkbox" name="dias" value="5" checked aria-label="Sexta-feira" /><span>S</span></label>
+                  <label title="Sábado"><input type="checkbox" name="dias" value="6" checked aria-label="Sábado" /><span>S</span></label>
+                  <label title="Domingo"><input type="checkbox" name="dias" value="0" checked aria-label="Domingo" /><span>D</span></label>
+                </div>
+              </fieldset>
+              <!-- + Filtros (ao lado dos dias): os demais filtros, um abaixo do outro.
+                   "Aplicar" só guarda as escolhas e fecha; a busca roda no Filtrar. -->
+              <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-dialog-menu-fixed data-search-more>
+                <button type="button" class="pp-btn pp-btn--outline py-2" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-more-filters" data-dialog-menu-trigger>
+                  <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Filtros<span class="pp-search-count" data-search-more-count hidden></span>
+                </button>
+                <div id="search-more-filters" class="pp-dialog-menu pp-dialog-menu--end pp-dialog-menu--fixed pp-search-more" role="dialog" aria-label="Mais filtros" hidden>
+                  <div class="pp-dialog-menu__section pp-search-more__fields">
+                    <div class="relative">
+                      <label for="busca-setores" class="pp-select-label">Setor(es)</label>
+                      <select id="busca-setores" name="setores" multiple data-multi-select data-placeholder="Todos os setores"></select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-profissionais" class="pp-select-label">Profissional(is)</label>
+                      <select id="busca-profissionais" name="profissionais" multiple data-multi-select data-placeholder="Todos os profissionais"></select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-profissional-tipo" class="pp-select-label">Profissional</label>
+                      <select id="busca-profissional-tipo" name="profissional-tipo" class="pp-select w-full">
+                        <option value="plantao">de Plantão</option>
+                        <option value="fixo">Fixo</option>
+                      </select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-condicao" class="pp-select-label">Condição</label>
+                      <select id="busca-condicao" name="condicao" multiple data-multi-select data-placeholder="Todas">
+                        <option value="preenchido">Preenchidos</option>
+                        <option value="furo">Furos</option>
+                        <option value="cobertura">Coberturas</option>
+                      </select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-anunciado" class="pp-select-label">Anunciado</label>
+                      <select id="busca-anunciado" name="anunciado" class="pp-select w-full">
+                        <option value="todos">Todos</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                      </select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-tipo" class="pp-select-label">Tipo</label>
+                      <select id="busca-tipo" name="tipo" multiple data-multi-select data-placeholder="Todos"></select>
+                    </div>
+                    <div class="relative">
+                      <label for="busca-pagamento" class="pp-select-label">Pagamento</label>
+                      <select id="busca-pagamento" name="pagamento" class="pp-select w-full">
+                        <option value="todos">Todos</option>
+                        <option value="nao">Não pago</option>
+                        <option value="sim">Pago</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="pp-dialog-menu__section pp-search-more__footer">
+                    <button type="button" class="pp-btn pp-btn--text py-1.5" data-search-more-clear>Limpar estes filtros</button>
+                    <button type="button" class="pp-btn py-1.5" data-search-more-apply>Aplicar</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pp-search-filters__actions">
+                <button type="submit" class="pp-btn py-2">
+                  <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Resultado: título, filtros e a barra do resultado ficam fixos; só a lista rola. -->
+          <section class="pp-search-results" aria-labelledby="search-summary">
+            <div class="pp-search-toolbar">
+              <p id="search-summary" class="pp-search-summary" aria-live="polite" data-search-summary></p>
+              <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os plantões selecionados">
+                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="edit" disabled>
+                  <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon>Alterar
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="announce" disabled>
+                  <pp-icon type="sidebar" name="announce" tone="solid" color="currentColor" class="size-4"></pp-icon>Alterar anúncio
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="paid" disabled>
+                  <pp-icon type="tools" name="fullyPaid" tone="solid" color="currentColor" class="size-4"></pp-icon>Marcar como pago
+                </button>
+                <button type="button" class="pp-btn pp-btn--red pp-btn--outline py-2" data-search-action="delete" disabled>
+                  <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Apagar
+                </button>
+                <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-search-print>
+                  <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- O painel arredondado é a área que rola: os cantos cortam a lista e o
+                 cabeçalho fixo (sticky) fica sempre dentro deles. -->
+            <div class="pp-search-panel scrollbar-slim" data-search-scroll>
+              <table class="pp-search-table">
+                <caption class="sr-only">Plantões encontrados</caption>
+                <!-- Larguras fixas (table-layout: fixed): as colunas não mudam
+                     de tamanho com o conteúdo ao trocar de página. Local · Setor
+                     fica com o espaço que sobra. -->
+                <colgroup>
+                  <col class="w-13" />
+                  <col class="w-21" />
+                  <col class="w-40" />
+                  <col class="w-56" />
+                  <col class="w-30" />
+                  <col />
+                  <col class="w-35" />
+                  <col class="w-44" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class="pp-search-table__check">
+                      <label class="pp-check" title="Selecionar os plantões desta página">
+                        <input type="checkbox" class="sr-only" aria-label="Selecionar os plantões desta página" data-search-select-page />
+                        <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                      </label>
+                    </th>
+                    <th scope="col">Horário</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Profissional</th>
+                    <th scope="col" class="text-right">Valor</th>
+                    <th scope="col">Local · Setor</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Condição</th>
+                  </tr>
+                </thead>
+                <tbody data-search-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-search-empty hidden>Nenhum plantão encontrado com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Confirmação de "Marcar como pago" e "Apagar" para os selecionados. -->
+    <dialog id="search-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="search-confirm-title" aria-describedby="search-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-search-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="search-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-8" aria-hidden="true" data-search-confirm-icon></pp-icon><span data-search-confirm-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-search-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="search-confirm-desc">
+          <p class="pp-confirm-modal__heading" data-search-confirm-heading></p>
+          <p data-search-confirm-text></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-search-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-search-confirm-accept>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-search-confirm-label></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-modal.js"></script>
+    <script src="/mass-shift-modal.js"></script>
+    <script src="/shift-search.js"></script>
+  </body>
+</html>

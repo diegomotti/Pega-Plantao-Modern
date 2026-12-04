@@ -165,7 +165,7 @@
     --pp-theme-border: var(--pp-palette-cyan-200);
     --pp-theme-logo: var(--pp-palette-primary-500);
     --pp-theme-icon: var(--pp-palette-primary-500);
-    --pp-theme-surface: var(--pp-palette-cyan-50);
+    --pp-theme-surface: var(--pp-palette-primary-25);
     --pp-page-background:
       radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
       linear-gradient(160deg, #f3fafd 0%, #edf7fc 42%, #e7f4fa 100%);
@@ -310,14 +310,18 @@
     display: contents;
   }
 
-  /* Tamanho do texto no topbar: A− / A (padrão do sistema) / A+, à esquerda
-     da busca. Cada botão fica cinza-claro (desabilitado) quando não tem efeito:
-     A− em 90%, A em 100% e A+ em 130%. */
+  /* Tamanho do texto no topbar: "Texto: Padrão / A− / A+", à esquerda da
+     busca. "Padrão" fica destacado na cor de destaque do tema
+     (--pp-theme-accent) quando o texto está em 100%; A− e A+ ficam
+     cinza-claro (desabilitados) nos limites da escala. */
   .pp-font-size {
     @apply flex items-baseline gap-0.5;
   }
   .pp-font-size__btn {
-    @apply inline-flex h-6 min-w-7 items-baseline justify-center gap-px rounded-md px-1 text-sm leading-6 font-bold text-gray-700 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:text-primary-500;
+    @apply inline-flex h-6 min-w-7 items-baseline justify-center gap-px rounded-md px-1 text-sm leading-6 font-bold text-gray-700 transition-colors hover:text-(--pp-theme-accent) disabled:cursor-not-allowed disabled:text-gray-300;
+  }
+  .pp-font-size__btn[data-font-size-reset]:disabled {
+    @apply cursor-default text-(--pp-theme-accent);
   }
   .pp-font-size__a {
     @apply text-base;
@@ -724,6 +728,22 @@
     @apply text-primary-700;
   }
 
+  /* Calendário dos campos de data (components/date-picker.js): o mesmo
+     pp-calendar, aberto como popover junto ao campo. Dia escolhido em
+     destaque; dias fora de min/max desabilitados. */
+  .pp-date-picker {
+    @apply fixed m-0 overflow-visible rounded-lg border-0 bg-white text-left text-sm leading-5 text-gray-700 shadow-2xl;
+    inset: auto;
+  }
+
+  .pp-calendar__day[data-selected] {
+    @apply bg-primary-500 font-semibold text-white hover:bg-primary-600;
+  }
+
+  .pp-calendar__day:disabled {
+    @apply cursor-not-allowed bg-transparent text-gray-300 ring-0;
+  }
+
   .pp-calendar__footer {
     @apply mt-2 flex justify-center border-t border-primary-50 pt-2;
   }
@@ -736,6 +756,363 @@
     @apply size-3 shrink-0 rounded-full border border-gray-200;
     background: var(--pp-dialog-menu-type, var(--pp-palette-white));
     content: "";
+  }
+
+  /* ---------------------------------------------- multi-select (padrão novo) */
+  /* components/multi-select.js: campo e lista do pp-select, com um pp-check
+     em cada opção e "Selecionar todos" no topo. */
+  .pp-select.pp-multi-select__trigger {
+    @apply w-full;
+  }
+
+  .pp-multi-select__trigger--empty > span {
+    @apply text-gray-500;
+  }
+
+  .pp-multi-select__menu {
+    @apply min-w-64;
+  }
+
+  .pp-multi-select__all {
+    @apply flex h-10 shrink-0 items-center gap-2.5 border-t border-cyan-200 px-3.5 text-left text-sm font-semibold text-primary-900 outline-none;
+  }
+
+  .pp-multi-select__all:hover,
+  .pp-multi-select__all:focus-visible {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+  }
+
+  .pp-multi-select__option {
+    @apply gap-2.5 text-sm;
+  }
+
+  .pp-multi-select__option[aria-selected="true"],
+  .pp-multi-select__all[aria-pressed="true"],
+  .pp-multi-select__all[aria-pressed="mixed"] {
+    & .pp-check {
+      border-color: var(--pp-theme-accent-selected);
+      background-color: var(--pp-theme-accent);
+    }
+  }
+
+  .pp-multi-select__option[aria-selected="true"] .pp-check > pp-icon,
+  .pp-multi-select__all[aria-pressed="true"] .pp-check > pp-icon {
+    @apply opacity-100;
+  }
+
+  .pp-multi-select__all[aria-pressed="mixed"] .pp-check::after {
+    @apply absolute h-0.5 w-2.5 rounded-full bg-white;
+    content: "";
+  }
+
+  .pp-multi-select__option .pp-select-dot {
+    @apply mr-0;
+  }
+
+  /* Rodapé pequeno com "Recolher" (fecha a lista). */
+  .pp-multi-select__footer {
+    @apply flex shrink-0 justify-end border-t border-cyan-200 px-2 py-1;
+  }
+
+  .pp-multi-select__collapse {
+    @apply inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-multi-select__collapse:hover {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+  }
+
+  /* ---------------------------------------------------- busca de plantões */
+  /* escala/busca.html: título, painel de filtros, barra do resultado (resumo
+     + ações em massa), lista em tabela e paginação. */
+  .pp-search-bar {
+    @apply flex min-h-14 shrink-0 items-center justify-between gap-3 py-2;
+    border-bottom: 1px solid var(--pp-theme-border);
+  }
+
+  .pp-search-title {
+    @apply text-base font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Filtros e barra do resultado ficam fixos; só a lista
+     ([data-search-scroll]) rola, com o cabeçalho da tabela preso no topo. */
+  .pp-search-filters {
+    @apply mt-4 flex shrink-0 flex-col gap-5 rounded-2xl border border-gray-100 bg-white px-4 pt-6 pb-4;
+  }
+
+  .pp-search-filters__row {
+    @apply flex flex-wrap items-end gap-x-3 gap-y-5;
+  }
+
+  .pp-search-filters__actions {
+    @apply ml-auto flex items-center gap-2.5;
+  }
+
+  /* "+ Filtros": painel com os filtros de seleção empilhados. */
+  .pp-search-more {
+    @apply w-80 max-w-[calc(100vw-32px)];
+  }
+
+  .pp-search-more__fields {
+    @apply gap-5 pt-5 pb-4;
+  }
+
+  .pp-search-more .pp-select {
+    @apply w-full;
+  }
+
+  .pp-search-more__footer {
+    @apply flex-row items-center justify-between;
+  }
+
+  .pp-search-count {
+    @apply ml-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-semibold text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-search-weekdays {
+    @apply relative m-0 min-w-0 border-0 p-0;
+  }
+
+  .pp-search-weekdays > legend {
+    @apply float-left -mt-5 mb-1 px-0;
+    position: static;
+  }
+
+  .pp-search-weekdays > .pp-shift-weekdays {
+    @apply clear-left gap-1;
+  }
+
+  .pp-search-results {
+    @apply mt-5 mb-6 flex min-h-0 flex-1 flex-col;
+  }
+
+  .pp-search-toolbar {
+    @apply mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-3;
+  }
+
+  .pp-search-toolbar__actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .pp-search-summary {
+    @apply text-sm text-muted;
+  }
+
+  .pp-search-summary strong {
+    @apply font-semibold text-ink;
+  }
+
+  .pp-search-summary__selected {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-search-summary__clear {
+    @apply ml-1 text-sm font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  /* O painel é a área que rola (e encolhe até o conteúdo): os cantos
+     arredondados cortam a lista e o cabeçalho sticky fica dentro deles. */
+  .pp-search-panel {
+    @apply min-h-0 overflow-auto rounded-2xl border border-gray-100 bg-white;
+  }
+
+  /* Colunas com largura fixa (colgroup no HTML): não mudam com o conteúdo
+     de cada página; textos longos terminam em "…". Abaixo de 1100px a lista
+     rola para o lado em vez de espremer as colunas. */
+  .pp-search-table {
+    @apply w-full min-w-275 table-fixed border-collapse text-left text-sm text-ink;
+  }
+
+  /* Linha do cabeçalho por sombra: bordas de tabela (border-collapse) não
+     acompanham o th sticky ao rolar. */
+  .pp-search-table th {
+    box-shadow: inset 0 -1px 0 var(--color-line);
+    @apply sticky top-0 z-10 bg-white px-3 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-nav uppercase;
+  }
+
+  .pp-search-table td {
+    @apply border-b border-line px-3 py-2.5 align-middle;
+  }
+
+  .pp-search-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .pp-search-table__check {
+    @apply w-12 pr-0 pl-4;
+  }
+
+  /* Linha: a borda à esquerda tem a cor da condição (como na busca atual). */
+  /* Hover pela cor de destaque do tema (8%); a selecionada (4%, abaixo)
+     mantém a cor no hover. */
+  .pp-search-row {
+    @apply cursor-pointer transition-colors;
+  }
+
+  @media (hover: hover) {
+    .pp-search-row:hover {
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+    }
+  }
+
+  .pp-search-row > td:first-child {
+    box-shadow: inset 4px 0 0 var(--pp-search-condition, transparent);
+  }
+
+  .pp-search-row--green {
+    --pp-search-condition: var(--pp-palette-green-500);
+  }
+
+  .pp-search-row--red {
+    --pp-search-condition: var(--pp-palette-red-500);
+  }
+
+  .pp-search-row--blue {
+    --pp-search-condition: var(--pp-palette-primary-500);
+  }
+
+  /* Selecionada: a cor de destaque do tema bem clara (4%), para seguir o tema (padrão, cinza, marinho). */
+  .pp-search-row[aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+  }
+
+  /* Horário: entrada/saída empilhadas, sublinhadas com a cor do tipo. */
+  .pp-search-time {
+    @apply inline-flex flex-col text-sm leading-5 font-semibold text-primary-700 tabular-nums;
+  }
+
+  .pp-search-time > span:last-child {
+    @apply border-b-[3px];
+    border-color: var(--pp-search-type);
+  }
+
+  .pp-search-open {
+    @apply block rounded text-sm font-semibold text-ink tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-search-strong {
+    @apply block truncate font-medium text-ink;
+  }
+
+  .pp-search-sub {
+    @apply block truncate text-xs text-muted;
+  }
+
+  .pp-search-pro {
+    @apply flex items-center gap-2.5;
+  }
+
+  .pp-search-avatar {
+    @apply grid size-8 shrink-0 place-items-center rounded-full bg-primary-50 text-xs font-semibold text-primary-700;
+  }
+
+  .pp-search-avatar--empty {
+    @apply border border-dashed border-gray-300 bg-transparent;
+  }
+
+  .pp-search-paid {
+    @apply inline-flex items-center justify-end gap-1 font-medium text-green-700;
+  }
+
+  .pp-search-type {
+    @apply inline-flex items-center gap-2 whitespace-nowrap;
+  }
+
+  .pp-search-type::before {
+    @apply size-3 shrink-0 rounded-full;
+    background: var(--pp-search-type);
+    content: "";
+  }
+
+  .pp-search-tags {
+    @apply flex flex-wrap gap-1;
+  }
+
+  .pp-search-tag {
+    @apply shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+
+  .pp-search-tag--green {
+    @apply bg-green-50 text-green-700;
+  }
+
+  .pp-search-tag--red {
+    @apply bg-red-50 text-red-700;
+  }
+
+  .pp-search-tag--blue {
+    @apply bg-primary-50 text-primary-700;
+  }
+
+  .pp-search-tag--yellow {
+    @apply bg-tertiary-50 text-tertiary-700;
+  }
+
+  .pp-search-empty {
+    @apply px-4 py-10 text-center text-sm text-muted;
+  }
+
+  /* --------------------------------------------- paginação (padrão novo) */
+  /* No título da busca, à direita: fica fixo enquanto a lista rola. */
+  .pp-pagination {
+    @apply flex flex-wrap items-center justify-end gap-1.5;
+  }
+
+  .pp-pagination:empty {
+    @apply hidden;
+  }
+
+  .pp-pagination__pages {
+    @apply flex items-center gap-1;
+  }
+
+  .pp-pagination__page,
+  .pp-pagination__nav {
+    @apply inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-primary-200 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:border-gray-200;
+  }
+
+  .pp-pagination__page[aria-current="page"] {
+    @apply border-transparent text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-pagination__gap {
+    @apply px-1 text-muted;
+  }
+
+  .pp-pagination__jump {
+    @apply ml-3 flex items-center gap-2 text-sm whitespace-nowrap text-muted;
+  }
+
+  .pp-pagination__jump input {
+    @apply h-8 w-14 px-2 text-center;
+  }
+
+  /* Impressão (botão Imprimir): só a lista, sem o app, filtros e checkboxes. */
+  @media print {
+    pp-app-header,
+    pp-app-sidebar,
+    header,
+    .pp-search-filters,
+    .pp-search-toolbar__actions,
+    .pp-pagination,
+    .pp-search-table__check,
+    [data-help] {
+      display: none !important;
+    }
+
+    body:has(.pp-search-results) :is(main, [data-search-scroll]) {
+      overflow: visible;
+    }
+
+    .pp-search-table th {
+      position: static;
+    }
   }
 
   /* ------------------------------------------------------ weekly schedule */
@@ -806,7 +1183,8 @@
   }
 
   .pp-weekly-shift[aria-checked="true"] .pp-weekly-shift-check {
-    @apply border-primary-700 bg-primary-500;
+    border-color: var(--pp-theme-accent-selected);
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-weekly-shift[aria-checked="true"] .pp-weekly-shift-check > pp-icon {
@@ -1274,13 +1652,17 @@
 
   /* O fundo do cartão é só do estado marcado: o foco do teclado aparece no
      próprio checkbox (.pp-check), sem pintar o cartão. */
+  /* Fundos pela cor de destaque do tema (padrão, cinza, marinho), como a
+     linha selecionada da busca: 4% marcado, 8% no hover. */
   .pp-card--check:not(.pp-card--stack):has(input:checked) {
-    @apply border-green-500 bg-primary-25/50;
+    @apply border-green-500;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   @media (hover: hover) {
     .pp-card--check:not(.pp-card--stack):has(input:not(:disabled)):hover {
-      @apply border-primary-200 bg-primary-25;
+      border-color: var(--pp-theme-soft-border);
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
     }
   }
 
@@ -1323,23 +1705,24 @@
     @apply flex cursor-pointer items-center p-2 gap-2 rounded-md text-sm text-ink transition-colors;
   }
 
+  /* Cor de destaque do tema, como o cartão marcado: 8% no foco/hover e 4%
+     marcada. */
   .pp-group-option:has(input:focus-visible) {
-    @apply bg-primary-25;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
   }
 
-  /* Mesmo tratamento do cartão marcado, em cyan-50. */
   .pp-group-option:has(input:checked) {
-    @apply bg-cyan-50;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   @media (hover: hover) {
     .pp-group-option:has(input:not(:disabled)):hover {
-      @apply bg-primary-25;
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
     }
 
     /* Opção marcada não troca de cor no hover. */
     .pp-group-option:has(input:checked):hover {
-      @apply bg-cyan-50;
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
     }
   }
 
@@ -1352,12 +1735,15 @@
     @apply relative grid size-5 shrink-0 cursor-pointer place-items-center rounded-[5px] border border-gray-200 bg-white transition-colors;
   }
 
+  /* Marcado / indeterminado: cor de destaque do tema (padrão, cinza, marinho). */
   .pp-check:has(input:checked) {
-    @apply border-primary-700 bg-primary-500;
+    border-color: var(--pp-theme-accent-selected);
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-check:has(input:indeterminate) {
-    @apply border-primary-700 bg-primary-500;
+    border-color: var(--pp-theme-accent-selected);
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-check:has(input:indeterminate)::after {
@@ -1453,10 +1839,17 @@
     @apply border-t border-cyan-200;
   }
 
+  /* Listas (select, seleção múltipla, anúncio…): como as linhas da busca —
+     hover/foco a 8% e escolhida a 4% da cor de destaque do tema. */
+  .pp-select-option[aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+  }
+
   .pp-select-option:hover,
   .pp-select-option:focus,
   .pp-select-option:focus-visible {
-    @apply bg-cyan-50/50 outline-none;
+    @apply outline-none;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
   }
 
   /* Colorfield (Lumen pp-colorfield): bolinha de 16px com a cor da opção,
@@ -1657,6 +2050,12 @@
     border: 1px solid var(--pp-btn-outline-stroke, currentColor);
   }
 
+  /* Texto: sem borda visível (a borda transparente mantém a altura igual à
+     dos outros botões). */
+  .pp-btn--text {
+    border-color: transparent;
+  }
+
   /* Ícones monocromáticos (brancos) dentro de botões seguem a cor do texto:
      brancos no botão preenchido, na cor da borda no botão outline. */
   .pp-btn pp-icon[monochrome="true"] svg :is([fill="white"], [fill="#fff"], [fill="#FFF"], [fill="#ffffff"], [fill="#FFFFFF"]) {
@@ -1751,8 +2150,12 @@
 
   /* --------------------------------------- módulo (Credenciamento, Financeiro, Registro) */
   /* Faixa que antecede as funcionalidades de um módulo contratado. */
+  /* Banner e grupo de módulo: cor de destaque do tema a 4% e a borda suave
+     do tema (padrão, cinza, marinho). */
   .pp-module-banner {
-    @apply flex flex-wrap items-center gap-4 rounded-xl border border-primary-200 bg-primary-25 px-5 py-4;
+    @apply flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4;
+    border-color: var(--pp-theme-soft-border);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-module-banner__eyebrow {
@@ -1763,8 +2166,10 @@
     @apply text-xl leading-6 text-ink;
   }
 
+  /* Nome do módulo no título: cor de destaque do tema. */
   .pp-module-banner__title strong {
-    @apply font-semibold text-primary-500;
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
   }
 
   .pp-module-banner__desc {
@@ -1774,7 +2179,9 @@
   /* Módulo agrupado: o banner vira o cabeçalho de um cartão que contém as
      funcionalidades do módulo (ex.: Registro de Entrada e Saída Avançado). */
   .pp-module-group {
-    @apply flex flex-col rounded-xl border border-primary-200 bg-primary-25;
+    @apply flex flex-col rounded-xl border;
+    border-color: var(--pp-theme-soft-border);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-module-group > .pp-module-banner {
@@ -1832,15 +2239,12 @@
   }
   .pp-card--stack.pp-card--check:has(> .pp-card__row input:checked) {
     border-color: var(--color-green-500);
-    background-color: var(--color-primary-25);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-primary-25) 50%, transparent);
-    }
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
   @media (hover: hover) {
     .pp-card--stack.pp-card--check:has(> .pp-card__row:hover input:not(:disabled)) {
-      border-color: var(--color-primary-200);
-      background-color: var(--color-primary-25);
+      border-color: var(--pp-theme-soft-border);
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
     }
   }
   .pp-card__children {
@@ -2044,7 +2448,7 @@
      conteúdo tem fundo branco. */
   .pp-modal__header {
     @apply flex min-h-20 shrink-0 items-center justify-between gap-4 border-b border-line px-5 backdrop-blur-lg;
-    background-color: color-mix(in srgb, var(--pp-theme-surface) 93%, transparent);
+    background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
   }
 
   .pp-modal__close {
@@ -2076,7 +2480,7 @@
 
   .pp-modal__footer {
     @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line px-5 py-3;
-    background-color: color-mix(in srgb, var(--pp-theme-surface) 93%, transparent);
+    background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
   }
 
   /* --------------------------------------------------- diálogo de temas */
@@ -2249,13 +2653,21 @@
   }
 
   .pp-shift-content {
-    @apply flex min-h-0 flex-1 overflow-y-auto bg-white p-7.5;
+    @apply flex min-h-0 flex-1 overflow-y-auto p-7.5;
+    background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
   }
 
   /* Aba ativa "encaixada" no painel (Figma): mesmo fundo, borda só em cima,
      embaixo e à esquerda, e 1px por cima da borda esquerda do painel. */
   .pp-shift-nav {
     @apply relative z-10 -mr-px w-60 shrink-0;
+  }
+
+  /* Abas fixas no topo enquanto o painel rola (telas largas). */
+  @media (min-width: 768px) {
+    .pp-shift-nav {
+      @apply sticky top-0 self-start;
+    }
   }
 
   .pp-shift-nav-item {
@@ -2266,13 +2678,20 @@
     @apply shrink-0 text-primary-500;
   }
 
+  /* Aba ativa e painel do modal de plantão: cor de destaque do tema a 4%
+     (como cartões marcados e linhas selecionadas), seguindo o tema. */
   .pp-shift-nav-item[aria-current="page"] {
-    @apply border-secondary-200 bg-[#EFF7FA] font-medium;
+    @apply border-secondary-200 font-medium;
+    background-color: var(--pp-palette-white);
     color: var(--pp-theme-accent);
   }
 
+  /* O painel cresce com o conteúdo (e ocupa ao menos a altura visível):
+     esticado à altura da área que rola, o conteúdo das abas longas vazava
+     pela borda de baixo. A área (.pp-shift-content) rola o painel inteiro. */
   .pp-shift-panel {
-    @apply min-w-0 flex-1 rounded-[3px] border border-secondary-200 bg-[#EFF7FA] p-5;
+    @apply min-h-full min-w-0 flex-1 self-start rounded-[3px] border border-secondary-200 p-5;
+    background-color: var(--pp-palette-white);
   }
 
   .pp-shift-section {
@@ -2292,6 +2711,23 @@
   .pp-shift-duration,
   .pp-shift-professional-row {
     @apply flex flex-wrap items-center gap-4;
+  }
+
+  /* Campos de data com o calendário do projeto (components/date-picker.js):
+     só em telas com mouse/trackpad; em toque fica o seletor nativo. O ícone
+     do navegador some e entra o ícone de calendário do DS à direita. */
+  @media (any-pointer: fine) {
+    input[type="date"]:not([data-date-picker="native"])::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+
+    :is(.pp-field input, .pp-input)[type="date"]:not([data-date-picker="native"], .pp-locais-date) {
+      @apply pr-9;
+      background-image: url("/assets/icons/type-sidebar--icon-calendar--filled-false--monochrome-false.svg");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 18px;
+    }
   }
 
   /* Campo padrão: label flutuante + input (ou select). */
@@ -2428,7 +2864,8 @@
   }
 
   .pp-shift-weekdays input:checked + span {
-    @apply bg-primary-500 text-white;
+    @apply text-white;
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-shift-weekdays input:focus-visible + span {
@@ -2606,6 +3043,10 @@
     @apply hidden;
   }
 
+  .pp-shift-payments tr[data-payment-state="saved"] .pp-input[type="date"] {
+    background-image: none;
+  }
+
   .pp-shift-empty {
     @apply px-4 py-6 text-center text-sm text-muted;
   }
@@ -2630,7 +3071,7 @@
      (sem rolagem dupla). Em telas baixas encolhe até 10rem; abaixo disso é o
      conteúdo do modal que rola. */
   .pp-shift-panel:has(> [data-shift-panel="anunciar"]:not([hidden])) {
-    @apply flex flex-col;
+    @apply flex flex-col self-stretch;
   }
 
   [data-shift-panel="anunciar"]:not([hidden]),
@@ -2651,15 +3092,40 @@
   }
 
   .pp-shift-announce-list label {
-    @apply flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm text-ink;
+    @apply flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm text-ink transition-colors;
+  }
+
+  /* Hover 8% e marcado 4% da cor de destaque do tema (como as linhas da busca). */
+  @media (hover: hover) {
+    .pp-shift-announce-list label:has(input:not(:disabled)):hover {
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+    }
+  }
+
+  .pp-shift-announce-list label:has(input:checked),
+  .pp-shift-announce-list label:has(input:checked):hover {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-shift-announce:disabled .pp-shift-announce-list label {
     @apply cursor-default;
   }
 
+  /* Linhas com checkbox: mesmo efeito das linhas da tabela da busca —
+     hover (8%) e marcada (4%) na cor de destaque do tema. */
   .pp-shift-list-row:has(.pp-check) {
-    @apply cursor-pointer;
+    @apply cursor-pointer transition-colors;
+  }
+
+  @media (hover: hover) {
+    .pp-shift-list-row:has(.pp-check input:not(:disabled)):hover {
+      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+    }
+  }
+
+  .pp-shift-list-row:has(.pp-check input:checked),
+  .pp-shift-list-row:has(.pp-check input:checked):hover {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   :disabled .pp-check,
@@ -2726,6 +3192,10 @@
       @apply flex-col gap-4 p-3;
     }
 
+    .pp-shift-content > .pp-shift-panel {
+      @apply min-h-0 self-stretch;
+    }
+
     .pp-shift-nav {
       @apply flex w-full flex-wrap gap-1;
     }
@@ -2769,8 +3239,10 @@
     @apply mx-auto;
   }
 
+  /* Linhas de grupo (4%) e setores alternados (8%) pela cor de destaque do tema. */
   .pp-locais-table__group {
-    @apply border-t border-line bg-primary-25 font-medium text-ink;
+    @apply border-t border-line font-medium text-ink;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-locais-table__group > :first-child,
@@ -2784,7 +3256,7 @@
   }
 
   .pp-locais-table__sector:nth-child(odd) {
-    @apply bg-primary-25/50;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-locais-table__sector th:first-child {
