@@ -15,7 +15,7 @@
     <script src="/components/app-shell.js"></script>
   </head>
 
-  <body class="h-full font-sans text-[15px] text-muted antialiased">
+  <body class="h-full font-sans text-sm text-muted antialiased">
     <div class="flex h-full min-h-screen flex-col">
       <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Semanal"}]'></pp-app-header>
 
@@ -26,7 +26,7 @@
           <div class="pp-weekly-place-bar relative z-20 flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 py-2" data-place-bar>
             <div>
               <h1 id="weekly-place-title" class="pp-weekly-place-title">HMPP - Hospital e Maternidade Pega Plantão</h1>
-              <p class="text-[11px] text-muted">Escala ilustrativa · dados de exemplo</p>
+              <p class="text-xs text-muted">Empresa ACME Ltda.</p>
             </div>
             <!-- Edição em massa: contador no centro e ações à direita (só no modo) -->
             <p class="pp-mass-edit-status" aria-live="polite" data-mass-edit-status hidden>
@@ -88,6 +88,9 @@
               <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" aria-pressed="false" data-mass-edit-toggle>
                 <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
               </button>
+              <button type="button" class="pp-btn pp-btn--outline py-2" aria-pressed="false" data-sectors-collapse-all>
+                <pp-icon type="ui" name="chevronDown" class="pp-weekly-collapse-icon size-4" aria-hidden="true"></pp-icon><span>Recolher todos</span>
+              </button>
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
                 <button type="button" class="pp-dialog-menu__icon-trigger" aria-label="Legenda: Tipos de Plantão" aria-expanded="false" aria-controls="service-type-index" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="info" aria-hidden="true"></pp-icon>
@@ -102,7 +105,7 @@
             </div>
           </div>
 
-          <div class="min-h-0 flex-1 overflow-auto scrollbar-slim pb-6" tabindex="0" aria-label="Calendário semanal, role para ver todos os setores e dias">
+          <div class="pp-schedule-scroll min-h-0 flex-1 overflow-auto scrollbar-slim pb-6" tabindex="0" aria-label="Calendário semanal, role para ver todos os setores e dias">
             <div class="pp-weekly-calendar">
               <div class="pp-weekly-header">
                 <div class="pp-weekly-period">

@@ -249,7 +249,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
           <section class="pp-shift-section" data-edit-only hidden>
             <h3>Observação do profissional (horários):</h3>
             <div class="pp-shift-box bg-white">
-              <p id="shift-professional-comment" class="text-[14px] text-ink"></p>
+              <p id="shift-professional-comment" class="text-sm text-ink"></p>
             </div>
           </section>
           <div class="pp-shift-details">

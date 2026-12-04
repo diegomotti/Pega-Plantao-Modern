@@ -14,7 +14,8 @@
        </div>
      </div>
 
-   - <pp-app-header>: logo, menu de Escalas (mobile), toast, busca,
+   - <pp-app-header>: logo, menu de Escalas (mobile), toast, tamanho do texto
+     (A− / A padrão / A+), busca,
      notificações e menu da conta (com Temas, que abre #temas-modal), seguido
      do divisor. O atributo breadcrumb
      (JSON) é opcional; itens com href viram links e o último é a página atual.
@@ -35,6 +36,15 @@
     if (savedTheme && savedTheme !== "padrao") document.documentElement.dataset.ppTheme = savedTheme;
   } catch {
     /* localStorage indisponível: fica o tema padrão. */
+  }
+
+  /* Tamanho do texto salvo (botões A− / A+ do topbar), aplicado aqui pelo
+     mesmo motivo. Os valores e o comportamento dos botões ficam em app.js. */
+  try {
+    const savedFontScale = localStorage.getItem("pp-tamanho-texto");
+    if (savedFontScale && savedFontScale !== "100") document.documentElement.dataset.ppFontScale = savedFontScale;
+  } catch {
+    /* localStorage indisponível: fica 100%. */
   }
 
   const escape = (value) =>
@@ -80,13 +90,29 @@
         hidden
         role="status"
         aria-live="polite"
-        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-[13px] font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-200"
+        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-200"
       >
         <pp-icon type="ui" name="circleCheck" class="size-5 shrink-0 text-green-600" aria-hidden="true"></pp-icon>
         <span data-toast-text>Preferências salvas com sucesso.</span>
       </div>
     </div>
     
+    <!-- Tamanho do texto: (padrão do sistema) / A− / A+
+         (comportamento em app.js, seção "tamanho do texto") -->
+    <div class="pp-font-size" role="group" aria-label="Tamanho do texto" data-font-size>
+      <span>Texto:</span>
+      <button type="button" class="pp-font-size__btn" data-font-size-reset aria-label="Tamanho do texto padrão do sistema" title="Padrão do sistema (100%)">
+        <span class="text-sm" aria-hidden="true">Padrão</span>
+      </button>
+      <button type="button" class="pp-font-size__btn" data-font-size-step="-1" aria-label="Diminuir tamanho do texto" title="Diminuir texto">
+        <span class="text-sm" aria-hidden="true">A</span><span aria-hidden="true">−</span>
+      </button>
+      <button type="button" class="pp-font-size__btn" data-font-size-step="1" aria-label="Aumentar tamanho do texto" title="Aumentar texto">
+        <span class="text-sm" aria-hidden="true">A</span><span aria-hidden="true">+</span>
+      </button>
+      <span class="sr-only" aria-live="polite" data-font-size-status></span>
+    </div>
+
     <button
       type="button"
       aria-label="Buscar"
@@ -127,7 +153,7 @@
         aria-label="Conta de Diego"
         aria-expanded="false"
         aria-controls="account-menu"
-        class="grid size-6 place-items-center rounded-full bg-[linear-gradient(145deg,#0b2b52_0%,#155fae_100%)] text-[10px] font-semibold text-white ring-2 ring-white/70 transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+        class="grid size-6 place-items-center rounded-full bg-[linear-gradient(145deg,#0b2b52_0%,#155fae_100%)] text-pp-2xs font-semibold text-white ring-2 ring-white/70 transition-transform hover:scale-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
       >
         DG
       </button>
@@ -188,7 +214,7 @@
       </button>
     </div>
     <div class="pp-modal__body scrollbar-slim">
-      <p id="temas-modal-desc" class="mb-5 text-[13.5px] leading-5 text-muted">Escolha as cores do logo, menus, botões e fundo das páginas.</p>
+      <p id="temas-modal-desc" class="mb-5 text-sm leading-5 text-muted">Escolha as cores do logo, menus, botões e fundo das páginas.</p>
       <fieldset class="pp-theme-grid">
         <legend class="sr-only">Tema</legend>
         ${THEMES.map(themeOption).join("")}
@@ -271,7 +297,7 @@
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Documentos</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Tipos de Documentos</a>
   </div>
-  <a href="#" title="Registros" aria-label="Registros" class="pp-sidebar-link">
+  <a href="#" title="Comunicados" aria-label="Comunicados" class="pp-sidebar-link">
     <pp-icon type="topbar" name="post" class="size-6"></pp-icon>
   </a>
   <a href="#" title="Mensagens" aria-label="Mensagens" class="pp-sidebar-link">
@@ -296,7 +322,7 @@
         ? `<a href="${escape(item.href)}" class="transition-colors hover:text-primary-500">${escape(item.label)}</a>`
         : `<span>${escape(item.label)}</span>`;
     });
-    return `<nav aria-label="Você está aqui" class="ml-8 hidden items-center gap-2.5 text-[13.5px] sm:flex">${parts.join(separator)}</nav>`;
+    return `<nav aria-label="Você está aqui" class="ml-8 hidden items-center gap-2.5 text-sm sm:flex">${parts.join(separator)}</nav>`;
   }
 
   class AppHeader extends HTMLElement {

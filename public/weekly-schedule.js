@@ -106,6 +106,67 @@ function shiftTypeName(shift) {
   return shift.type || "Plantão";
 }
 
+/* Recolher / Expandir setores: a seta à direita dos dias do setor esconde os
+   cards da semana (e o "+", Replicar e Visualização Restrita), deixando só a
+   quantidade de plantões por dia. "Recolher todos" / "Expandir todos" na
+   barra do local faz o mesmo para todos os setores. Os setores recolhidos
+   ficam salvos neste navegador. Na edição em massa, o checkbox do setor
+   continua marcando os plantões dele, mesmo recolhido. */
+const COLLAPSED_KEY = "pp-escala-semanal-recolhidos";
+const collapsedSectors = new Set(
+  (() => {
+    try {
+      return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || [];
+    } catch {
+      return [];
+    }
+  })()
+);
+const collapseAllButton = document.querySelector("[data-sectors-collapse-all]");
+
+function saveCollapsedSectors() {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedSectors]));
+  } catch {
+    /* sem localStorage: vale só até recarregar a página */
+  }
+}
+
+function setSectorCollapsed(row, collapsed) {
+  const sector = row.getAttribute("aria-label");
+  if (collapsed) collapsedSectors.add(sector);
+  else collapsedSectors.delete(sector);
+  row.classList.toggle("pp-weekly-sector--collapsed", collapsed);
+  const toggle = row.querySelector("[data-sector-collapse]");
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  toggle.setAttribute("aria-label", `${collapsed ? "Expandir" : "Recolher"} ${sector}`);
+  toggle.title = collapsed ? "Expandir setor" : "Recolher setor";
+}
+
+function syncCollapseAll() {
+  const rows = [...weeklySectors.querySelectorAll(".pp-weekly-sector")];
+  const allCollapsed = rows.length > 0 && rows.every((row) => row.classList.contains("pp-weekly-sector--collapsed"));
+  collapseAllButton.disabled = rows.length === 0;
+  collapseAllButton.setAttribute("aria-pressed", String(allCollapsed));
+  collapseAllButton.querySelector("span").textContent = allCollapsed ? "Expandir todos" : "Recolher todos";
+}
+
+weeklySectors.addEventListener("click", (event) => {
+  const toggle = event.target instanceof Element ? event.target.closest("[data-sector-collapse]") : null;
+  if (!toggle) return;
+  const row = toggle.closest(".pp-weekly-sector");
+  setSectorCollapsed(row, !row.classList.contains("pp-weekly-sector--collapsed"));
+  saveCollapsedSectors();
+  syncCollapseAll();
+});
+
+collapseAllButton.addEventListener("click", () => {
+  const collapse = collapseAllButton.getAttribute("aria-pressed") !== "true";
+  weeklySectors.querySelectorAll(".pp-weekly-sector").forEach((row) => setSectorCollapsed(row, collapse));
+  saveCollapsedSectors();
+  syncCollapseAll();
+});
+
 function renderWeeklySchedule() {
   hideShiftPreview();
   const todayKey = dateKey(today);
@@ -149,8 +210,9 @@ function renderWeeklySchedule() {
     const info = document.createElement("div");
     info.className = "pp-weekly-sector-info";
     const title = document.createElement("h2");
-    title.className = "text-[13px] font-medium text-gray-800";
+    title.className = "text-sm font-medium text-gray-800";
     title.textContent = sector;
+    const columnsId = `weekly-sector-${sectors.indexOf(sector)}`;
     info.append(title);
     if (massEdit) {
       info.insertAdjacentHTML("beforeend", `
@@ -169,12 +231,13 @@ function renderWeeklySchedule() {
       </button>
       <div class="pp-weekly-restricted">
         <span>Visualização Restrita<br><button type="button" class="text-primary-500 hover:underline" data-weekly-placeholder="Configurações">Configurações</button></span>
-        <pp-icon type="tools" name="eyeClosed" class="size-4"></pp-icon>
+        <pp-icon type="tools" name="eyeClosed" tone="solid" color="red" class="size-4"></pp-icon>
       </div>
     `);
 
     const columns = document.createElement("div");
     columns.className = "pp-weekly-row";
+    columns.id = columnsId;
     dates.forEach((date) => {
       const key = dateKey(date);
       const column = document.createElement("div");
@@ -251,12 +314,29 @@ function renderWeeklySchedule() {
         card.append(person, time);
         column.append(card);
       });
+      /* Resumo do dia, visível só com o setor recolhido. */
+      const count = document.createElement("p");
+      count.className = "pp-weekly-count";
+      count.textContent = dayShifts.length
+        ? `${dayShifts.length} ${dayShifts.length === 1 ? "plantão" : "plantões"}`
+        : "Sem plantões";
+      column.append(count);
       columns.append(column);
     });
 
-    row.append(info, columns, document.createElement("div"));
+    /* Coluna da direita (32px): seta para recolher / expandir o setor. */
+    const aside = document.createElement("div");
+    aside.className = "pp-weekly-sector-aside";
+    aside.innerHTML = `
+      <button type="button" class="pp-weekly-collapse" aria-expanded="true" aria-controls="${columnsId}" data-sector-collapse>
+        <pp-icon type="ui" name="chevronDown" class="pp-weekly-collapse-icon size-5" aria-hidden="true"></pp-icon>
+      </button>
+    `;
+    row.append(info, columns, aside);
+    setSectorCollapsed(row, collapsedSectors.has(sector));
     return row;
   }));
+  syncCollapseAll();
   syncMassEdit();
 }
 

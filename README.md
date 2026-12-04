@@ -165,6 +165,29 @@ e os divisores (`.pp-shell-divider`). Para um novo tema, crie um bloco
 `[data-pp-theme="…"]` com as mesmas variáveis e adicione-o a `THEMES` em
 `app-shell.js`.
 
+### Tamanho do texto
+
+Os botões **A−** / **A** / **A+** do topbar (à esquerda da busca, em
+`app-shell.js`) mudam o tamanho do texto em passos de 90%, 100%, 110%, 120% e
+130%; o **A** do meio ("Padrão do sistema") volta para 100%. Cada botão fica
+desabilitado quando não tem efeito e a escolha é anunciada para leitores de
+tela. A
+escolha fica em `localStorage` (`pp-tamanho-texto`) e vira o atributo
+`data-pp-font-scale` do `<html>` (sem atributo = 100%), aplicado por
+`app-shell.js` antes de a página pintar.
+
+Em `src/input.css` a escala é a variável `--pp-font-scale`, aplicada como
+`zoom` ao `<main>`, aos `<dialog>` e ao menu lateral de Preferências; topbar e
+rail ficam no tamanho original. É zoom, e não `font-size` no `<html>`, porque
+larguras, alturas e espaçamentos fixos em px também precisam crescer junto.
+Com zoom, `100dvh` e `top` em px também crescem: alturas de modal e offsets
+de sticky dentro dessas áreas devem dividir por `var(--pp-font-scale)` (ex.: `calc(100dvh / var(--pp-font-scale) - 30px)`).
+
+Tamanhos de fonte usam as classes nativas do Tailwind (`text-xs` 12px,
+`text-sm` 14px, `text-base` 16px, `text-lg` 18px, `text-xl` 20px…) ou, abaixo
+de 12px, o token do Lumen `text-pp-2xs` (10px). Evite valores arbitrários como
+`text-[13px]`.
+
 ### Botões
 
 Use `pp-btn` para o botão preenchido primário do catálogo Lumen. Combine-o com

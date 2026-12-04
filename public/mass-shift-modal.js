@@ -19,7 +19,7 @@ const MASS_SHIFT_MODAL_HTML = String.raw`<!-- Edição em massa: "Alterar seleci
         <div>
           <h2 id="mass-shift-title" class="pp-shift-title font-red-hat-display">Alterar plantões em massa</h2>
           <div class="flex items-center gap-1">
-            <p id="mass-shift-count" class="text-[13px] font-medium text-muted" data-mass-modal-count></p>
+            <p id="mass-shift-count" class="text-sm font-medium text-muted" data-mass-modal-count></p>
           </div>
         </div>
       </div>

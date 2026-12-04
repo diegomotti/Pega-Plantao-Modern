@@ -200,6 +200,56 @@ document.addEventListener("click", (event) => {
   if (event.target instanceof Node && accountContainer && !accountContainer.contains(event.target)) closeAccountMenu();
 });
 
+/* ------------------------------------------------------ tamanho do texto */
+/* Botões A− / A (padrão do sistema) / A+ do topbar (app-shell.js). O tamanho é o atributo
+   data-pp-font-scale do <html> (sem atributo = 100%); src/input.css aplica a
+   escala ao conteúdo da página (<main>) e aos modais, sem mexer no topbar e
+   no menu lateral. A escolha fica salva no localStorage. */
+const FONT_SCALE_KEY = "pp-tamanho-texto";
+const FONT_SCALES = [90, 100, 110, 120];
+const fontSizeGroup = document.querySelector("[data-font-size]");
+
+function readFontScale() {
+  const value = Number(document.documentElement.dataset.ppFontScale || 100);
+  return FONT_SCALES.includes(value) ? value : 100;
+}
+
+function syncFontSizeButtons(scale) {
+  if (!fontSizeGroup) return;
+  fontSizeGroup.querySelector('[data-font-size-step="-1"]').disabled = scale === FONT_SCALES[0];
+  fontSizeGroup.querySelector('[data-font-size-step="1"]').disabled = scale === FONT_SCALES.at(-1);
+  fontSizeGroup.querySelector("[data-font-size-reset]").disabled = scale === 100;
+  fontSizeGroup.title = `Tamanho do texto: ${scale}%`;
+}
+
+function applyFontScale(scale, announce = false) {
+  if (scale === 100) delete document.documentElement.dataset.ppFontScale;
+  else document.documentElement.dataset.ppFontScale = String(scale);
+  try {
+    localStorage.setItem(FONT_SCALE_KEY, String(scale));
+  } catch {
+    /* sem localStorage o tamanho vale só até recarregar a página */
+  }
+  syncFontSizeButtons(scale);
+  const status = fontSizeGroup?.querySelector("[data-font-size-status]");
+  if (announce && status) status.textContent = `Tamanho do texto: ${scale}%`;
+}
+
+syncFontSizeButtons(readFontScale());
+
+fontSizeGroup?.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("[data-font-size-step], [data-font-size-reset]") : null;
+  if (!button || button.disabled) return;
+  let next = 100; /* "Padrão do sistema" */
+  if (button.dataset.fontSizeStep) {
+    const index = FONT_SCALES.indexOf(readFontScale()) + Number(button.dataset.fontSizeStep);
+    next = FONT_SCALES[Math.min(Math.max(index, 0), FONT_SCALES.length - 1)];
+  }
+  applyFontScale(next, true);
+  /* Botão desabilitado perde o foco: passa para outro botão do grupo. */
+  if (button.disabled) fontSizeGroup.querySelector("button:not([disabled])")?.focus();
+});
+
 /* ---------------------------------------------------------------- temas */
 /* Menu da conta › Temas abre #temas-modal (montado em app-shell.js). Escolher
    uma opção já aplica o tema na página como prévia; "Salvar tema" grava no
@@ -1701,7 +1751,7 @@ function renderTolerancias() {
         ? `<ul class="pp-tolerancia__locais-list">${parametro.locais
             .map(
               (local) => `<li data-local-id="${local.id}">
-                <div class="min-w-0 flex-1"><p class="font-medium text-ink">${nomeDoLocal(local.local)}</p><p class="text-[12px]">Entrada ${local.regra.entrada} · Saída ${local.regra.saida}</p></div>
+                <div class="min-w-0 flex-1"><p class="font-medium text-ink">${nomeDoLocal(local.local)}</p><p class="text-xs">Entrada ${local.regra.entrada} · Saída ${local.regra.saida}</p></div>
                 ${iconButton("editar-local", "edit", `Editar regra de ${nomeDoLocal(local.local)}`)}
                 ${iconButton("excluir-local", "delete", `Excluir regra de ${nomeDoLocal(local.local)}`, "pp-btn--red")}
               </li>`

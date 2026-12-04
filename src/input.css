@@ -230,6 +230,34 @@
     background-attachment: fixed;
   }
 
+  /* Tamanho do texto (botões A− / A+ do topbar; app.js grava a escolha em
+     data-pp-font-scale). A escala vale para o conteúdo da página e para os
+     modais; topbar e menu lateral ficam no tamanho original. É zoom (e não
+     font-size no <html>) porque muitos textos usam px: assim tudo cresce
+     junto e o layout se reorganiza, como no zoom do navegador. */
+  :root {
+    --pp-font-scale: 1;
+  }
+  :root[data-pp-font-scale="90"] {
+    --pp-font-scale: 0.9;
+  }
+  :root[data-pp-font-scale="110"] {
+    --pp-font-scale: 1.1;
+  }
+  :root[data-pp-font-scale="120"] {
+    --pp-font-scale: 1.2;
+  }
+  :root[data-pp-font-scale="130"] {
+    --pp-font-scale: 1.3;
+  }
+  /* Com zoom, top em px e 100dvh também são ampliados: alturas de modais e
+     offsets de sticky dentro dessas áreas dividem por --pp-font-scale. */
+  main,
+  dialog:not(main dialog),
+  .pp-page-scroll > div > aside {
+    zoom: var(--pp-font-scale);
+  }
+
   button,
   a {
     cursor: pointer;
@@ -282,6 +310,25 @@
     display: contents;
   }
 
+  /* Tamanho do texto no topbar: A− / A (padrão do sistema) / A+, à esquerda
+     da busca. Cada botão fica cinza-claro (desabilitado) quando não tem efeito:
+     A− em 90%, A em 100% e A+ em 130%. */
+  .pp-font-size {
+    @apply flex items-baseline gap-0.5;
+  }
+  .pp-font-size__btn {
+    @apply inline-flex h-6 min-w-7 items-baseline justify-center gap-px rounded-md px-1 text-sm leading-6 font-bold text-gray-700 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:text-primary-500;
+  }
+  .pp-font-size__a {
+    @apply text-base;
+  }
+  .pp-font-size__a--sm {
+    @apply text-sm;
+  }
+  .pp-font-size__a--lg {
+    @apply text-lg;
+  }
+
   /* Página com a rolagem do navegador (ex.: Preferências): o <main> não tem
      scroller próprio. O header (com o divisor) fica fixo no topo e o rail e o
      menu lateral ficam fixos logo abaixo dele enquanto a página rola. */
@@ -311,6 +358,13 @@
     top: var(--pp-shell-top);
     align-self: flex-start;
     max-height: calc(100dvh - var(--pp-shell-top));
+  }
+
+  /* O menu lateral acompanha o tamanho do texto (zoom): o offset e a altura
+     voltam à escala da tela. */
+  .pp-page-scroll > div > aside {
+    top: calc(var(--pp-shell-top) / var(--pp-font-scale));
+    max-height: calc((100dvh - var(--pp-shell-top)) / var(--pp-font-scale));
   }
 
   /* Os menus do rail abrem por cima do menu lateral e do conteúdo. */
@@ -471,7 +525,7 @@
   }
 
   .pp-dialog-menu__title {
-    @apply text-[11px] font-semibold tracking-wide text-muted uppercase;
+    @apply text-xs font-semibold tracking-wide text-muted uppercase;
   }
 
   .pp-dialog-menu__value {
@@ -510,7 +564,7 @@
   }
 
   .pp-notifications__header {
-    @apply shrink-0 border-b border-gray-100 bg-cyan-50 px-4 py-4 text-center text-[16px] leading-6 font-medium;
+    @apply shrink-0 border-b border-gray-100 bg-cyan-50 px-4 py-4 text-center text-base leading-6 font-medium;
     color: var(--pp-theme-accent);
   }
 
@@ -539,11 +593,11 @@
   }
 
   .pp-notification__body {
-    @apply flex min-w-0 flex-col text-[12px] leading-4 text-gray-700;
+    @apply flex min-w-0 flex-col text-xs leading-4 text-gray-700;
   }
 
   .pp-notification__when {
-    @apply mb-1 text-[14px] leading-5 text-gray-700;
+    @apply mb-1 text-sm leading-5 text-gray-700;
   }
 
   .pp-notification__when strong,
@@ -552,7 +606,7 @@
   }
 
   .pp-notification__title {
-    @apply text-[13px];
+    @apply text-sm;
   }
 
   .pp-notification__text {
@@ -588,7 +642,7 @@
   }
 
   .pp-calendar__title {
-    @apply pl-1 text-[14px] font-semibold text-primary-500 first-letter:uppercase;
+    @apply pl-1 text-sm font-semibold text-primary-500 first-letter:uppercase;
   }
 
   /* ↑ mês anterior / ↓ próximo mês, à direita do título. */
@@ -605,7 +659,7 @@
   }
 
   .pp-calendar__grid th {
-    @apply pb-1 text-[11px] font-semibold text-muted uppercase;
+    @apply pb-1 text-xs font-semibold text-muted uppercase;
   }
 
   .pp-calendar__grid td {
@@ -643,7 +697,7 @@
   }
 
   .pp-calendar__day {
-    @apply mx-auto grid size-9 place-items-center rounded-full text-[13px] text-gray-700 transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply mx-auto grid size-9 place-items-center rounded-full text-sm text-gray-700 transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
   .pp-calendar__day[data-outside] {
@@ -698,7 +752,7 @@
   }
 
   .pp-weekly-place-title {
-    @apply text-[15px] font-medium;
+    @apply text-base font-medium;
     color: var(--pp-theme-accent);
   }
 
@@ -762,7 +816,7 @@
   /* Modal "Alterar plantões em massa": mesmo quadro e abas do .pp-shift-modal
      (a altura fixa evita que o modal pule ao trocar de aba). */
   .pp-mass-hint {
-    @apply mb-5 text-[13.5px] leading-5 text-muted;
+    @apply mb-5 text-sm leading-5 text-muted;
   }
 
   /* Campo alto (textarea): a vassoura fica no topo, ao lado do campo. */
@@ -809,7 +863,7 @@
 
   /* Mês (#weekly-month) e setas herdam a cor do tema. */
   .pp-weekly-period {
-    @apply flex items-center gap-2 text-[16px];
+    @apply flex items-center gap-2 text-base;
     color: var(--pp-theme-accent);
   }
 
@@ -832,11 +886,11 @@
   }
 
   .pp-weekly-day {
-    @apply flex flex-col items-center justify-center text-[19px] leading-[20px] text-gray-800;
+    @apply flex flex-col items-center justify-center text-lg leading-[20px] text-gray-800;
   }
 
   .pp-weekly-day small {
-    @apply text-[9px] uppercase leading-2.75 text-gray-500;
+    @apply text-pp-2xs uppercase leading-2.75 text-gray-500;
   }
 
   .pp-weekly-day--highlight {
@@ -861,8 +915,54 @@
     @apply flex flex-col items-start gap-2 pt-2 pr-3;
   }
 
+  /* ------------------------------------- recolher / expandir setores */
+  /* Coluna da direita do setor (a mesma das setas da semana). */
+  .pp-weekly-sector-aside {
+    @apply flex justify-center pt-2;
+  }
+
+  .pp-weekly-collapse {
+    @apply grid size-7 place-items-center rounded-full transition-colors focus-visible:outline-2;
+    color: var(--pp-theme-accent);
+    outline-color: var(--pp-theme-accent);
+  }
+
+  .pp-weekly-collapse:hover {
+    background-color: var(--pp-theme-soft);
+  }
+
+  /* Seta para cima = recolher; para baixo = expandir. */
+  .pp-weekly-collapse-icon {
+    @apply rotate-180 transition-transform motion-reduce:transition-none;
+  }
+
+  .pp-weekly-collapse[aria-expanded="false"] .pp-weekly-collapse-icon,
+  [data-sectors-collapse-all][aria-pressed="true"] .pp-weekly-collapse-icon {
+    @apply rotate-0;
+  }
+
+  .pp-weekly-count {
+    @apply hidden;
+  }
+
+  .pp-weekly-sector--collapsed {
+    @apply min-h-0;
+  }
+
+  .pp-weekly-sector--collapsed .pp-weekly-sector-info {
+    @apply pb-2;
+  }
+
+  .pp-weekly-sector--collapsed :is(.pp-weekly-shift, .pp-weekly-add, .pp-weekly-outline-btn, .pp-weekly-restricted) {
+    @apply hidden;
+  }
+
+  .pp-weekly-sector--collapsed .pp-weekly-count {
+    @apply block truncate rounded-md bg-white/70 px-1.5 py-1 text-center text-xs text-muted;
+  }
+
   .pp-weekly-outline-btn {
-    @apply inline-flex h-[30px] items-center gap-1 rounded border border-primary-500 bg-white px-2 text-[13px] text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply inline-flex h-[30px] items-center gap-1 rounded border border-primary-500 bg-transparent px-2 text-sm text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
   /* Edição em massa: Replicar desabilitado. */
@@ -871,11 +971,11 @@
   }
 
   .pp-weekly-restricted {
-    @apply flex w-[146px] items-center justify-between rounded border border-gray-200 bg-white px-2 py-1.5 text-[10px] leading-[13px] text-gray-800;
+    @apply flex w-40 items-center justify-between rounded border border-gray-200 bg-red-100/33 px-2 py-1.5 text-xs leading-4 text-gray-800;
   }
 
   .pp-weekly-column {
-    @apply min-w-0 px-[3px] pt-2;
+    @apply min-w-0 px-0.75 pt-2;
   }
 
   .pp-weekly-column--highlight {
@@ -918,7 +1018,7 @@
 
   /* Horários de entrada/saída (filtro "Mostrar Entrada e Saída"). */
   .pp-weekly-checkinout {
-    @apply mt-1 block font-roboto text-[10px] leading-3 font-normal text-muted;
+    @apply mt-1 block font-roboto text-pp-2xs leading-3 font-normal text-muted;
   }
 
   .pp-weekly-time {
@@ -971,7 +1071,7 @@
   }
 
   .pp-monthly-title {
-    @apply min-w-36 text-center text-[17px] font-medium text-ink;
+    @apply min-w-36 text-center text-base font-medium text-ink;
   }
 
   /* Popovers "Liberar até" e "Replicar mês" (pp-dialog-menu, abrem no clique). */
@@ -984,7 +1084,7 @@
   }
 
   .pp-monthly-popover__target {
-    @apply text-[17px] leading-6 font-medium text-ink;
+    @apply text-base leading-6 font-medium text-ink;
   }
 
   .pp-monthly-popover__help {
@@ -1026,7 +1126,7 @@
 
   .pp-monthly-demo-modal img {
     @apply block h-auto w-auto max-w-full rounded-md;
-    max-height: calc(100dvh - 30px - 80px - 34px);
+    max-height: calc(100dvh / var(--pp-font-scale) - 30px - 80px - 34px);
   }
 
   .pp-monthly-popover__help strong {
@@ -1035,6 +1135,14 @@
 
   .pp-monthly-popover .pp-field[hidden] {
     @apply hidden;
+  }
+
+  /* Área com rolagem das escalas (Semanal e Mensal): avança até a borda
+     direita da janela (anula o padding direito do <main>, px-4 / lg:pr-7) e
+     devolve o mesmo espaço por dentro. Assim a barra de rolagem fica colada à
+     direita e o conteúdo não muda de lugar. */
+  .pp-schedule-scroll {
+    @apply -mr-6 pr-3 lg:-mr-6 lg:pr-3;
   }
 
   .pp-monthly-calendar {
@@ -1070,7 +1178,7 @@
   }
 
   .pp-monthly-day-number {
-    @apply col-start-2 text-center text-[17px] leading-6 text-gray-800;
+    @apply col-start-2 text-center text-base leading-6 text-gray-800;
   }
 
   .pp-monthly-cell--today .pp-monthly-day-number {
@@ -1104,7 +1212,7 @@
 
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
-    @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-[16px] leading-5 text-nav transition-colors hover:text-primary-500;
+    @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-base leading-5 text-nav transition-colors hover:text-primary-500;
   }
 
   .pp-nav-item:last-child {
@@ -1128,7 +1236,7 @@
   }
 
   .pp-nav-sub {
-    @apply relative flex h-[39px] items-center pr-4 pl-[50px] text-[13.5px] leading-none text-nav transition-colors hover:text-primary-500;
+    @apply relative flex h-[39px] items-center pr-4 pl-[50px] text-sm leading-none text-nav transition-colors hover:text-primary-500;
   }
 
   /* small "└" mark that links each child to its parent */
@@ -1153,11 +1261,11 @@
   }
 
   .pp-card__title {
-    @apply text-[19.3px] font-medium leading-6 tracking-[-0.005em] text-ink;
+    @apply text-xl font-medium leading-6 tracking-[-0.005em] text-ink;
   }
 
   .pp-card__desc {
-    @apply mt-0.5 text-[13.5px] leading-5 text-muted;
+    @apply mt-0.5 text-sm leading-5 text-muted;
   }
 
   .pp-card--check:not(.pp-card--stack):has(input:not(:disabled)) {
@@ -1316,7 +1424,7 @@
 
   /* Campo de busca no topo da lista aberta. */
   .pp-select-search {
-    @apply m-2 h-9 shrink-0 rounded-lg border border-gray-200 bg-white px-3 text-[14px] text-ink outline-none placeholder:text-gray-400 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply m-2 h-9 shrink-0 rounded-lg border border-gray-200 bg-white px-3 text-sm text-ink outline-none placeholder:text-gray-400 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-select-list {
@@ -1324,7 +1432,7 @@
   }
 
   .pp-select-empty {
-    @apply border-t border-cyan-200 px-3.5 py-3 text-[14px] text-muted;
+    @apply border-t border-cyan-200 px-3.5 py-3 text-sm text-muted;
   }
 
   .pp-select-menu--above {
@@ -1338,7 +1446,7 @@
   }
 
   .pp-select-option {
-    @apply flex h-[40px] cursor-pointer items-center px-3.5 text-[16px] text-primary-900 outline-none select-none;
+    @apply flex h-[40px] cursor-pointer items-center px-3.5 text-base text-primary-900 outline-none select-none;
   }
 
   .pp-select-option + .pp-select-option {
@@ -1367,7 +1475,7 @@
 
   /* Cabeçalho de grupo: <option disabled data-select-group>. */
   .pp-select-group {
-    @apply border-t border-cyan-200 bg-gray-50/60 px-3.5 pt-2.5 pb-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase first:border-t-0;
+    @apply border-t border-cyan-200 bg-gray-50/60 px-3.5 pt-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted uppercase first:border-t-0;
   }
 
   .pp-select-group + .pp-select-option {
@@ -1397,7 +1505,7 @@
   }
 
   .pp-tooltip__bubble {
-    @apply invisible absolute top-[calc(100%+8px)] left-1/2 z-50 w-max max-w-72 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-left text-[12px] leading-4 font-normal text-white opacity-0 shadow-lg transition-opacity duration-150;
+    @apply invisible absolute top-[calc(100%+8px)] left-1/2 z-50 w-max max-w-72 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-left text-xs leading-4 font-normal text-white opacity-0 shadow-lg transition-opacity duration-150;
   }
 
   /* Seta, e uma ponte invisível para o mouse ir do ícone ao balão. */
@@ -1648,11 +1756,11 @@
   }
 
   .pp-module-banner__eyebrow {
-    @apply text-[13px] text-muted;
+    @apply text-sm text-muted;
   }
 
   .pp-module-banner__title {
-    @apply text-[20px] leading-6 text-ink;
+    @apply text-xl leading-6 text-ink;
   }
 
   .pp-module-banner__title strong {
@@ -1660,7 +1768,7 @@
   }
 
   .pp-module-banner__desc {
-    @apply mt-1 text-[13px] text-muted;
+    @apply mt-1 text-sm text-muted;
   }
 
   /* Módulo agrupado: o banner vira o cabeçalho de um cartão que contém as
@@ -1679,7 +1787,7 @@
 
   /* Observação curta abaixo da descrição de um cartão */
   .pp-card__note {
-    @apply mt-1 text-[12px] font-medium text-primary-700;
+    @apply mt-1 text-xs font-medium text-primary-700;
   }
 
   /* Dois cartões lado a lado (ex.: botões de iniciar e encerrar plantão) */
@@ -1842,11 +1950,11 @@
   }
 
   .pp-tolerancia__header h3 {
-    @apply mr-auto text-[17px] font-medium text-ink;
+    @apply mr-auto text-base font-medium text-ink;
   }
 
   .pp-tolerancia__tag {
-    @apply mr-2 text-[13px] text-muted;
+    @apply mr-2 text-sm text-muted;
   }
 
   .pp-tolerancia__body {
@@ -1858,7 +1966,7 @@
   }
 
   .pp-tolerancia__rule {
-    @apply flex items-center justify-between gap-4 border-b border-line py-2 text-[13px] last:border-b-0;
+    @apply flex items-center justify-between gap-4 border-b border-line py-2 text-sm last:border-b-0;
   }
 
   .pp-tolerancia__rule dd {
@@ -1870,15 +1978,15 @@
   }
 
   .pp-tolerancia__locais h4 {
-    @apply text-[15px] font-medium text-ink;
+    @apply text-sm font-medium text-ink;
   }
 
   .pp-tolerancia__locais-list li {
-    @apply flex items-center gap-2 border-b border-line py-2 text-[13px] last:border-b-0;
+    @apply flex items-center gap-2 border-b border-line py-2 text-sm last:border-b-0;
   }
 
   .pp-tolerancia__empty {
-    @apply py-6 text-center text-[13px] text-muted;
+    @apply py-6 text-center text-sm text-muted;
   }
 
   .pp-tolerancia-form {
@@ -1890,11 +1998,11 @@
   }
 
   .pp-tolerancia-form__label {
-    @apply text-[15px] font-medium text-ink;
+    @apply text-sm font-medium text-ink;
   }
 
   .pp-tolerancia-form__help {
-    @apply text-[13px] text-muted;
+    @apply text-sm text-muted;
   }
 
   .pp-tolerancia-form__sub {
@@ -1915,12 +2023,12 @@
 
   .pp-modal {
     @apply m-auto w-[calc(100%-30px)] max-w-225 overflow-hidden rounded-2xl border border-line bg-transparent p-0 text-muted shadow-xl;
-    height: min(680px, calc(100dvh - 30px));
-    max-height: calc(100dvh - 30px);
+    height: min(680px, calc(100dvh / var(--pp-font-scale) - 30px));
+    max-height: calc(100dvh / var(--pp-font-scale) - 30px);
   }
   .pp-modal__places {
     margin: 30px auto;
-    height: calc(100dvh - 60px);
+    height: calc(100dvh / var(--pp-font-scale) - 60px);
   }
 
   .pp-modal::backdrop {
@@ -2063,7 +2171,7 @@
   }
 
   .pp-theme-option__name {
-    @apply flex items-center gap-2 text-[15px] font-medium text-ink;
+    @apply flex items-center gap-2 text-sm font-medium text-ink;
   }
 
   .pp-theme-option .pp-check:has(input:checked) {
@@ -2074,7 +2182,7 @@
   .pp-shift-modal {
     width: calc(100% - 30px);
     max-width: 1500px;
-    height: min(740px, calc(100dvh - 30px));
+    height: min(740px, calc(100dvh / var(--pp-font-scale) - 30px));
   }
 
   /* relative z-20: tooltips do cabeçalho ficam acima do conteúdo, inclusive
@@ -2109,11 +2217,11 @@
   }
 
   .pp-shift-history__title {
-    @apply mb-1 text-[14px] text-ink;
+    @apply mb-1 text-sm text-ink;
   }
 
   .pp-shift-history dl div {
-    @apply flex gap-1 text-[13px] leading-5;
+    @apply flex gap-1 text-sm leading-5;
   }
 
   .pp-shift-history dt {
@@ -2126,7 +2234,7 @@
   }
 
   .pp-shift-header-actions {
-    @apply ml-auto flex flex-wrap items-center gap-3 text-[13px];
+    @apply ml-auto flex flex-wrap items-center gap-3 text-sm;
   }
 
   .pp-shift-header-actions label,
@@ -2151,7 +2259,7 @@
   }
 
   .pp-shift-nav-item {
-    @apply ml-0 min-h-10 w-full justify-start gap-3 rounded-l-full border border-r-0 border-transparent py-2 pr-4 pl-5 text-[15px];
+    @apply ml-0 min-h-10 w-full justify-start gap-3 rounded-l-full border border-r-0 border-transparent py-2 pr-4 pl-5 text-sm;
   }
 
   .pp-shift-nav-item pp-icon {
@@ -2173,7 +2281,7 @@
 
   .pp-shift-section h3,
   #shift-other-title {
-    @apply mb-2 text-[17px] font-semibold text-ink;
+    @apply mb-2 text-base font-semibold text-ink;
   }
 
   .pp-shift-box {
@@ -2332,7 +2440,7 @@
   }
 
   .pp-shift-professional-row {
-    @apply px-4 py-5 text-[13px];
+    @apply px-4 py-5 text-sm;
   }
 
   .pp-shift-professional-row + .pp-shift-professional-row {
@@ -2396,11 +2504,11 @@
   }
 
   .pp-textarea {
-    @apply block min-h-28 w-full resize-y rounded border border-line bg-white px-3 py-2 text-[14px] text-ink outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply block min-h-28 w-full resize-y rounded border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-shift-hint {
-    @apply mt-2 flex items-start gap-2 text-[13px] leading-5 text-muted;
+    @apply mt-2 flex items-start gap-2 text-sm leading-5 text-muted;
   }
 
   .pp-shift-hint pp-icon {
@@ -2412,7 +2520,7 @@
   }
 
   .pp-shift-list-row {
-    @apply flex min-h-14 flex-wrap items-center gap-3 px-4 py-3 text-[14px] text-ink;
+    @apply flex min-h-14 flex-wrap items-center gap-3 px-4 py-3 text-sm text-ink;
   }
 
   .pp-shift-list-row + .pp-shift-list-row {
@@ -2424,11 +2532,11 @@
   }
 
   .pp-shift-table {
-    @apply w-full border-collapse text-left text-[14px] text-ink;
+    @apply w-full border-collapse text-left text-sm text-ink;
   }
 
   .pp-shift-table th {
-    @apply border-b border-line px-4 py-3 align-bottom text-[13px] font-medium text-nav;
+    @apply border-b border-line px-4 py-3 align-bottom text-sm font-medium text-nav;
   }
 
   .pp-shift-table td {
@@ -2503,7 +2611,7 @@
   }
 
   .pp-shift-announce-toggle {
-    @apply flex items-center gap-2 text-[17px] font-semibold text-ink;
+    @apply flex items-center gap-2 text-base font-semibold text-ink;
   }
 
   .pp-shift-announce {
@@ -2543,7 +2651,7 @@
   }
 
   .pp-shift-announce-list label {
-    @apply flex min-h-11 cursor-pointer items-center gap-3 px-4 text-[14px] text-ink;
+    @apply flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm text-ink;
   }
 
   .pp-shift-announce:disabled .pp-shift-announce-list label {
@@ -2560,7 +2668,7 @@
   }
 
   .pp-shift-tag {
-    @apply ml-auto shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-[12px] font-medium text-gray-700;
+    @apply ml-auto shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700;
   }
 
   .pp-shift-tag--local {
@@ -2594,11 +2702,11 @@
   }
 
   .pp-shift-stat strong {
-    @apply text-[16px] font-semibold text-primary-500;
+    @apply text-base font-semibold text-primary-500;
   }
 
   .pp-shift-paid {
-    @apply flex items-center gap-3 text-[14px] text-ink;
+    @apply flex items-center gap-3 text-sm text-ink;
   }
 
   @media (max-width: 767px) {
@@ -2640,7 +2748,7 @@
   }
 
   .pp-locais-table {
-    @apply w-full min-w-[650px] border-collapse text-left text-[13px] text-nav;
+    @apply w-full min-w-[650px] border-collapse text-left text-sm text-nav;
   }
 
   .pp-locais-table th,
