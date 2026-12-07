@@ -1820,7 +1820,7 @@
   }
 
   .pp-select-list {
-    @apply max-h-60 overflow-y-auto border-t border-cyan-200;
+    @apply max-h-50 overflow-y-auto border-t border-cyan-200;
   }
 
   .pp-select-empty {

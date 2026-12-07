@@ -4120,7 +4120,7 @@
     }
   }
   .pp-select-list {
-    max-height: calc(var(--spacing) * 60);
+    max-height: calc(var(--spacing) * 50);
     overflow-y: auto;
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
