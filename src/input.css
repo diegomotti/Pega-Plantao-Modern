@@ -953,38 +953,33 @@
     @apply w-12 pr-0 pl-4;
   }
 
-  /* Linha: a borda à esquerda tem a cor da condição (como na busca atual). */
-  /* Hover pela cor de destaque do tema (8%); a selecionada (4%, abaixo)
-     mantém a cor no hover. */
+  /* Linha: só dois estados têm fundo (a condição já está na coluna
+     Condição): Furo (red-50) e Anunciado (tertiary-50); Furo anunciado
+     fica vermelho. Hover (8%) e selecionada (4%) usam a cor de destaque do
+     tema por cima (background-image), sem apagar esse fundo. */
   .pp-search-row {
     @apply cursor-pointer transition-colors;
+    --pp-search-row-overlay: transparent;
+    background-image: linear-gradient(var(--pp-search-row-overlay), var(--pp-search-row-overlay));
   }
 
-  @media (hover: hover) {
-    .pp-search-row:hover {
-      background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
-    }
+  .pp-search-row--announced {
+    background-color: var(--pp-palette-tertiary-50);
   }
 
-  .pp-search-row > td:first-child {
-    box-shadow: inset 4px 0 0 var(--pp-search-condition, transparent);
-  }
-
-  .pp-search-row--green {
-    --pp-search-condition: var(--pp-palette-green-500);
-  }
-
-  .pp-search-row--red {
-    --pp-search-condition: var(--pp-palette-red-500);
-  }
-
-  .pp-search-row--blue {
-    --pp-search-condition: var(--pp-palette-primary-500);
+  .pp-search-row--furo {
+    background-color: var(--pp-palette-red-50);
   }
 
   /* Selecionada: a cor de destaque do tema bem clara (4%), para seguir o tema (padrão, cinza, marinho). */
   .pp-search-row[aria-selected="true"] {
-    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+    --pp-search-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+  }
+
+  @media (hover: hover) {
+    .pp-search-row:hover {
+      --pp-search-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+    }
   }
 
   /* Horário: entrada/saída empilhadas, sublinhadas com a cor do tipo. */

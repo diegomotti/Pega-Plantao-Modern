@@ -235,6 +235,12 @@ function pageCount() {
   return Math.max(1, Math.ceil(results.length / PAGE_SIZE));
 }
 
+/* Fundo da linha: só Furo e Anunciado (o resto está na coluna Condição). */
+function rowState(shift) {
+  if (shift.condition === "furo") return " pp-search-row--furo";
+  return shift.announced ? " pp-search-row--announced" : "";
+}
+
 function rowMarkup(shift) {
   const date = dateFromKey(shift.date);
   const condition = CONDITIONS[shift.condition];
@@ -245,7 +251,7 @@ function rowMarkup(shift) {
        <span class="min-w-0"><strong class="pp-search-strong" title="${shift.name}">${shift.name}</strong><span class="pp-search-sub">CRM ${shift.crm}</span></span>`
     : `<span class="pp-search-avatar pp-search-avatar--empty" aria-hidden="true"></span><span class="pp-search-sub">Sem responsável</span>`;
   return `
-    <tr class="pp-search-row pp-search-row--${condition.tone}" data-shift-id="${shift.id}" aria-selected="${selection.has(shift.id)}">
+    <tr class="pp-search-row${rowState(shift)}" data-shift-id="${shift.id}" aria-selected="${selection.has(shift.id)}">
       <td class="pp-search-table__check">
         <label class="pp-check">
           <input type="checkbox" class="sr-only" data-search-select="${shift.id}" aria-label="Selecionar plantão: ${label}" ${selection.has(shift.id) ? "checked" : ""} />
