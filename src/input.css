@@ -121,7 +121,7 @@
   --color-red: var(--pp-palette-red-500);
 
   /* Semantic shortcuts */
-  --color-line: var(--pp-palette-gray-100);
+  --color-line: var(--pp-palette-gray-300);
   --color-nav-line: var(--pp-palette-secondary-100);
   --color-ink: var(--pp-palette-primary-800);
   --color-muted: var(--pp-palette-gray-500);
@@ -519,9 +519,9 @@
     @apply fixed;
   }
 
+  /* Linhas entre seções em gray-100 em todos os temas, como nos modais. */
   .pp-dialog-menu__section {
-    @apply flex flex-col gap-1.5 border-b px-3 py-2.5;
-    border-color: var(--pp-theme-divider);
+    @apply flex flex-col gap-1.5 border-b border-gray-100 px-3 py-2.5;
   }
 
   .pp-dialog-menu__section:last-child {
@@ -745,7 +745,7 @@
   }
 
   .pp-calendar__footer {
-    @apply mt-2 flex justify-center border-t border-primary-50 pt-2;
+    @apply mt-2 flex justify-center border-t border-gray-100 pt-2;
   }
 
   .pp-dialog-menu__type {
@@ -766,7 +766,7 @@
   }
 
   .pp-multi-select__trigger--empty > span {
-    @apply text-gray-500;
+    @apply text-gray-400;
   }
 
   .pp-multi-select__menu {
@@ -931,12 +931,12 @@
   /* Linha do cabeçalho por sombra: bordas de tabela (border-collapse) não
      acompanham o th sticky ao rolar. */
   .pp-search-table th {
-    box-shadow: inset 0 -1px 0 var(--color-line);
+    box-shadow: inset 0 -1px 0 var(--color-gray-100);
     @apply sticky top-0 z-10 bg-white px-3 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-nav uppercase;
   }
 
   .pp-search-table td {
-    @apply border-b border-line px-3 py-2.5 align-middle;
+    @apply border-b border-line/25 px-3 py-2.5 align-middle;
   }
 
   .pp-search-table tbody tr:last-child td {
@@ -1272,7 +1272,7 @@
   }
 
   .pp-weekly-day--highlight {
-    @apply rounded-t-lg border-x border-t border-cyan-300 bg-white/75 text-primary-500;
+    @apply rounded-t-lg border-x border-t border-cyan-300 bg-white/60 text-primary-500;
   }
 
   .pp-weekly-day--highlight small {
@@ -1282,7 +1282,7 @@
   /* Dia escolhido no calendário (#weekly-date-picker): só o fundo do
      destaque de hoje, sem borda nem cor de texto. */
   .pp-weekly-day--picked {
-    @apply rounded-t-lg bg-white/75;
+    @apply rounded-t-lg bg-white/60;
   }
 
   .pp-weekly-sector {
@@ -1357,11 +1357,11 @@
   }
 
   .pp-weekly-column--highlight {
-    @apply border-x border-cyan-300 bg-white/75;
+    @apply border-x border-cyan-300 bg-white/60;
   }
 
   .pp-weekly-column--picked {
-    @apply bg-white/75;
+    @apply bg-white/60;
   }
 
   .pp-weekly-add {
@@ -1548,7 +1548,7 @@
   }
 
   .pp-monthly-cell--today {
-    @apply relative bg-white/75;
+    @apply relative bg-white/60;
   }
 
   .pp-monthly-day {
@@ -1836,7 +1836,7 @@
   }
 
   .pp-select-option + .pp-select-option {
-    @apply border-t border-cyan-200;
+    @apply border-t border-gray-100;
   }
 
   /* Listas (select, seleção múltipla, anúncio…): como as linhas da busca —
@@ -2447,12 +2447,12 @@
      translúcido deixam ver a página atrás; só o cabeçalho a desfoca. O
      conteúdo tem fundo branco. */
   .pp-modal__header {
-    @apply flex min-h-20 shrink-0 items-center justify-between gap-4 border-b border-line px-5 backdrop-blur-lg;
+    @apply flex min-h-20 shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-5 backdrop-blur-lg;
     background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
   }
 
   .pp-modal__close {
-    @apply -mr-5 flex w-20 shrink-0 items-center justify-center self-stretch border-l border-secondary-200 bg-transparent transition-colors hover:bg-white/75;
+    @apply -mr-5 flex w-20 shrink-0 items-center justify-center self-stretch border-l border-gray-100 bg-transparent transition-colors hover:bg-white/60;
   }
 
   .pp-modal__body {
@@ -2479,7 +2479,7 @@
   }
 
   .pp-modal__footer {
-    @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line px-5 py-3;
+    @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line/25 px-5 py-3;
     background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
   }
 
@@ -2681,7 +2681,7 @@
   /* Aba ativa e painel do modal de plantão: cor de destaque do tema a 4%
      (como cartões marcados e linhas selecionadas), seguindo o tema. */
   .pp-shift-nav-item[aria-current="page"] {
-    @apply border-secondary-200 font-medium;
+    @apply border-gray-100 font-medium;
     background-color: var(--pp-palette-white);
     color: var(--pp-theme-accent);
   }
@@ -2690,7 +2690,7 @@
      esticado à altura da área que rola, o conteúdo das abas longas vazava
      pela borda de baixo. A área (.pp-shift-content) rola o painel inteiro. */
   .pp-shift-panel {
-    @apply min-h-full min-w-0 flex-1 self-start rounded-[3px] border border-secondary-200 p-5;
+    @apply min-h-full min-w-0 flex-1 self-start rounded-sm border border-gray-100 p-5;
     background-color: var(--pp-palette-white);
   }
 
@@ -2704,7 +2704,7 @@
   }
 
   .pp-shift-box {
-    @apply border border-line p-4;
+    @apply border border-line/25 p-4;
   }
 
   .pp-shift-settings,
@@ -2752,7 +2752,7 @@
   }
 
   .pp-field input[readonly] {
-    @apply bg-gray-50;
+    @apply bg-gray-50/50;
   }
 
   .pp-shift-settings .pp-field {
@@ -2880,8 +2880,10 @@
     @apply px-4 py-5 text-sm;
   }
 
+  /* Divisória entre as linhas de profissionais: mesma cor da borda da caixa
+     (.pp-shift-box, border-line/25). */
   .pp-shift-professional-row + .pp-shift-professional-row {
-    @apply border-t border-line;
+    @apply border-t border-line/25;
   }
 
   .pp-shift-professional-row > .pp-field:first-child {
@@ -2961,7 +2963,7 @@
   }
 
   .pp-shift-list-row + .pp-shift-list-row {
-    @apply border-t border-line;
+    @apply border-t border-line/25;
   }
 
   .pp-shift-qty {
@@ -2973,11 +2975,11 @@
   }
 
   .pp-shift-table th {
-    @apply border-b border-line px-4 py-3 align-bottom text-sm font-medium text-nav;
+    @apply border-b border-line/25 px-4 py-3 align-bottom text-sm font-medium text-nav;
   }
 
   .pp-shift-table td {
-    @apply border-b border-line px-2 py-2 align-middle;
+    @apply border-b border-line/25 px-2 py-2 align-middle;
   }
 
   .pp-shift-table tbody tr:last-child td {
@@ -2989,7 +2991,7 @@
   }
 
   .pp-shift-table thead {
-    @apply border-b border-line
+    @apply border-b border-line/25
   }
 
   .pp-shift-skills :is(th, td):not(:first-child) {
@@ -3084,11 +3086,11 @@
   }
 
   .pp-shift-announce-list {
-    @apply min-h-40 overflow-y-auto rounded border border-line bg-white;
+    @apply min-h-40 overflow-y-auto rounded border border-line/25 bg-white;
   }
 
   .pp-shift-announce-list li + li {
-    @apply border-t border-line;
+    @apply border-t border-line/25;
   }
 
   .pp-shift-announce-list label {
@@ -3241,18 +3243,18 @@
 
   /* Linhas de grupo (4%) e setores alternados (8%) pela cor de destaque do tema. */
   .pp-locais-table__group {
-    @apply border-t border-line font-medium text-ink;
+    @apply border-t border-line/25 font-medium text-ink;
     background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   .pp-locais-table__group > :first-child,
   .pp-locais-table__sector > :first-child {
-    @apply border-l border-line;
+    @apply border-l border-line/25
   }
 
   .pp-locais-table__group > :last-child,
   .pp-locais-table__sector > :last-child {
-    @apply border-r border-line;
+    @apply border-r border-line/25;
   }
 
   .pp-locais-table__sector:nth-child(odd) {

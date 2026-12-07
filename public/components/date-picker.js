@@ -7,7 +7,10 @@
    ou gravam input.value não mudam. Em telas só de toque fica o seletor nativo
    do aparelho.
 
-   Abrir: clique no campo ou Alt+↓ / F4 (leva o foco para a grade).
+   Abrir: clique no campo ou Alt+↓ / F4 (leva o foco para a grade). Clicar
+   de novo no campo (ou dar duplo clique) mantém o calendário aberto; ele
+   fecha com Esc, clique fora, Tab ou ao escolher um dia. Digitar a data com
+   o calendário aberto leva o calendário ao dia digitado.
    Na grade: setas mudam o dia, PageUp/PageDown o mês, Home/End o início/fim
    da semana, Enter escolhe, Esc fecha. A roda do mouse troca o mês.
 
@@ -283,12 +286,26 @@
     }
   });
 
+  /* Clicar no campo abre o calendário (ou o mantém aberto). Não alterna:
+     um segundo clique (duplo clique, ou clicar para digitar um trecho da
+     data) fechava o calendário logo depois de abrir. */
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!isDateInput(target) || !isEditable(target)) return;
     event.preventDefault(); // Firefox: não abre o seletor nativo junto
-    if (isOpen() && input === target) close();
-    else open(target);
+    if (isOpen() && input === target) return;
+    open(target);
+  });
+
+  /* Data digitada no campo com o calendário aberto: o calendário acompanha. */
+  document.addEventListener("input", (event) => {
+    if (!isOpen() || event.target !== input) return;
+    const typed = parse(input.value);
+    /* Enquanto o ano é digitado o navegador passa por 0002, 0020, 0202…:
+       só acompanha datas completas. */
+    if (!typed || typed.getFullYear() < 1900 || typed.getFullYear() > 2100) return;
+    focusDate = clamp(typed);
+    render();
   });
 
   /* Captura no document: roda antes dos menus e modais, para o Esc fechar só
