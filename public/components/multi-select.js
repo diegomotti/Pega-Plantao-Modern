@@ -17,6 +17,9 @@
    "Selecionar todos" (só as opções visíveis na busca) e cabeçalhos para os
    <optgroup>. data-color="…" na <option> mostra a bolinha de cor. O rodapé
    tem "Recolher", que fecha a lista.
+   Altura automática: a lista abre para baixo ou, se couber mais, para
+   cima, e cabe no espaço da janela; só as opções rolam, então a busca,
+   "Selecionar todos" e "Recolher" ficam sempre à vista (telas baixas).
    Para mudar os valores por código, altere option.selected e dispare
    "change" no select: o campo se atualiza.
    Teclado: Enter/Espaço/↓ abre; ↑/↓ percorrem; Espaço/Enter marca; Esc fecha. */
@@ -179,13 +182,29 @@
       menu.hidden = false;
       trigger.setAttribute("aria-expanded", "true");
       chevron.classList.add("rotate-180");
-      menu.classList.remove("pp-select-menu--above", "pp-select-menu--right");
-      const bounds = menu.getBoundingClientRect();
-      if (bounds.bottom > window.innerHeight - 8 && trigger.getBoundingClientRect().top > bounds.height) menu.classList.add("pp-select-menu--above");
-      if (bounds.right > window.innerWidth - 8) menu.classList.add("pp-select-menu--right");
+      place();
       openRoot = root;
       search.focus();
     }
+
+    /* Lado e altura máxima a partir do espaço livre na janela (8px de folga). */
+    const GAP = 8;
+    const MIN_HEIGHT = 180;
+    function place() {
+      menu.classList.remove("pp-select-menu--above", "pp-select-menu--right");
+      menu.style.maxHeight = "";
+      const natural = menu.getBoundingClientRect();
+      const field = trigger.getBoundingClientRect();
+      const below = window.innerHeight - field.bottom - GAP;
+      const above = field.top - GAP;
+      const up = natural.height > below && above > below;
+      if (up) menu.classList.add("pp-select-menu--above");
+      menu.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.floor(up ? above : below))}px`;
+      if (natural.right > window.innerWidth - GAP) menu.classList.add("pp-select-menu--right");
+    }
+    window.addEventListener("resize", () => {
+      if (!menu.hidden) place();
+    });
 
     function close(focusTrigger = false) {
       if (menu.hidden) return;

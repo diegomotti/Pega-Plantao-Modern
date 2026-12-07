@@ -2289,6 +2289,10 @@
   .pp-multi-select__menu {
     min-width: calc(var(--spacing) * 64);
   }
+  .pp-multi-select__menu > .pp-select-list {
+    min-height: 0px;
+    flex-shrink: 1;
+  }
   .pp-multi-select__all {
     display: flex;
     height: calc(var(--spacing) * 10);

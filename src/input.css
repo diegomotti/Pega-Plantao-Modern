@@ -769,8 +769,14 @@
     @apply text-gray-400;
   }
 
+  /* A altura máxima vem do multi-select.js (espaço livre na janela); só a
+     lista encolhe e rola, busca / "Selecionar todos" / Recolher ficam fixos. */
   .pp-multi-select__menu {
     @apply min-w-64;
+  }
+
+  .pp-multi-select__menu > .pp-select-list {
+    @apply min-h-0 shrink;
   }
 
   .pp-multi-select__all {
