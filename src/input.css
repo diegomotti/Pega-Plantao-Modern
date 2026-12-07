@@ -1785,7 +1785,7 @@
 
   /* ------------------------------------------------- floating-label select */
   .pp-select {
-    @apply flex h-9 w-40 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-white pr-9 pl-3 text-left text-sm text-gray-700 outline-none transition-colors hover:border-gray-300 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply flex h-9 w-40 cursor-pointer items-center overflow-hidden rounded-lg border border-gray-200 bg-white pr-9 pl-3 text-left text-sm text-gray-700 outline-none transition-colors hover:border-gray-500 focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-200;
   }
 
   .pp-select > span {
@@ -2488,12 +2488,8 @@
     @apply flex flex-col gap-4 bg-white px-6 py-5 text-sm leading-5 text-muted;
   }
 
-  .pp-cancel-modal__info {
-    @apply border-y border-line;
-  }
-
   .pp-cancel-modal__info > div {
-    @apply grid grid-cols-[132px_minmax(0,1fr)] items-start gap-3 border-b border-line py-2.5 last:border-b-0;
+    @apply grid grid-cols-[132px_minmax(0,1fr)] items-start gap-3 border-b border-line/25 py-2.5 last:border-b-0;
   }
 
   .pp-cancel-modal__info dt {
@@ -2789,6 +2785,10 @@
     }
   }
 
+  input[type="date"] {
+    cursor: pointer;
+  }
+
   /* Campo padrão: label flutuante + input (ou select). */
   .pp-field {
     @apply relative block min-w-0;
@@ -2799,7 +2799,7 @@
   }
 
   .pp-field input {
-    @apply w-full h-9 rounded-lg border border-line bg-white px-3 text-sm text-gray-700 outline-none focus:border-line focus-visible:outline-none;
+    @apply w-full h-9 rounded-lg border border-line bg-white px-3 text-sm text-gray-700 outline-none focus:border-gray-700 focus-visible:outline-none;
   }
 
   .pp-select-menu input {

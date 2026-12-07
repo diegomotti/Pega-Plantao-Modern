@@ -447,6 +447,9 @@
   .w-18 {
     width: calc(var(--spacing) * 18);
   }
+  .w-20 {
+    width: calc(var(--spacing) * 20);
+  }
   .w-21 {
     width: calc(var(--spacing) * 21);
   }
@@ -464,6 +467,9 @@
   }
   .w-32 {
     width: calc(var(--spacing) * 32);
+  }
+  .w-34 {
+    width: calc(var(--spacing) * 34);
   }
   .w-35 {
     width: calc(var(--spacing) * 35);
@@ -1866,9 +1872,9 @@
     gap: calc(var(--spacing) * 1.5);
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
+    border-color: var(--color-gray-100);
     padding-inline: calc(var(--spacing) * 3);
     padding-block: calc(var(--spacing) * 2.5);
-    border-color: var(--pp-theme-divider);
   }
   .pp-dialog-menu__section:last-child {
     border-bottom-style: var(--tw-border-style);
@@ -2255,7 +2261,7 @@
     justify-content: center;
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
-    border-color: var(--color-primary-50);
+    border-color: var(--color-gray-100);
     padding-top: calc(var(--spacing) * 2);
   }
   .pp-dialog-menu__type {
@@ -4029,7 +4035,7 @@
     outline-style: none;
     &:hover {
       @media (hover: hover) {
-        border-color: var(--color-gray-300);
+        border-color: var(--color-gray-500);
       }
     }
     &:focus-visible {
@@ -4040,7 +4046,7 @@
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     }
     &:focus-visible {
-      --tw-ring-color: var(--color-primary-100);
+      --tw-ring-color: var(--color-primary-200);
     }
   }
   .pp-select > span {
@@ -5091,11 +5097,6 @@
     line-height: calc(var(--spacing) * 5);
     color: var(--color-muted);
   }
-  .pp-cancel-modal__info {
-    border-block-style: var(--tw-border-style);
-    border-block-width: 1px;
-    border-color: var(--color-line);
-  }
   .pp-cancel-modal__info > div {
     display: grid;
     grid-template-columns: 132px minmax(0,1fr);
@@ -5104,6 +5105,9 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--color-line);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-line) 25%, transparent);
+    }
     padding-block: calc(var(--spacing) * 2.5);
     &:last-child {
       border-bottom-style: var(--tw-border-style);
@@ -5543,6 +5547,9 @@
       background-size: 18px;
     }
   }
+  input[type="date"] {
+    cursor: pointer;
+  }
   .pp-field {
     position: relative;
     display: block;
@@ -5578,7 +5585,7 @@
     --tw-outline-style: none;
     outline-style: none;
     &:focus {
-      border-color: var(--color-line);
+      border-color: var(--color-gray-700);
     }
     &:focus-visible {
       --tw-outline-style: none;
