@@ -41,6 +41,58 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
   </div>
 </dialog>
 
+<!-- Cancelar agenda: pede o cancelamento do plantão aberto no "Alterar Plantão". -->
+<dialog id="cancel-schedule-modal" class="pp-modal pp-confirm-modal pp-cancel-modal" aria-labelledby="cancel-schedule-title">
+  <form class="pp-modal__layout" data-cancel-schedule-form novalidate>
+    <div class="pp-modal__header">
+      <h2 id="cancel-schedule-title" class="pp-confirm-modal__title">
+        <pp-icon type="services" name="exit" class="size-7" aria-hidden="true"></pp-icon>
+        <span>Cancelar agenda<span data-cancel-schedule-of> de <strong data-cancel-schedule-name></strong></span></span>
+      </h2>
+      <button type="button" class="pp-modal__close" aria-label="Fechar" data-cancel-schedule-close>
+        <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+      </button>
+    </div>
+    <div class="pp-cancel-modal__body">
+      <dl class="pp-cancel-modal__info">
+        <div>
+          <dt><pp-icon type="sidebar" name="calendar" aria-hidden="true"></pp-icon>Data e hora</dt>
+          <dd class="pp-cancel-modal__when" data-cancel-schedule-when></dd>
+        </div>
+        <div>
+          <dt><pp-icon type="services" name="location" aria-hidden="true"></pp-icon>Local e setor</dt>
+          <dd data-cancel-schedule-place></dd>
+        </div>
+      </dl>
+      <div class="pp-field">
+        <label for="cancel-schedule-reason" class="pp-select-label">Motivo</label>
+        <select id="cancel-schedule-reason" name="reason" class="pp-select" required aria-describedby="cancel-schedule-error">
+          <option value="">Selecione</option>
+          <option>Problema de saúde</option>
+          <option>Compromisso pessoal</option>
+          <option>Troca não realizada</option>
+          <option>Erro na escala</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <p id="cancel-schedule-error" class="pp-cancel-modal__error" role="alert" data-cancel-schedule-error hidden>Selecione o motivo do cancelamento.</p>
+      <div>
+        <label for="cancel-schedule-message" class="pp-cancel-modal__label">Mensagem <span>(opcional)</span></label>
+        <textarea id="cancel-schedule-message" name="message" rows="3" class="pp-textarea"></textarea>
+      </div>
+      <p class="pp-cancel-modal__note">A solicitação fica pendente na lista de cancelamentos até ser aprovada por um gestor.</p>
+    </div>
+    <div class="pp-modal__footer gap-2.5">
+      <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-cancel-schedule-close>
+        <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Voltar
+      </button>
+      <button type="submit" class="pp-btn">
+        <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Criar solicitação
+      </button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="create-shift-modal" class="pp-modal pp-shift-modal" aria-labelledby="create-shift-title">
   <form id="create-shift-form" class="pp-modal__layout">
     <div class="pp-modal__header pp-shift-header">
@@ -859,8 +911,60 @@ copyTimesButton.addEventListener("click", () => {
 shiftModal.querySelector("[data-shift-delete]").addEventListener("click", () => {
   showShiftNotice("A exclusão de plantões ainda não está disponível. Nenhum dado foi alterado.");
 });
+/* ---------------------------------------------------- Cancelar agenda */
+/* Diálogo pequeno por cima do "Alterar Plantão": mostra data/hora e
+   local/setor do plantão, pede o motivo (obrigatório) e uma mensagem.
+   "Criar solicitação" só avisa (sem backend) e volta ao plantão. */
+const cancelModal = document.querySelector("#cancel-schedule-modal");
+const cancelForm = cancelModal.querySelector("[data-cancel-schedule-form]");
+const cancelReason = cancelForm.elements.reason;
+const cancelError = cancelModal.querySelector("[data-cancel-schedule-error]");
+const CANCEL_PLACE = "HMPP - Hospital e Maternidade Pega Plantão";
+
+function cancelReasonTrigger() {
+  return cancelReason.closest("[data-select]")?.querySelector("button.pp-select") ?? cancelReason;
+}
+
+function showCancelError(show) {
+  cancelError.hidden = !show;
+  const trigger = cancelReasonTrigger();
+  if (show) trigger.setAttribute("aria-invalid", "true");
+  else trigger.removeAttribute("aria-invalid");
+}
+
 shiftModal.querySelector("[data-shift-cancel-schedule]").addEventListener("click", () => {
-  showShiftNotice("O cancelamento de agenda ainda não está disponível. Nenhum dado foi alterado.");
+  const name = document.querySelector("#shift-professional").value;
+  cancelModal.querySelector("[data-cancel-schedule-of]").hidden = !name;
+  cancelModal.querySelector("[data-cancel-schedule-name]").textContent = name;
+  const start = document.querySelector("#shift-start-time").value;
+  const end = document.querySelector("#shift-end-time").value;
+  const date = shiftDate.value ? shiftDate.value.split("-").reverse().join("/") : "";
+  cancelModal.querySelector("[data-cancel-schedule-when]").textContent =
+    [date, start && end ? `${start} às ${end}` : start || end].filter(Boolean).join(" · ") || "—";
+  cancelModal.querySelector("[data-cancel-schedule-place]").textContent =
+    [CANCEL_PLACE, shiftSector.value].filter(Boolean).join(" – ");
+  cancelForm.reset();
+  syncSelects(cancelForm);
+  showCancelError(false);
+  cancelModal.showModal();
+  cancelReasonTrigger().focus();
+});
+cancelModal.querySelectorAll("[data-cancel-schedule-close]").forEach((button) =>
+  button.addEventListener("click", () => cancelModal.close())
+);
+cancelReason.addEventListener("change", () => {
+  if (cancelReason.value) showCancelError(false);
+});
+cancelForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!cancelReason.value) {
+    showCancelError(true);
+    cancelReasonTrigger().focus();
+    return;
+  }
+  const name = document.querySelector("#shift-professional").value;
+  cancelModal.close();
+  showToast(name ? `Solicitação de cancelamento criada para ${name}.` : "Solicitação de cancelamento criada.");
 });
 
 function fillSelect(select, values, keepFirst) {

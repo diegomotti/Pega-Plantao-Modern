@@ -2478,6 +2478,65 @@
     color: var(--pp-theme-accent);
   }
 
+  /* Cancelar agenda (shift-modal.js): diálogo pequeno com o resumo do
+     plantão, motivo e mensagem. */
+  .pp-modal.pp-cancel-modal {
+    @apply max-w-[480px];
+  }
+
+  .pp-cancel-modal__body {
+    @apply flex flex-col gap-4 bg-white px-6 py-5 text-sm leading-5 text-muted;
+  }
+
+  .pp-cancel-modal__info {
+    @apply border-y border-line;
+  }
+
+  .pp-cancel-modal__info > div {
+    @apply grid grid-cols-[132px_minmax(0,1fr)] items-start gap-3 border-b border-line py-2.5 last:border-b-0;
+  }
+
+  .pp-cancel-modal__info dt {
+    @apply flex items-center gap-2 font-medium text-gray-700;
+  }
+
+  .pp-cancel-modal__info dt > pp-icon {
+    @apply size-5 shrink-0;
+  }
+
+  .pp-cancel-modal__info dd {
+    @apply text-gray-800;
+  }
+
+  .pp-cancel-modal__when {
+    @apply font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-cancel-modal__label {
+    @apply mb-1.5 block font-medium text-gray-700;
+  }
+
+  .pp-cancel-modal__label > span {
+    @apply font-normal text-muted;
+  }
+
+  .pp-cancel-modal__note {
+    @apply text-xs leading-4;
+  }
+
+  .pp-cancel-modal__error {
+    @apply -mt-2 text-xs text-red-700;
+  }
+
+  .pp-cancel-modal__error[hidden] {
+    @apply hidden;
+  }
+
+  .pp-cancel-modal .pp-select[aria-invalid="true"] {
+    @apply border-red-500;
+  }
+
   .pp-modal__footer {
     @apply flex min-h-16 shrink-0 items-center justify-center border-t border-line/25 px-5 py-3;
     background-color: color-mix(in srgb, var(--pp-palette-white) 93%, transparent);
