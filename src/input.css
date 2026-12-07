@@ -2716,7 +2716,7 @@
   /* Aba ativa "encaixada" no painel (Figma): mesmo fundo, borda só em cima,
      embaixo e à esquerda, e 1px por cima da borda esquerda do painel. */
   .pp-shift-nav {
-    @apply relative z-10 -mr-px w-60 shrink-0;
+    @apply relative z-10 -mr-0.5 w-60 shrink-0;
   }
 
   /* Abas fixas no topo enquanto o painel rola (telas largas). */
@@ -2732,6 +2732,26 @@
 
   .pp-shift-nav-item pp-icon {
     @apply shrink-0 text-primary-500;
+  }
+
+  /* Aba "Anunciado (x)": um ponto âmbar (como a etiqueta "Anunciado" da
+     busca) que pulsa devagar para destacar a aba. Parado com menos movimento. */
+  .pp-shift-nav-item[data-announced]::after {
+    @apply size-2 shrink-0 rounded-full bg-tertiary-500;
+    content: "";
+    animation: pp-announced-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pp-announced-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-shift-nav-item[data-announced]::after {
+      animation: none;
+    }
   }
 
   /* Aba ativa e painel do modal de plantão: cor de destaque do tema a 4%
@@ -3157,6 +3177,12 @@
     @apply flex min-h-11 cursor-pointer items-center gap-3 px-4 text-sm text-ink transition-colors;
   }
 
+  /* Setores recuados logo abaixo do seu local, como no app atual. É só
+     visual: cada item continua sendo marcado à parte. */
+  .pp-shift-announce-list li:has(.pp-shift-tag--setor) label {
+    @apply pl-9;
+  }
+
   /* Hover 8% e marcado 4% da cor de destaque do tema (como as linhas da busca). */
   @media (hover: hover) {
     .pp-shift-announce-list label:has(input:not(:disabled)):hover {
@@ -3171,6 +3197,16 @@
 
   .pp-shift-announce:disabled .pp-shift-announce-list label {
     @apply cursor-default;
+  }
+
+  /* Com "Todos os profissionais" marcado, os demais itens ficam esmaecidos e
+     travados (a lista inteira já esmaece quando o anúncio está desligado). */
+  .pp-shift-announce:not(:disabled) .pp-shift-announce-list label:has(input:disabled) {
+    @apply cursor-default text-muted;
+  }
+
+  .pp-shift-announce:not(:disabled) .pp-shift-announce-list label:has(input:disabled) :is(.pp-check, .pp-shift-tag) {
+    @apply opacity-50;
   }
 
   /* Linhas com checkbox: mesmo efeito das linhas da tabela da busca —
@@ -3260,10 +3296,6 @@
 
     .pp-shift-nav {
       @apply flex w-full flex-wrap gap-1;
-    }
-
-    .pp-shift-nav {
-      @apply mr-0;
     }
 
     .pp-shift-nav-item {

@@ -1052,14 +1052,61 @@ function renderShiftSkills() {
   );
 }
 
+/* Setores de um local: os itens logo abaixo dele com a tag "Setor". */
+function announceSectorsOf(placeItem) {
+  const sectors = [];
+  for (let next = placeItem.nextElementSibling; next?.querySelector(".pp-shift-tag--setor"); next = next.nextElementSibling) {
+    sectors.push(next.querySelector("input"));
+  }
+  return sectors;
+}
+
+const announcePlaceItems = (list) =>
+  [...list.querySelectorAll("li")].filter((item) => item.querySelector(".pp-shift-tag--local"));
+
+/* Um local com setores acompanha os setores: marcado com todos, pela metade
+   com alguns (ou com setores "Diferentes" na edição em massa). */
+function syncAnnouncePlaces(list) {
+  announcePlaceItems(list).forEach((item) => {
+    const sectors = announceSectorsOf(item);
+    if (!sectors.length) return;
+    const place = item.querySelector("input");
+    const checked = sectors.filter((sector) => sector.checked && !sector.indeterminate).length;
+    place.checked = checked === sectors.length;
+    place.indeterminate = !place.checked && (checked > 0 || sectors.some((sector) => sector.indeterminate));
+  });
+}
+
 /* "Todos os profissionais" acompanha os itens: marcado com todos, pela metade
-   com alguns (ou com itens "Diferentes" na edição em massa). */
+   com alguns (ou com itens "Diferentes" na edição em massa). Marcado, trava os
+   demais itens (como no app atual): para escolher só alguns, desmarque-o. */
 function syncAnnounceAll(list) {
+  syncAnnouncePlaces(list);
   const items = [...list.querySelectorAll("input:not([data-announce-all])")];
   const all = list.querySelector("[data-announce-all]");
   const checked = items.filter((item) => item.checked && !item.indeterminate).length;
   all.checked = checked === items.length;
   all.indeterminate = !all.checked && (checked > 0 || items.some((item) => item.indeterminate));
+  items.forEach((item) => {
+    item.disabled = all.checked;
+  });
+  if (list === announceList) syncAnnounceNav();
+}
+
+/* Aba "Anunciar": com o anúncio ligado e itens marcados, vira "Anunciado (x)"
+   com um ponto pulsando ao lado (data-announced, no CSS),
+   x = itens marcados na lista ("Todos os profissionais" e locais marcados pela
+   metade não contam). */
+function syncAnnounceNav() {
+  const tab = shiftModal.querySelector('[data-shift-section="anunciar"]');
+  const label = tab?.querySelector(":scope > span");
+  if (!label) return;
+  const count = [...announceList.querySelectorAll("input:not([data-announce-all])")].filter(
+    (input) => input.checked && !input.indeterminate
+  ).length;
+  const announced = announceToggle.checked && count > 0;
+  label.textContent = announced ? `Anunciado (${count})` : "Anunciar";
+  tab.toggleAttribute("data-announced", announced);
 }
 
 function onAnnounceListChange(list, event) {
@@ -1070,6 +1117,12 @@ function onAnnounceListChange(list, event) {
     list.querySelectorAll("input:not([data-announce-all])").forEach((item) => {
       item.checked = all.checked;
       item.indeterminate = false;
+    });
+  } else if (input.closest("li")?.querySelector(".pp-shift-tag--local")) {
+    /* Marcar (ou desmarcar) um local vale para todos os setores dele. */
+    announceSectorsOf(input.closest("li")).forEach((sector) => {
+      sector.checked = input.checked;
+      sector.indeterminate = false;
     });
   }
   syncAnnounceAll(list);
@@ -1088,6 +1141,7 @@ function filterAnnounceList(list, search, empty) {
 
 function syncAnnounce() {
   announceFields.disabled = !announceToggle.checked;
+  syncAnnounceNav();
 }
 
 function filterAnnounce() {
@@ -1271,7 +1325,10 @@ shiftModal.querySelector("[data-shift-placeholder]").addEventListener("click", (
 
 function resetShiftTabs() {
   paymentsBody.replaceChildren();
-  announceList.querySelector("[data-announce-all]").indeterminate = false;
+  announceList.querySelectorAll("input").forEach((input) => {
+    input.indeterminate = false;
+  });
+  syncAnnounceAll(announceList);
   announceSearch.value = "";
   filterAnnounce();
   syncAnnounce();

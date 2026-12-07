@@ -448,6 +448,55 @@ fillSelect(shiftSector, allSectorNames, false);
 fillSelect(document.querySelector("#shift-fixed-professional"), professionalNames, true);
 fillSelect(document.querySelector("#shift-professional"), professionalNames, true);
 
+/* Anunciar: a lista do modal (shift-modal.js) só traz alguns locais e setores;
+   aqui entram todos os da busca, nos dois modais (o de massa copiou a lista ao
+   carregar), agrupados como no app atual: cada local seguido dos seus setores
+   (recuados pelo CSS). Os plantões anunciados de exemplo abrem marcados para
+   o local inteiro (com todos os setores) ou só para o próprio setor. */
+const announceValues = new Map();
+const slugOf = (text) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const announceLabelOf = (item) => item.querySelector("label > span:not(.pp-check):not(.pp-shift-tag)");
+
+/* O item do local ou setor na lista; se ainda não existe, um novo (fora da lista). */
+function announceItem(list, label, kind) {
+  const items = [...list.querySelectorAll("li")];
+  const existing = items.find((item) => announceLabelOf(item)?.textContent.trim() === label);
+  if (existing) return existing;
+  const template = items.find((item) => item.querySelector(`.pp-shift-tag--${kind}`));
+  if (!template) return null;
+  const item = template.cloneNode(true);
+  const input = item.querySelector("input");
+  input.value = announceValues.get(label) || slugOf(label);
+  input.checked = false;
+  announceLabelOf(item).textContent = label;
+  return item;
+}
+
+const announceLists = ["#shift-announce-list", "#mass-announce-list"].map((selector) => document.querySelector(selector)).filter(Boolean);
+announceLists.forEach((list) => {
+  /* Depois dos grupos: local, seus setores, próximo local… */
+  SEARCH_PLACES.forEach(({ place, sectors }) => {
+    [[place, "local"], ...sectors.map((sector) => [sector, "setor"])].forEach(([label, kind]) => {
+      const item = announceItem(list, label, kind);
+      if (!item) return;
+      list.append(item);
+      if (!announceValues.has(label)) announceValues.set(label, item.querySelector("input").value);
+    });
+  });
+});
+
+shifts.forEach((shift) => {
+  if (!shift.announced || shift.form) return;
+  const wholePlace = Number(shift.id.split("-").pop()) % 2 === 0;
+  const { sectors = [] } = SEARCH_PLACES.find(({ place }) => place === shift.place) || {};
+  const labels = wholePlace ? [shift.place, ...sectors] : [shift.sector];
+  shift.form = {
+    announce: ["on"],
+    "announce-groups": labels.map((label) => announceValues.get(label)).filter(Boolean),
+  };
+});
+
 function openSearchShift(id) {
   const shift = shiftById(id);
   if (shift) openShiftEdit(shift, { sector: shift.sector, key: shift.date, ref: shift.id });
