@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas · Modelo · Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Modelo"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 pb-6 lg:pr-7 lg:pl-7" aria-label="Modelos de escala">
+          <!-- Barra: título | setor, modelo e semanas | Criar modelo e Imprimir -->
+          <div class="pp-model-toolbar relative z-20">
+            <h1 class="pp-search-title">Modelos</h1>
+            <div class="pp-model-toolbar__filters">
+              <div class="pp-field w-50 relative">
+                <label for="model-sector" class="pp-select-label">Setor</label>
+                <select id="model-sector" name="sector" class="pp-select"></select>
+              </div>
+              <div class="pp-field w-50 relative">
+                <label for="model-select" class="pp-select-label">Modelos criados no setor</label>
+                <select id="model-select" name="model" class="pp-select"></select>
+              </div>
+              <div class="pp-model-weeks" role="group" aria-labelledby="model-weeks-label" data-model-weeks>
+                <button type="button" class="pp-model-step" aria-label="Remover a última semana" title="Remover a última semana" data-model-weeks-step="-1">
+                  <span aria-hidden="true">−</span>
+                </button>
+                <label class="pp-field w-19">
+                  <span id="model-weeks-label">Semanas</span>
+                  <input id="model-weeks" type="number" inputmode="numeric" min="1" max="12" value="5" class="text-center" />
+                </label>
+                <button type="button" class="pp-model-step" aria-label="Adicionar uma semana" title="Adicionar uma semana" data-model-weeks-step="1">
+                  <span aria-hidden="true">+</span>
+                </button>
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2.5">
+              <button type="button" class="pp-btn pp-btn--tertiary py-2" data-model-create>
+                <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Criar modelo
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Imprimir modelo" title="Imprimir modelo" data-model-print>
+                <pp-icon type="tools" name="printer" class="size-5"></pp-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel do modelo: nome + opções, grade semana × dia e Aplicar na escala -->
+          <section class="pp-model-panel" aria-labelledby="model-panel-title" data-model-panel>
+            <h2 id="model-panel-title" class="sr-only">Modelo selecionado</h2>
+            <div class="pp-model-head">
+              <label class="pp-field pp-model-name">
+                <span>Nome do modelo</span>
+                <input id="model-name" type="text" name="name" maxlength="60" autocomplete="off" />
+              </label>
+              <div class="pp-model-options" role="group" aria-labelledby="model-options-label">
+                <span id="model-options-label" class="pp-model-options__label">Opções do modelo:</span>
+                <button type="button" class="pp-btn pp-btn--outline py-2" data-model-export>
+                  <pp-icon type="tools" name="csv" class="size-5"></pp-icon>Exportar
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline py-2" data-model-duplicate>
+                  <pp-icon type="tools" name="duplicate" class="size-5"></pp-icon>Duplicar
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-model-clear>
+                  <pp-icon type="tools" name="clear" tone="solid" color="currentColor" class="size-5"></pp-icon>Limpar e refazer
+                </button>
+                <button type="button" class="pp-btn pp-btn--outline pp-btn--red py-2" data-model-delete>
+                  <pp-icon type="tools" name="delete" class="size-5"></pp-icon>Apagar
+                </button>
+                <span class="pp-model-options__divider" aria-hidden="true"></span>
+                <span class="pp-model-dirty" aria-live="polite" data-model-dirty hidden>Alterações não salvas</span>
+                <button type="button" class="pp-btn py-2" data-model-save disabled>
+                  <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar alterações
+                </button>
+              </div>
+            </div>
+
+            <div class="pp-model-scroll scrollbar-slim" tabindex="0" aria-label="Semanas do modelo, role para ver todas">
+              <div class="pp-model-grid" role="table" aria-label="Plantões do modelo por semana e dia">
+                <div class="pp-model-row pp-model-row--head" role="row">
+                  <span role="columnheader">Semana</span>
+                  <span role="columnheader" title="Segunda-feira">Seg</span>
+                  <span role="columnheader" title="Terça-feira">Ter</span>
+                  <span role="columnheader" title="Quarta-feira">Qua</span>
+                  <span role="columnheader" title="Quinta-feira">Qui</span>
+                  <span role="columnheader" title="Sexta-feira">Sex</span>
+                  <span role="columnheader" title="Sábado">Sáb</span>
+                  <span role="columnheader" title="Domingo">Dom</span>
+                </div>
+                <div role="rowgroup" data-model-weeks-body></div>
+              </div>
+            </div>
+
+            <div class="pp-model-footer">
+              <button type="button" class="pp-btn" aria-haspopup="dialog" aria-controls="model-apply-modal" data-model-apply>
+                <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Aplicar na escala
+              </button>
+            </div>
+          </section>
+
+          <!-- Setor sem modelos -->
+          <section class="pp-model-panel pp-model-empty" data-model-empty hidden>
+            <pp-icon type="sidebarWorkscale" name="models" class="size-10" aria-hidden="true"></pp-icon>
+            <h2 class="text-base font-semibold text-ink">Nenhum modelo neste setor</h2>
+            <p>Crie um modelo para montar a escala das semanas uma vez e aplicá-la quando precisar.</p>
+            <button type="button" class="pp-btn pp-btn--tertiary py-2" data-model-create>
+              <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Criar modelo
+            </button>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Plantão do modelo: criar / alterar (semana + dia, sem data). Mesmo
+         quadro do "Criar Plantão" (.pp-shift-modal: abas à esquerda, painel
+         branco), com as abas do sistema atual: Detalhes, Produtividade e
+         Outros detalhes. -->
+    <dialog id="model-shift-modal" class="pp-modal pp-shift-modal pp-model-shift-modal" aria-labelledby="model-shift-title" aria-describedby="model-shift-when">
+      <form class="pp-modal__layout" novalidate data-model-shift-form>
+        <div class="pp-modal__header pp-shift-header">
+          <div>
+            <h2 id="model-shift-title" class="pp-shift-title font-red-hat-display">
+              <pp-icon type="services" name="duty" class="size-8" aria-hidden="true"></pp-icon>
+              <span data-model-shift-title>Adicionar plantão no modelo</span>
+            </h2>
+            <p id="model-shift-when" class="pp-model-modal__when" data-model-shift-when></p>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-model-shift-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-shift-content scrollbar-slim">
+          <nav class="pp-shift-nav" aria-label="Seções do plantão">
+            <button type="button" class="pp-nav-item pp-shift-nav-item" aria-current="page" aria-controls="model-shift-panel-detalhes" data-model-shift-tab="detalhes">
+              <pp-icon type="modalProfessionals" name="info" class="size-5"></pp-icon><span>Detalhes</span>
+            </button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" aria-controls="model-shift-panel-produtividade" data-model-shift-tab="produtividade">
+              <pp-icon type="services" name="productivity" class="size-5"></pp-icon><span>Produtividade</span>
+            </button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" aria-controls="model-shift-panel-outros" data-model-shift-tab="outros">
+              <pp-icon type="services" name="description" class="size-5"></pp-icon><span>Outros detalhes</span>
+            </button>
+          </nav>
+          <div class="pp-shift-panel">
+            <div id="model-shift-panel-detalhes" data-model-shift-panel="detalhes">
+              <section class="pp-shift-section">
+                <h3>Local e setor:</h3>
+                <div class="pp-shift-box pp-model-place">
+                  <pp-icon type="services" name="location" class="size-5" aria-hidden="true"></pp-icon>
+                  <span data-model-shift-place></span>
+                </div>
+              </section>
+              <section class="pp-shift-section">
+                <h3>Informe o horário e o tipo:</h3>
+                <div class="pp-shift-box pp-shift-duration">
+                  <label class="pp-field"><span>Início</span><input id="model-shift-start" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="start" required /></label>
+                  <label class="pp-field"><span>Fim</span><input id="model-shift-end" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="end" required /></label>
+                  <label class="pp-field"><span>Duração</span><input id="model-shift-duration" readonly tabindex="-1" /></label>
+                  <div class="pp-field pp-model-type-field">
+                    <label for="model-shift-type" class="pp-select-label">Tipo</label>
+                    <select id="model-shift-type" name="type" class="pp-select" data-color-select>
+                      <option data-color="var(--pp-palette-primary-500)">CH Clínico</option>
+                      <option data-color="var(--pp-palette-tertiary-500)">Plantão</option>
+                      <option data-color="var(--pp-palette-secondary-500)">Noturno</option>
+                      <option data-color="var(--pp-palette-green-500)">Fim de semana</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="pp-model-modal__error mt-3" role="alert" data-model-shift-error hidden>Informe o início e o fim no formato 24h, ex.: 19:00.</p>
+              </section>
+              <!-- Só ao adicionar: em quais semanas e dias criar o plantão (um por
+                   dia marcado). Começa com o dia clicado na grade. As linhas
+                   são montadas pelo schedule-model.js (uma por semana). -->
+              <section class="pp-shift-section" data-model-shift-days-section>
+                <div class="pp-shift-section-heading mb-2">
+                  <h3 id="model-shift-days-title" class="mb-0">Em quais semanas e dias?</h3>
+                  <p class="pp-model-days-count" aria-live="polite" data-model-shift-days-count></p>
+                </div>
+                <fieldset class="pp-shift-box pp-model-days scrollbar-slim" aria-labelledby="model-shift-days-title" data-model-shift-days></fieldset>
+                <p class="pp-model-modal__error mt-2" role="alert" data-model-shift-days-error hidden>Marque ao menos um dia.</p>
+              </section>
+              <section class="pp-shift-section mb-0">
+                <h3>Selecione o profissional para este plantão:</h3>
+                <div class="pp-shift-box pp-shift-professionals">
+                  <div class="pp-shift-professional-row">
+                    <div class="pp-field">
+                      <label for="model-shift-professional" class="pp-select-label">Profissional</label>
+                      <select id="model-shift-professional" name="professional" class="pp-select"></select>
+                    </div>
+                    <label class="pp-check-field" title="Mostra também os profissionais que não estão no setor">
+                      <span class="pp-check"><input type="checkbox" name="list-all" class="sr-only" data-model-list-all /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Listar todos
+                    </label>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div id="model-shift-panel-produtividade" data-model-shift-panel="produtividade" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3 class="flex items-center gap-1">
+                  Opções de produtividade para o profissional:
+                  <span class="pp-tooltip">
+                    <button type="button" class="pp-tooltip__trigger" aria-label="Mais informações" aria-describedby="model-productivity-tip">
+                      <pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon>
+                    </button>
+                    <span role="tooltip" id="model-productivity-tip" class="pp-tooltip__bubble">As opções vêm do cadastro de produtividades nas configurações.</span>
+                  </span>
+                </h3>
+                <div class="pp-shift-box pp-shift-list">
+                  <label class="pp-shift-list-row">
+                    <span class="pp-check"><input type="checkbox" name="productivity-displacement" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                    <span>01 - Deslocamento</span>
+                  </label>
+                  <div class="pp-shift-list-row">
+                    <label for="model-productivity-exams">02 - Exames laudados</label>
+                    <label class="pp-field pp-shift-qty">
+                      <span>Quantidade</span>
+                      <input id="model-productivity-exams" type="number" name="productivity-exams" min="0" step="1" inputmode="numeric" placeholder="0" />
+                    </label>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div id="model-shift-panel-outros" data-model-shift-panel="outros" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3><label for="model-shift-notes">Outras informações:</label></h3>
+                <div class="pp-shift-box">
+                  <textarea id="model-shift-notes" name="notes" rows="5" maxlength="1000" class="pp-textarea" aria-describedby="model-shift-notes-hint"></textarea>
+                  <p id="model-shift-notes-hint" class="pp-shift-hint">
+                    <pp-icon type="tools" name="eyeOpen" aria-hidden="true"></pp-icon>
+                    Os profissionais também visualizam o conteúdo deste campo.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-model-shift-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="button" class="pp-btn pp-btn--red pp-btn--outline" data-model-shift-delete hidden>
+            <pp-icon type="tools" name="delete" class="size-5"></pp-icon>Apagar plantão
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-model-shift-submit>Adicionar plantão</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Aplicar na escala: período em que o modelo é copiado para a escala do setor -->
+    <dialog id="model-apply-modal" class="pp-modal pp-modal--compact pp-model-modal" aria-labelledby="model-apply-title" aria-describedby="model-apply-desc">
+      <form class="pp-modal__layout" novalidate data-model-apply-form>
+        <div class="pp-modal__header">
+          <h2 id="model-apply-title" class="pp-confirm-modal__title font-red-hat-display">
+            <pp-icon type="sidebarWorkscale" name="models" class="size-8" aria-hidden="true"></pp-icon>Aplicar na escala
+          </h2>
+          <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar" data-model-apply-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-model-modal__body">
+          <p id="model-apply-desc" class="leading-5">
+            Copia os plantões de <strong class="text-ink" data-model-apply-name></strong> para a escala do setor
+            <strong class="text-ink" data-model-apply-sector></strong>, repetindo as <span data-model-apply-weeks></span> em sequência.
+          </p>
+          <div class="pp-model-modal__grid pp-model-modal__grid--two">
+            <label class="pp-field"><span>Começar em</span><input id="model-apply-start" type="date" name="start" required /></label>
+            <label class="pp-field"><span>Aplicar até</span><input id="model-apply-until" type="date" name="until" data-date-min="#model-apply-start" required /></label>
+          </div>
+          <p class="pp-model-modal__hint" data-model-apply-hint></p>
+          <label class="pp-check-field">
+            <span class="pp-check"><input type="checkbox" name="replace" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+            Substituir os plantões que já existem no período
+          </label>
+          <p class="pp-model-modal__error" role="alert" data-model-apply-error hidden></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-model-apply-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-model-apply-submit>Aplicar na escala</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmação (Apagar, Limpar e refazer, descartar alterações) -->
+    <dialog id="model-confirm-modal" class="pp-modal pp-confirm-modal pp-model-modal" aria-labelledby="model-confirm-title" aria-describedby="model-confirm-desc">
+      <div class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="model-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-8" aria-hidden="true"></pp-icon><span data-model-confirm-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-model-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="model-confirm-desc" data-model-confirm-text></div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-model-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="button" class="pp-btn pp-btn--red" data-model-confirm-accept>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-model-confirm-accept-label></span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/schedule-model.js"></script>
+  </body>
+</html>

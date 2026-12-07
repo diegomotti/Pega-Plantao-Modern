@@ -63,6 +63,8 @@ A porta pode ser trocada com `PORT=…` (ex.: `PORT=3200 npm run dev`).
 public/index.html        página inicial vazia com header e rail
 public/account-preferences.html  preferências, com navegação e conteúdo de Plantões
 public/escala/semanal.html  escala semanal ilustrativa
+public/escala/modelo.html   modelos de escala (semana × dia) e aplicar na escala
+public/schedule-model.js   dados e interações dos modelos
 public/weekly-schedule.js  calendário semanal e dados de exemplo
 public/app.js            <pp-icon> + interações (nav, toast, menus, preferências, modal)
 public/styles.css        CSS gerado pelo Tailwind (npm run build:css)
@@ -194,6 +196,43 @@ plantões atual (`/BuscaPlantoes`) com os componentes do projeto:
 Padrões novos (sem componente no Lumen): seleção múltipla
 (`components/multi-select.js`, `<select multiple data-multi-select>`), tabela
 de resultado (`.pp-search-table`) e paginação (`.pp-pagination`).
+
+### Escala › Modelo
+
+`public/escala/modelo.html` + `public/schedule-model.js` recriam a tela de
+modelos de escala (Figma "Gestor e Coordenador" › Escala Modelo, nó
+151:46384) com os componentes do projeto:
+
+- **Barra**: título, Setor, Modelos criados no setor, Semanas (− / campo / +,
+  de 1 a 12), **Criar modelo** e Imprimir. Não dá para diminuir as semanas
+  enquanto a última ainda tem plantões.
+- **Painel do modelo**: Nome do modelo e as opções **Exportar** (CSV com `;`,
+  abre no Excel), **Duplicar**, **Limpar e refazer** e **Apagar** (os dois
+  últimos pedem confirmação). Abaixo, a grade Semana × Seg → Dom: o "+" e os
+  cartões são os da semanal (`.pp-weekly-add`, `.pp-weekly-shift`), com o
+  horário sublinhado na cor do tipo. Semanas sem plantões ficam baixas.
+- **Plantão do modelo** (`#model-shift-modal`): mesmo quadro do "Criar
+  Plantão" (`.pp-shift-modal`, abas à esquerda) com as abas do sistema atual
+  (`/EscalaModelo`): **Detalhes** (local e setor, Início, Fim, Duração, Tipo e
+  Profissional; "Listar todos" mostra também quem não é do setor; ao
+  adicionar, a grade "Em quais semanas e dias?" cria um plantão por dia
+  marcado, começando pelo dia clicado),
+  **Produtividade** (Deslocamento e Exames laudados) e **Outros detalhes**
+  (Outras informações, visível para os profissionais). Sem data, só semana e
+  dia. Alterar abre o mesmo diálogo com **Apagar plantão**. A exportação CSV
+  inclui produtividade e outras informações.
+- **Rascunho**: nome, semanas e plantões só são gravados com **Salvar
+  alterações** (no `localStorage`, `pp-escala-modelos`). Trocar de setor ou
+  modelo, criar ou sair da página com alterações pendentes pede confirmação.
+- **Aplicar na escala** (`#model-apply-modal`): Começar em / Aplicar até e
+  "Substituir os plantões que já existem no período". A 1ª semana começa na
+  segunda-feira da data escolhida e as semanas se repetem até o fim; o resumo
+  mostra quantos ciclos cabem. Ilustrativo: mostra quantos plantões seriam
+  criados, sem alterar a semanal/mensal.
+
+Padrões novos (sem componente no Lumen): campo de semanas com − / +
+(`.pp-model-weeks`, o DS não tem ícone de "menos") e a grade do modelo
+(`.pp-model-*`).
 
 ### Campos de data (calendário)
 

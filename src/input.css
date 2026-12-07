@@ -1589,6 +1589,263 @@
     @apply min-w-0;
   }
 
+  /* ------------------------------------------------------ escala › modelo */
+  /* escala/modelo.html + schedule-model.js: barra (título, setor, modelo,
+     semanas, Criar modelo, Imprimir), painel branco com o nome e as opções
+     do modelo, grade semana × dia (Seg → Dom) e "Aplicar na escala" no
+     rodapé do painel. Os cartões e o "+" são os da semanal; o sublinhado do
+     horário usa a cor do tipo (--pp-model-type, definido por cartão). */
+  .pp-model-toolbar {
+    @apply flex min-h-14 shrink-0 flex-wrap items-center gap-x-5 gap-y-4 py-2;
+    border-bottom: 1px solid var(--pp-theme-border);
+  }
+
+  .pp-model-toolbar__filters {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-4;
+  }
+
+  .pp-model-toolbar__filters > * {
+    @apply shrink-0;
+  }
+
+  .pp-model-toolbar .pp-select-label {
+    @apply whitespace-nowrap;
+  }
+
+  /* Semanas: − [n] + (sem ícone de "menos" no DS: glifo de texto). */
+  .pp-model-weeks {
+    @apply flex items-center gap-1;
+  }
+
+  .pp-model-weeks input {
+    @apply px-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+  }
+
+  .pp-model-step {
+    @apply grid size-8 shrink-0 place-items-center rounded-md border border-primary-200 bg-white text-lg leading-none font-medium text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
+  }
+
+  .pp-model-panel {
+    @apply mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white;
+  }
+
+  .pp-model-panel[hidden] {
+    @apply hidden;
+  }
+
+  .pp-model-head {
+    @apply flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-gray-100 px-5 pt-6 pb-4;
+  }
+
+  /* O nome encolhe (até 200px) para as opções caberem na mesma linha. */
+  .pp-model-name {
+    @apply max-w-87.5 min-w-50 flex-[1_1_200px];
+  }
+
+  .pp-model-options {
+    @apply flex flex-wrap items-center gap-2.5;
+  }
+
+  .pp-model-options__label {
+    @apply text-xs font-semibold tracking-wide text-gray-700 uppercase;
+  }
+
+  .pp-model-options__divider {
+    @apply mx-1 h-7 w-px bg-gray-100;
+  }
+
+  .pp-model-dirty {
+    @apply text-xs font-medium text-tertiary-700;
+  }
+
+  .pp-model-dirty[hidden] {
+    @apply hidden;
+  }
+
+  .pp-model-scroll {
+    @apply min-h-0 flex-1 overflow-auto;
+  }
+
+  .pp-model-grid {
+    @apply min-w-262;
+  }
+
+  .pp-model-row {
+    @apply grid grid-cols-[88px_repeat(7,minmax(0,1fr))];
+  }
+
+  .pp-model-row--head {
+    @apply sticky top-0 z-10 h-10 items-center border-b border-gray-100 bg-white text-center text-xs font-semibold tracking-wide text-gray-700 uppercase;
+  }
+
+  .pp-model-row--head > span:first-child {
+    @apply text-pp-2xs font-medium text-gray-500;
+  }
+
+  .pp-model-week {
+    @apply min-h-[134px] border-b border-cyan-200;
+  }
+
+  /* Semanas sem plantões ficam baixas (só o "+"), como no Figma. */
+  .pp-model-week--empty {
+    @apply min-h-0;
+  }
+
+  .pp-model-week__label {
+    @apply pt-2.5 text-center text-lg leading-6 font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-model-cell {
+    @apply min-w-0 border-l border-cyan-200 px-[5px] pt-2 pb-2;
+  }
+
+  .pp-model-shift .pp-weekly-time {
+    border-bottom-color: var(--pp-model-type, var(--pp-palette-red-500));
+  }
+
+  .pp-model-shift__empty {
+    @apply font-normal italic text-muted;
+  }
+
+  .pp-model-footer {
+    @apply flex shrink-0 justify-center border-t border-gray-100 px-5 py-3;
+    background-color: color-mix(in srgb, var(--pp-palette-cyan-50) 70%, var(--pp-palette-white));
+  }
+
+  .pp-model-empty {
+    @apply flex-none items-center gap-3 px-6 py-14 text-center;
+  }
+
+  .pp-model-empty > pp-icon {
+    @apply mb-1;
+  }
+
+  .pp-model-empty > p {
+    @apply max-w-md leading-5;
+  }
+
+  /* Diálogos (plantão do modelo e aplicar na escala): compactos, corpo branco. */
+  .pp-modal.pp-model-modal {
+    @apply max-w-[560px];
+  }
+
+  .pp-model-modal__when {
+    @apply -mt-1 ml-12 text-sm text-muted;
+  }
+
+  /* Plantão do modelo: o quadro do "Criar Plantão" (.pp-shift-modal), menor
+     (três abas e menos campos). */
+  .pp-modal.pp-model-shift-modal {
+    @apply max-w-240;
+    height: min(720px, calc(100dvh / var(--pp-font-scale) - 30px));
+  }
+
+  .pp-model-shift-modal .pp-model-modal__when {
+    @apply ml-11 normal-case;
+  }
+
+  .pp-model-shift-modal .pp-shift-nav {
+    @apply w-52;
+  }
+
+  /* Semanas × dias ao adicionar (como no sistema atual): uma linha por
+     semana com os dias em pílulas; marcados na cor de destaque do tema.
+     Reaproveita .pp-shift-weekdays (checkbox + span). */
+  .pp-shift-box.pp-model-days {
+    @apply max-h-64 min-w-0 overflow-y-auto p-0;
+  }
+
+  .pp-model-days__row {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5;
+  }
+
+  .pp-model-days__row + .pp-model-days__row {
+    @apply border-t border-line/25;
+  }
+
+  .pp-model-days__week {
+    @apply w-20 shrink-0 text-sm font-medium text-ink;
+  }
+
+  .pp-model-days .pp-shift-weekdays span {
+    @apply h-7 w-12 rounded-full text-xs tracking-wide uppercase;
+  }
+
+  .pp-model-days-count {
+    @apply text-sm text-muted;
+  }
+
+  .pp-model-days-count strong {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-model-place {
+    @apply flex items-center gap-2 text-sm text-ink;
+  }
+
+  .pp-model-place > pp-icon {
+    @apply shrink-0;
+  }
+
+  /* Início, Fim, Duração e Tipo numa linha (como no sistema atual). */
+  .pp-modal.pp-model-shift-modal .pp-shift-duration > .pp-field {
+    @apply w-26;
+  }
+
+  /* Tipo ocupa o resto da linha (até a borda da caixa); abaixo de 180px
+     ele desce para a linha de baixo, ainda com a largura toda. */
+  .pp-modal.pp-model-shift-modal .pp-shift-duration > .pp-field.pp-model-type-field {
+    @apply w-auto min-w-45 flex-1;
+  }
+
+  .pp-model-modal__body {
+    @apply flex flex-col gap-5 bg-white px-6 py-6 text-sm text-muted;
+  }
+
+  .pp-model-modal__grid {
+    @apply grid grid-cols-3 gap-x-3 gap-y-5;
+  }
+
+  .pp-model-modal__grid--two {
+    @apply grid-cols-2;
+  }
+
+  .pp-model-modal__wide {
+    @apply col-span-full;
+  }
+
+  .pp-model-modal__grid input[aria-invalid] {
+    @apply border-red-500;
+  }
+
+  .pp-model-modal__hint {
+    @apply -mt-2 text-xs leading-4;
+  }
+
+  .pp-model-modal__error {
+    @apply -mt-2 text-xs text-red-700;
+  }
+
+  .pp-model-modal__error[hidden],
+  .pp-model-modal__hint:empty {
+    @apply hidden;
+  }
+
+  @media print {
+    body:has(.pp-model-panel) :is(.pp-model-toolbar .pp-btn, .pp-model-weeks button, .pp-model-options, .pp-model-footer, .pp-weekly-add) {
+      display: none !important;
+    }
+
+    body:has(.pp-model-panel) :is(main, .pp-model-panel, .pp-model-scroll) {
+      overflow: visible;
+    }
+
+    .pp-model-row--head {
+      position: static;
+    }
+  }
+
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
     @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-base leading-5 text-nav transition-colors hover:text-primary-500;
@@ -1833,7 +2090,7 @@
   }
 
   .pp-select-option {
-    @apply flex h-[40px] cursor-pointer items-center px-3.5 text-base text-primary-900 outline-none select-none;
+    @apply flex cursor-pointer items-center px-3 py-2.5 text-base leading-4.5 text-primary-900 outline-none select-none;
   }
 
   .pp-select-option + .pp-select-option {
@@ -2831,8 +3088,15 @@
     @apply w-full;
   }
 
+  /* Só leitura (Duração, valores calculados…): sem clique, foco nem seleção.
+     O <label> também ignora o clique, senão ele passaria o foco ao campo.
+     Tire-os da ordem do Tab com tabindex="-1" no HTML. */
   .pp-field input[readonly] {
-    @apply bg-gray-50/50;
+    @apply pointer-events-none cursor-default bg-gray-50/50 select-none;
+  }
+
+  .pp-field:has(> input[readonly]) {
+    @apply pointer-events-none;
   }
 
   .pp-shift-settings .pp-field {

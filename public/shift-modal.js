@@ -201,7 +201,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
               <div class="pp-shift-box pp-shift-duration">
                 <label class="pp-field w-20"><span>Início</span><input id="shift-start-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="start-time" value="08:00" /></label>
                 <label class="pp-field w-20"><span>Fim</span><input id="shift-end-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="end-time" value="17:30" /></label>
-                <label class="pp-field w-18"><span>Duração</span><input id="shift-duration" value="09:30" readonly /></label>
+                <label class="pp-field w-18"><span>Duração</span><input id="shift-duration" value="09:30" readonly tabindex="-1" /></label>
                 <label class="pp-field w-20"><span>Valor (R$)</span><input type="text" name="value" value="1250.00" /></label>
                 <label class="pp-field w-34"><span>Data de início</span><input id="shift-date" type="date" name="date" /></label>
               </div>
@@ -467,8 +467,8 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
                 </span>
               </div>
               <div class="flex flex-row">
-                <label class="pp-field w-30"><span>Configurado (R$)</span><input id="shift-configured-value" readonly /></label>
-                <label class="pp-field w-30"><span>Bruto (R$)</span><input id="shift-gross-value" readonly /></label>
+                <label class="pp-field w-30"><span>Configurado (R$)</span><input id="shift-configured-value" readonly tabindex="-1" /></label>
+                <label class="pp-field w-30"><span>Bruto (R$)</span><input id="shift-gross-value" readonly tabindex="-1" /></label>
               </div>
             </div>
           </section>
