@@ -33,13 +33,13 @@
               Plantões selecionados <strong data-mass-edit-count>0</strong> / <span data-mass-edit-total>0</span>
             </p>
             <div class="pp-mass-edit-actions" data-mass-edit-actions hidden>
-              <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-cancel>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-mass-edit-cancel>
                 <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Cancelar
               </button>
-              <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-clear disabled>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-mass-edit-clear disabled>
                 <pp-icon type="tools" name="clear" tone="solid" color="currentColor" class="size-4"></pp-icon>Limpar seleção
               </button>
-              <button type="button" class="pp-btn py-2" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
+              <button type="button" class="pp-btn pp-btn--md" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
                 <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Alterar selecionados
               </button>
             </div>
@@ -49,7 +49,7 @@
                 <input id="sector-search" type="search" placeholder="Digite o nome do setor" class="pp-input w-50" />
               </div>
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
-                <button type="button" class="pp-btn py-2" aria-expanded="false" aria-controls="weekly-filter-menu" data-dialog-menu-trigger>
+                <button type="button" class="pp-btn pp-btn--md" aria-expanded="false" aria-controls="weekly-filter-menu" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                 </button>
                 <div id="weekly-filter-menu" class="pp-dialog-menu pp-dialog-menu--end w-72" role="dialog" aria-label="Filtrar escala" hidden>
@@ -88,7 +88,7 @@
               <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" aria-pressed="false" data-mass-edit-toggle>
                 <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
               </button>
-              <button type="button" class="pp-btn pp-btn--outline py-2" aria-pressed="false" data-sectors-collapse-all>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" aria-pressed="false" data-sectors-collapse-all>
                 <pp-icon type="ui" name="chevronDown" class="pp-weekly-collapse-icon size-4" aria-hidden="true"></pp-icon><span>Recolher todos</span>
               </button>
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click">
@@ -178,6 +178,7 @@
     <script src="/components/date-picker.js"></script>
     <script src="/shift-modal.js"></script>
     <script src="/mass-shift-modal.js"></script>
+    <script src="/shift-data.js"></script>
     <script src="/weekly-schedule.js"></script>
   </body>
 </html>

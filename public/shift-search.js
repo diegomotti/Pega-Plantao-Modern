@@ -12,39 +12,10 @@
    compartilham o escopo global; aqui nada vaza para ele. */
 (() => {
 const PAGE_SIZE = 25;
-const SEARCH_PLACES = [
-  {
-    place: "HMPP - Hospital e Maternidade Pega Plantão",
-    sectors: ["Setor Omar Philips", "Setor Pediatria Delicada II", "Setor UTI Neonatal", "Setor Cardiologia"],
-  },
-  {
-    place: "Hospital Volatile Informática",
-    sectors: ["Ambulatório de Especialidades", "Laboratório de Análises Clínicas", "UTI Cardiológica", "Gastroenterologia", "Unidade de Dor"],
-  },
-  { place: "Maternidade Sanga Puitã", sectors: ["Centro Obstétrico", "Alojamento Conjunto", "Berçário"] },
-];
-const SEARCH_PROFESSIONALS = [
-  ["Alfonso Calzoni", "78901/BA"],
-  ["Alena Septimus", "33445/MT"],
-  ["Aspen Korsgaard", "23456/RJ"],
-  ["Chance Workman", "73849/MS"],
-  ["Gretchen Dias", "53900/MS"],
-  ["Gretchen George", "89387/MS"],
-  ["Gretchen Vaccaro", "91891/MS"],
-  ["Hanna Donin", "90630/MS"],
-  ["Jaxson Rosser", "44120/SP"],
-  ["Kaylynn Vetrovs", "61732/PR"],
-  ["Nolan Lubin", "28455/MS"],
-  ["Skylar Saris", "70218/GO"],
-  ["Tiana Herwitz", "35570/MS"],
-];
-const SHIFT_TIMES = [
-  ["07:00", "19:00"],
-  ["19:00", "07:00"],
-  ["07:00", "13:00"],
-  ["13:00", "19:00"],
-  ["08:00", "12:00"],
-];
+/* Locais, setores, profissionais e plantões: os mesmos da semanal e da
+   mensal (shift-data.js). */
+const SEARCH_PLACES = ShiftData.places;
+const SEARCH_PROFESSIONALS = ShiftData.professionals;
 const CONDITIONS = {
   preenchido: { label: "Preenchido", tone: "green" },
   furo: { label: "Furo", tone: "red" },
@@ -77,62 +48,39 @@ const typeSelect = document.querySelector("#shift-type");
 const SHIFT_TYPES = Array.from(typeSelect.options).map((option) => ({ name: option.text, color: option.dataset.color }));
 const typeColor = (name) => SHIFT_TYPES.find((type) => type.name === name)?.color || "var(--pp-palette-gray-300)";
 
-/* --------------------------------------------------- dados de exemplo */
-function seededRandom(seed) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+/* --------------------------------------------------- dados (shift-data.js)
+   A busca cobre de 60 dias atrás a 90 dias à frente, em todos os setores.
+   Cada linha tem um id de URL (data-setor-ref) e o lugar dela nos dados
+   compartilhados (sector, key, ref), usado para salvar. Condição, anúncio e
+   pagamento saem dos dados do plantão. */
+const searchId = ({ sector, key, ref }) => `${key}-${ShiftData.sectors.indexOf(sector)}-${ref}`;
+
+function toSearchShift(shift) {
+  const condition = !shift.name ? "furo" : shift.fixedName && shift.fixedName !== shift.name ? "cobertura" : "preenchido";
+  return {
+    ...shift,
+    id: searchId(shift),
+    type: shift.type || "Plantão",
+    value: Number(shift.value) || 0,
+    condition,
+    announced: Boolean(shift.form?.announce?.length),
+    paid: Boolean(shift.paid),
   };
 }
 
-function buildExampleShifts() {
-  const random = seededRandom(2026);
-  const pick = (list) => list[Math.floor(random() * list.length)];
-  const allSectors = SEARCH_PLACES.flatMap(({ place, sectors }) => sectors.map((sector) => ({ place, sector })));
+let shifts = [];
+let shiftsById = new Map();
+function loadShifts() {
   const today = new Date();
-  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 14);
-  const list = [];
-  for (let day = 0; day < 60; day += 1) {
-    const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + day);
-    const key = dateKeyOf(date);
-    const weekend = date.getDay() === 0 || date.getDay() === 6;
-    const count = 4 + Math.floor(random() * 5);
-    for (let index = 0; index < count; index += 1) {
-      const { place, sector } = pick(allSectors);
-      const [start, end] = pick(SHIFT_TIMES);
-      const roll = random();
-      const condition = roll < 0.72 ? "preenchido" : roll < 0.86 ? "furo" : "cobertura";
-      const [name, crm] = pick(SEARCH_PROFESSIONALS);
-      const [fixedName] = condition === "cobertura" ? pick(SEARCH_PROFESSIONALS) : [name];
-      const hours = durationOf({ start, end }) / 60;
-      const type = start === "19:00" ? "Noturno" : weekend ? "Fim de semana" : random() < 0.5 ? "CH Clínico" : "Plantão";
-      list.push({
-        id: `${key}-${index}`,
-        place,
-        sector,
-        date: key,
-        start,
-        end,
-        type,
-        value: Math.round(hours * (100 + Math.floor(random() * 10) * 2.5) * 100) / 100,
-        name: condition === "furo" ? "" : name,
-        crm: condition === "furo" ? "" : crm,
-        fixedName,
-        situation: "Designado",
-        condition,
-        announced: condition === "furo" ? random() < 0.6 : random() < 0.05,
-        paid: condition !== "furo" && date < today && random() < 0.5,
-      });
-    }
-  }
-  return list.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 60);
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 90);
+  shifts = ShiftData.range(dateKeyOf(from), dateKeyOf(to)).map(toSearchShift);
+  shiftsById = new Map(shifts.map((shift) => [shift.id, shift]));
 }
-
-let shifts = buildExampleShifts();
-const shiftById = (id) => shifts.find((shift) => shift.id === id);
+loadShifts();
+const shiftById = (id) => shiftsById.get(id);
+/* Lugar do plantão nos dados compartilhados. */
+const dataPlace = (shift) => ({ sector: shift.sector, key: shift.date, ref: shift.ref });
 
 /* -------------------------------------------------------------- filtros */
 const filtersForm = document.querySelector("[data-search-filters]");
@@ -448,92 +396,46 @@ fillSelect(shiftSector, allSectorNames, false);
 fillSelect(document.querySelector("#shift-fixed-professional"), professionalNames, true);
 fillSelect(document.querySelector("#shift-professional"), professionalNames, true);
 
-/* Anunciar: a lista do modal (shift-modal.js) só traz alguns locais e setores;
-   aqui entram todos os da busca, nos dois modais (o de massa copiou a lista ao
-   carregar), agrupados como no app atual: cada local seguido dos seus setores
-   (recuados pelo CSS). Os plantões anunciados de exemplo abrem marcados para
-   o local inteiro (com todos os setores) ou só para o próprio setor. */
-const announceValues = new Map();
-const slugOf = (text) =>
-  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const announceLabelOf = (item) => item.querySelector("label > span:not(.pp-check):not(.pp-shift-tag)");
-
-/* O item do local ou setor na lista; se ainda não existe, um novo (fora da lista). */
-function announceItem(list, label, kind) {
-  const items = [...list.querySelectorAll("li")];
-  const existing = items.find((item) => announceLabelOf(item)?.textContent.trim() === label);
-  if (existing) return existing;
-  const template = items.find((item) => item.querySelector(`.pp-shift-tag--${kind}`));
-  if (!template) return null;
-  const item = template.cloneNode(true);
-  const input = item.querySelector("input");
-  input.value = announceValues.get(label) || slugOf(label);
-  input.checked = false;
-  announceLabelOf(item).textContent = label;
-  return item;
-}
-
-const announceLists = ["#shift-announce-list", "#mass-announce-list"].map((selector) => document.querySelector(selector)).filter(Boolean);
-announceLists.forEach((list) => {
-  /* Depois dos grupos: local, seus setores, próximo local… */
-  SEARCH_PLACES.forEach(({ place, sectors }) => {
-    [[place, "local"], ...sectors.map((sector) => [sector, "setor"])].forEach(([label, kind]) => {
-      const item = announceItem(list, label, kind);
-      if (!item) return;
-      list.append(item);
-      if (!announceValues.has(label)) announceValues.set(label, item.querySelector("input").value);
-    });
-  });
-});
-
-shifts.forEach((shift) => {
-  if (!shift.announced || shift.form) return;
-  const wholePlace = Number(shift.id.split("-").pop()) % 2 === 0;
-  const { sectors = [] } = SEARCH_PLACES.find(({ place }) => place === shift.place) || {};
-  const labels = wholePlace ? [shift.place, ...sectors] : [shift.sector];
-  shift.form = {
-    announce: ["on"],
-    "announce-groups": labels.map((label) => announceValues.get(label)).filter(Boolean),
-  };
-});
-
 function openSearchShift(id) {
   const shift = shiftById(id);
   if (shift) openShiftEdit(shift, { sector: shift.sector, key: shift.date, ref: shift.id });
 }
 
-/* Dados salvos no modal: o plantão muda; a condição acompanha o profissional
-   (sem profissional de plantão = furo). */
-function updateShift(shift, data) {
-  Object.assign(shift, data);
-  if (data.sector) shift.place = SEARCH_PLACES.find(({ sectors }) => sectors.includes(data.sector))?.place || shift.place;
-  if ("name" in data) {
-    if (!shift.name) shift.condition = "furo";
-    else if (shift.condition === "furo") shift.condition = "preenchido";
-    shift.crm = SEARCH_PROFESSIONALS.find(([name]) => name === shift.name)?.[1] || "";
-  }
-  if (data.form && "announce" in data.form) shift.announced = Boolean(data.form.announce?.length);
-}
-
+/* Salvar no modal: vai para os dados compartilhados (pode mover de setor ou
+   data, e aí o id da linha muda). */
 shiftModalHooks.save = ({ ref }, data) => {
   const shift = shiftById(ref);
-  if (shift) updateShift(shift, data);
+  if (!shift) return undefined;
+  const saved = ShiftData.save(dataPlace(shift), data);
+  loadShifts();
   refresh();
+  return { sector: saved.sector, key: saved.key, ref: searchId(saved) };
 };
+
 shiftModalHooks.cardFor = ({ ref }) => tableBody.querySelector(`[data-search-open="${CSS.escape(ref)}"]`);
+/* Endereço /escala/busca/plantao/<id>. */
+shiftModalHooks.routeFor = ({ ref }) => ["plantao", ref];
+shiftModalHooks.parseRoute = (segments) =>
+  segments[0] === "plantao" && segments.length === 2 ? { mode: "edit", place: { ref: segments[1] } } : null;
+shiftModalHooks.findShift = (place) => {
+  const shift = shiftById(place.ref);
+  if (shift) Object.assign(place, { sector: shift.sector, key: shift.date });
+  return shift;
+};
 
 /* -------------------------------------- Alterar / Alterar anúncio (massa) */
 massShiftHooks.sectors = () => allSectorNames;
 massShiftHooks.professionals = () => professionalNames;
 massShiftHooks.previous = ({ ref }) => {
-  const { form } = shiftById(ref) || {};
-  return form ? { form } : undefined;
+  const shift = shiftById(ref);
+  return shift && ShiftData.override(dataPlace(shift));
 };
 massShiftHooks.save = ({ ref }, next) => {
   const shift = shiftById(ref);
-  if (shift) updateShift(shift, next);
+  if (shift) ShiftData.save(dataPlace(shift), next);
 };
 massShiftHooks.done = () => {
+  loadShifts();
   selection.clear();
   refresh();
 };
@@ -584,18 +486,19 @@ confirmModal.querySelector("[data-search-confirm-form]").addEventListener("submi
   const items = [...selection].map(shiftById).filter(Boolean);
   if (confirmAction === "paid") {
     const payable = items.filter((shift) => shift.name);
-    payable.forEach((shift) => (shift.paid = true));
+    payable.forEach((shift) => ShiftData.save(dataPlace(shift), { paid: true }));
     const skipped = items.length - payable.length;
     showToast(
       `${payable.length} ${payable.length === 1 ? "plantão marcado" : "plantões marcados"} como pago${payable.length === 1 ? "" : "s"}.` +
         (skipped ? ` ${skipped} sem profissional ficaram de fora.` : "")
     );
   } else if (confirmAction === "delete") {
+    items.forEach((shift) => ShiftData.remove(dataPlace(shift)));
     const ids = new Set(items.map((shift) => shift.id));
-    shifts = shifts.filter((shift) => !ids.has(shift.id));
     results = results.filter((shift) => !ids.has(shift.id));
     showToast(`${items.length} ${items.length === 1 ? "plantão apagado" : "plantões apagados"}.`);
   }
+  loadShifts();
   selection.clear();
   refresh();
 });
@@ -616,4 +519,9 @@ actionButtons.forEach((button) =>
 setDefaultPeriod();
 syncMoreCount();
 applyFilters();
+/* Alterações feitas em outra aba (semanal, mensal): recarrega. */
+ShiftData.onChange(() => {
+  loadShifts();
+  refresh();
+});
 })();

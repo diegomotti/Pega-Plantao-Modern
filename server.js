@@ -40,6 +40,26 @@ function watchForChanges(target, options) {
 // public/styles.css is rewritten by `npm run watch:css`, which reloads the page.
 watchForChanges(publicDirectory, { recursive: true });
 
+const HOME_PATH = "/escala/semanal";
+
+const isPublicFile = (path) => path.startsWith(publicDirectory + sep) && existsSync(path) && statSync(path).isFile();
+
+/* URLs limpas: /escala/semanal serve escala/semanal.html. Caminhos abaixo de
+   uma página sem arquivo próprio (/escala/semanal/plantao/…, rotas dos modais)
+   servem a página mais próxima; o script dela lê o resto do caminho. Arquivos
+   com extensão (css, js, svg…) que não existem continuam dando 404. */
+function resolvePublicFile(requestPath) {
+  const direct = normalize(join(publicDirectory, requestPath));
+  if (isPublicFile(direct)) return direct;
+  if (extname(requestPath)) return null;
+  const segments = requestPath.split("/").filter(Boolean);
+  for (let length = segments.length; length > 0; length -= 1) {
+    const page = normalize(join(publicDirectory, `${segments.slice(0, length).join("/")}.html`));
+    if (isPublicFile(page)) return page;
+  }
+  return null;
+}
+
 const server = createServer((request, response) => {
   const [requestPath] = request.url.split("?");
 
@@ -52,7 +72,14 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const filePathRequest = decodedPath === "/" ? "/index.html" : decodedPath;
+  /* Página inicial: a Escala Semanal. */
+  if (decodedPath === "/" || decodedPath === "/index.html") {
+    response.writeHead(302, { Location: HOME_PATH });
+    response.end();
+    return;
+  }
+
+  const filePathRequest = decodedPath;
 
   if (filePathRequest === "/live-reload") {
     response.writeHead(200, {
@@ -66,9 +93,9 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const filePath = normalize(join(publicDirectory, filePathRequest));
+  const filePath = resolvePublicFile(filePathRequest);
 
-  if (!filePath.startsWith(publicDirectory + sep) || !existsSync(filePath) || !statSync(filePath).isFile()) {
+  if (!filePath) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Not found");
     return;

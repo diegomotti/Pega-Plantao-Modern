@@ -57,8 +57,8 @@
             <div class="flex items-center justify-end gap-2.5">
               <!-- Liberar até: até que data a escala fica liberada (ou sem restrição). -->
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-monthly-normal>
-                <button type="button" class="pp-btn pp-btn--outline py-2" title="Liberar até" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-release" data-dialog-menu-trigger>
-                  <pp-icon type="sidebar" name="calendar" class="size-5"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" title="Liberar até" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-release" data-dialog-menu-trigger>
+                  <pp-icon type="sidebar" name="calendar"></pp-icon><span class="pp-monthly-action-label">Liberar até</span>
                 </button>
                 <form id="monthly-release" class="pp-dialog-menu pp-dialog-menu--end pp-monthly-popover" role="dialog" aria-labelledby="monthly-release-title" hidden data-monthly-release novalidate>
                   <div class="pp-dialog-menu__section gap-3">
@@ -70,13 +70,13 @@
                     </label>
                   </div>
                   <div class="pp-dialog-menu__section items-center">
-                    <button type="submit" class="pp-btn py-2"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar</button>
+                    <button type="submit" class="pp-btn pp-btn--md"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar</button>
                   </div>
                 </form>
               </div>
               <!-- Replicar mês: copia os plantões deste mês para o seguinte. -->
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-monthly-normal>
-                <button type="button" class="pp-btn pp-btn--outline py-2" title="Replicar mês" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-replicate" data-dialog-menu-trigger>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" title="Replicar mês" aria-haspopup="dialog" aria-expanded="false" aria-controls="monthly-replicate" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="copy" class="size-5"></pp-icon><span class="pp-monthly-action-label">Replicar</span>
                 </button>
                 <form id="monthly-replicate" class="pp-dialog-menu pp-dialog-menu--end pp-monthly-popover" role="dialog" aria-labelledby="monthly-replicate-title" hidden data-monthly-replicate>
@@ -121,24 +121,24 @@
                     </div>
                   </div>
                   <div class="pp-dialog-menu__section items-center">
-                    <button type="submit" class="pp-btn py-2"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Replicar plantões</button>
+                    <button type="submit" class="pp-btn pp-btn--md"><pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Replicar plantões</button>
                   </div>
                 </form>
               </div>
-              <button type="button" class="pp-btn pp-btn--outline py-2" title="Solicitar confirmação" aria-haspopup="dialog" aria-controls="monthly-confirm-modal" data-monthly-confirm-open data-monthly-normal>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" title="Solicitar confirmação" aria-haspopup="dialog" aria-controls="monthly-confirm-modal" data-monthly-confirm-open data-monthly-normal>
                 <pp-icon type="notificationsProfessional" name="requestConfirmation" class="size-5"></pp-icon><span class="pp-monthly-action-label">Confirmações</span>
               </button>
               <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Edição em massa" title="Edição em massa" aria-pressed="false" data-mass-edit-toggle data-monthly-normal>
                 <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>
               </button>
               <div class="pp-mass-edit-actions" data-mass-edit-actions hidden>
-                <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-cancel>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-mass-edit-cancel>
                   <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Cancelar
                 </button>
-                <button type="button" class="pp-btn pp-btn--outline pp-btn--secondary py-2" data-mass-edit-clear disabled>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-mass-edit-clear disabled>
                   <pp-icon type="tools" name="clear" tone="solid" color="currentColor" class="size-4"></pp-icon>Limpar seleção
                 </button>
-                <button type="button" class="pp-btn py-2" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
+                <button type="button" class="pp-btn pp-btn--md" aria-haspopup="dialog" aria-controls="mass-shift-modal" data-mass-edit-open disabled>
                   <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Alterar selecionados
                 </button>
               </div>
@@ -211,6 +211,7 @@
     <script src="/components/date-picker.js"></script>
     <script src="/shift-modal.js"></script>
     <script src="/mass-shift-modal.js"></script>
+    <script src="/shift-data.js"></script>
     <script src="/monthly-schedule.js"></script>
   </body>
 </html>

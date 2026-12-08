@@ -54,7 +54,7 @@
               <!-- + Filtros (ao lado dos dias): os demais filtros, um abaixo do outro.
                    "Aplicar" só guarda as escolhas e fecha; a busca roda no Filtrar. -->
               <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-dialog-menu-fixed data-search-more>
-                <button type="button" class="pp-btn pp-btn--outline py-2" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-more-filters" data-dialog-menu-trigger>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-more-filters" data-dialog-menu-trigger>
                   <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Filtros<span class="pp-search-count" data-search-more-count hidden></span>
                 </button>
                 <div id="search-more-filters" class="pp-dialog-menu pp-dialog-menu--end pp-dialog-menu--fixed pp-search-more" role="dialog" aria-label="Mais filtros" hidden>
@@ -110,7 +110,7 @@
                 </div>
               </div>
               <div class="pp-search-filters__actions">
-                <button type="submit" class="pp-btn py-2">
+                <button type="submit" class="pp-btn pp-btn--md">
                   <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                 </button>
               </div>
@@ -122,16 +122,16 @@
             <div class="pp-search-toolbar">
               <p id="search-summary" class="pp-search-summary" aria-live="polite" data-search-summary></p>
               <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os plantões selecionados">
-                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="edit" disabled>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-search-action="edit" disabled>
                   <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon>Alterar
                 </button>
-                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="announce" disabled>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-search-action="announce" disabled>
                   <pp-icon type="sidebar" name="announce" tone="solid" color="currentColor" class="size-4"></pp-icon>Alterar anúncio
                 </button>
-                <button type="button" class="pp-btn pp-btn--outline py-2" data-search-action="paid" disabled>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-search-action="paid" disabled>
                   <pp-icon type="tools" name="fullyPaid" tone="solid" color="currentColor" class="size-4"></pp-icon>Marcar como pago
                 </button>
-                <button type="button" class="pp-btn pp-btn--red pp-btn--outline py-2" data-search-action="delete" disabled>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-search-action="delete" disabled>
                   <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Apagar
                 </button>
                 <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-search-print>
@@ -226,6 +226,7 @@
     <script src="/components/multi-select.js"></script>
     <script src="/shift-modal.js"></script>
     <script src="/mass-shift-modal.js"></script>
+    <script src="/shift-data.js"></script>
     <script src="/shift-search.js"></script>
   </body>
 </html>

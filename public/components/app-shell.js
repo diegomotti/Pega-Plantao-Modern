@@ -50,10 +50,14 @@
   const escape = (value) =>
     String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
+  /* Endereços sem ".html" (/escala/semanal) e rotas de modal abaixo da página
+     (/escala/semanal/plantao/…) contam como a mesma página. */
+  const cleanPath = (path) => path.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
   const samePage = (href) => {
     if (!href || href === "#" || href.startsWith("#")) return false;
-    const target = new URL(href, location.href).pathname.replace(/\/index\.html$/, "/");
-    return target === location.pathname.replace(/\/index\.html$/, "/");
+    const target = cleanPath(new URL(href, location.href).pathname);
+    const current = cleanPath(location.pathname);
+    return target === current || (target !== "/" && current.startsWith(`${target}/`));
   };
 
   function markCurrentLinks(root) {
@@ -76,10 +80,10 @@
       <pp-icon type="sidebar" name="workscale" class="size-6"></pp-icon>
     </summary>
     <nav aria-label="Escalas" class="pp-sidebar-menu pp-account-menu left-0 right-auto">
-      <a href="/escala/semanal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="weekly"></pp-icon>Semanal</a>
-      <a href="/escala/mensal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="monthly"></pp-icon>Mensal</a>
-      <a href="/escala/busca.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
-      <a href="/escala/modelo.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
+      <a href="/escala/semanal" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="weekly"></pp-icon>Semanal</a>
+      <a href="/escala/mensal" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="monthly"></pp-icon>Mensal</a>
+      <a href="/escala/busca" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
+      <a href="/escala/modelo" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
     </nav>
   </details>
   <!--BREADCRUMB-->
@@ -163,7 +167,7 @@
         <button type="button" class="pp-sidebar-menu__item w-full text-left" data-account-action="Meus dados">
           <pp-icon type="sidebarWorkscale" name="professional"></pp-icon>Meus dados
         </button>
-        <a href="/account-preferences.html" class="pp-sidebar-menu__item">
+        <a href="/account-preferences" class="pp-sidebar-menu__item">
           <pp-icon type="sidebar" name="settings"></pp-icon>Preferências
         </a>
         <button type="button" class="pp-sidebar-menu__item w-full text-left" aria-haspopup="dialog" aria-controls="temas-modal" data-theme-open>
@@ -250,11 +254,11 @@
     <pp-icon type="sidebar" name="workscale" class="size-6"></pp-icon>
   </button>
   <div id="rail-escalas" class="pp-sidebar-menu" aria-label="Escalas" hidden>
-    <a href="/escala/semanal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="weekly"></pp-icon>Semanal</a>
-    <a href="/escala/mensal.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="monthly"></pp-icon>Mensal</a>
+    <a href="/escala/semanal" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="weekly"></pp-icon>Semanal</a>
+    <a href="/escala/mensal" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="monthly"></pp-icon>Mensal</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="professional"></pp-icon>Profissional</a>
-    <a href="/escala/busca.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
-    <a href="/escala/modelo.html" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
+    <a href="/escala/busca" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
+    <a href="/escala/modelo" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="checkinJustify"></pp-icon>Justificativas de horário</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="calendarCancel"></pp-icon>Cancelamentos de Agenda</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="tools" name="syncServices"></pp-icon>Sincronização de Plantões</a>

@@ -286,6 +286,7 @@
   .scrollbar-slim {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--pp-palette-gray-500) 30%, transparent) transparent;
+    @apply max-w-[calc(100%+14px)];
   }
 
   .scrollbar-slim::-webkit-scrollbar {
@@ -1224,7 +1225,10 @@
     @apply min-w-[220px] flex-1;
   }
 
-  .pp-mass-field .pp-select:disabled {
+  /* Select bloqueado (ex.: Profissional de plantão com a situação Designado):
+     fundo cinza, texto apagado e cursor de proibido, igual ao da massa. */
+  .pp-mass-field .pp-select:disabled,
+  .pp-shift-professionals .pp-select:disabled {
     @apply cursor-not-allowed bg-gray-50 text-gray-500;
   }
 
@@ -1402,6 +1406,23 @@
 
   .pp-weekly-time {
     @apply shrink-0 font-roboto border-b-[3px] border-red-500 text-right text-xs font-semibold leading-3 text-primary-500;
+    /* Cor do Tipo do plantão (decorateShiftCard, shift-modal.js). */
+    border-bottom-color: var(--pp-shift-type-color, var(--color-red-500));
+  }
+
+  /* Estado do plantão na borda esquerda: verde = preenchido (padrão),
+     vermelho = furo, terciário = anunciado. */
+  .pp-weekly-shift[data-shift-state="furo"] {
+    @apply border-l-red-500;
+  }
+
+  .pp-weekly-shift[data-shift-state="anunciado"] {
+    @apply border-l-tertiary-500;
+  }
+
+  /* Furo: sem profissional, o cartão mostra "Furo" no lugar do nome. */
+  .pp-weekly-furo {
+    @apply text-red-500;
   }
 
   /* ------------------------------------------------------ monthly schedule */
@@ -1529,10 +1550,18 @@
   }
 
   .pp-monthly-weekdays {
-    @apply sticky top-0 z-10 mt-2 grid h-10 grid-cols-7 items-center text-center text-xs font-medium tracking-wide text-gray-500 uppercase;
+    @apply sticky top-0 z-10 mt-2 grid h-10 grid-cols-7 items-center text-center text-xs font-medium tracking-wide text-gray-500 uppercase transition-shadow duration-150;
     background-color: var(--pp-theme-surface);
     background-image: var(--pp-page-background);
     background-attachment: fixed;
+  }
+
+  /* Calendário rolado (data-scrolled, monthly-schedule.js): o cabeçalho
+     fixo ganha uma linha e uma sombra suave por cima das semanas. */
+  .pp-schedule-scroll[data-scrolled] .pp-monthly-weekdays {
+    box-shadow:
+      0 1px 0 var(--color-cyan-200),
+      0 6px 8px -6px color-mix(in srgb, var(--pp-palette-primary-800) 18%, transparent);
   }
 
   .pp-monthly-grid {
@@ -1540,7 +1569,7 @@
   }
 
   .pp-monthly-cell {
-    @apply min-h-[139px] min-w-0 border-r border-b border-cyan-200 bg-transparent px-[5px] pt-1.5 pb-1;
+    @apply min-h-35 min-w-0 border-r border-b border-cyan-200 bg-transparent px-1.25 pt-1.5 pb-1;
   }
 
   /* Dias do mês anterior/seguinte, só para completar as semanas. */
@@ -2037,6 +2066,11 @@
     @apply inline-flex cursor-pointer items-center gap-2 select-none;
   }
 
+  /* Caixa desabilitada (ex.: "Precisa de cobertura" com Designado): apagada. */
+  .pp-check-field:has(input:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+
   .pp-check-field:has(input:checked) {
     @apply text-primary-700;
   }
@@ -2396,6 +2430,12 @@
 
   .pp-btn--icon {
     @apply size-9 p-0;
+  }
+
+  /* Altura das barras de ferramentas (36px): a mesma dos selects (.pp-select)
+     e dos botões de ícone (.pp-btn--icon), para a barra ficar alinhada. */
+  .pp-btn--md {
+    @apply h-9 py-0;
   }
 
   .pp-btn--square { @apply rounded-none; }
@@ -2924,25 +2964,151 @@
     @apply bg-cyan-100 ring-1 ring-primary-500;
   }
 
-  /* Lista do histórico de alterações do plantão. */
-  .pp-shift-history {
-    @apply flex flex-col gap-2;
+  /* Linha do tempo (Histórico do plantão; padrão novo): linha vertical à
+     esquerda, um ponto colorido por tipo de registro e um cartão por
+     registro, do mais recente ao mais antigo. */
+  .pp-timeline {
+    @apply relative flex flex-col gap-3 pl-7;
   }
 
-  .pp-shift-history li {
-    @apply border border-line bg-white px-4 py-3;
+  .pp-timeline::before {
+    @apply absolute top-2 bottom-2 left-[9px] w-0.5 rounded-full bg-gray-200;
+    content: "";
   }
 
-  .pp-shift-history__title {
-    @apply mb-1 text-sm text-ink;
+  .pp-timeline__item {
+    @apply relative;
+    --pp-timeline-tone: var(--pp-palette-gray-400);
   }
 
-  .pp-shift-history dl div {
-    @apply flex gap-1 text-sm leading-5;
+  .pp-timeline__item--create {
+    --pp-timeline-tone: var(--pp-palette-primary-500);
   }
 
-  .pp-shift-history dt {
-    @apply font-semibold text-gray-700;
+  .pp-timeline__item--change {
+    --pp-timeline-tone: var(--pp-palette-tertiary-500);
+  }
+
+  .pp-timeline__item--assign {
+    --pp-timeline-tone: var(--pp-palette-green-500);
+  }
+
+  .pp-timeline__item--request {
+    --pp-timeline-tone: var(--pp-palette-cyan-500);
+  }
+
+  /* Registros gravados pelo modal: edição (cor de destaque do tema) e
+     edição em massa (roxo-acinzentado do secundário). */
+  .pp-timeline__item--edit {
+    --pp-timeline-tone: var(--pp-theme-accent);
+  }
+
+  .pp-timeline__item--mass {
+    --pp-timeline-tone: var(--pp-palette-secondary-500);
+  }
+
+  .pp-timeline__dot {
+    @apply absolute top-3.5 -left-7 size-5 rounded-full border-4 border-white;
+    background-color: var(--pp-timeline-tone);
+    box-shadow: 0 0 0 1px var(--pp-timeline-tone);
+  }
+
+  .pp-timeline__card {
+    @apply rounded-lg border border-line/60 bg-white px-4 py-3;
+  }
+
+  .pp-timeline__header {
+    @apply flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5;
+  }
+
+  .pp-timeline__title {
+    @apply text-sm font-semibold text-ink;
+  }
+
+  .pp-timeline__time {
+    @apply text-xs text-muted tabular-nums;
+  }
+
+  .pp-timeline__meta {
+    @apply mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-muted;
+  }
+
+  .pp-timeline__meta strong {
+    @apply font-medium text-gray-700;
+  }
+
+  .pp-timeline__tag {
+    @apply ml-1.5 rounded-full bg-tertiary-50 px-2 py-0.5 font-medium text-tertiary-700;
+  }
+
+  .pp-timeline__changes {
+    @apply mt-2.5 flex flex-col gap-1.5 border-t border-line/60 pt-2.5 text-sm;
+  }
+
+  .pp-timeline__changes div {
+    @apply flex flex-wrap items-baseline gap-x-2;
+  }
+
+  /* Registro gravado: um subtítulo por aba do modal e as alterações dela. */
+  .pp-timeline__group {
+    @apply text-xs font-semibold tracking-wide uppercase;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-timeline__group:not(:first-child) {
+    @apply mt-1.5;
+  }
+
+  .pp-timeline__group-list {
+    @apply flex flex-col gap-1;
+  }
+
+  .pp-timeline__count {
+    @apply ml-1.5 rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-700;
+  }
+
+  .pp-timeline__changes dt,
+  .pp-timeline__grid dt {
+    @apply text-gray-700;
+  }
+
+  .pp-timeline__changes dt::after {
+    content: ":";
+  }
+
+  .pp-timeline__changes dd {
+    @apply flex flex-wrap items-baseline gap-x-1.5 font-medium text-ink;
+  }
+
+  .pp-timeline__before {
+    @apply font-normal text-muted;
+  }
+
+  .pp-timeline__arrow {
+    @apply text-muted;
+  }
+
+  .pp-timeline__initial {
+    @apply mt-2.5 border-t border-line/60 pt-2;
+  }
+
+  .pp-timeline__initial summary {
+    @apply w-fit cursor-pointer rounded text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Duas colunas preenchidas de cima para baixo (5 linhas cada): a ordem dos
+     dados no script é a ordem de leitura de cada coluna. */
+  .pp-timeline__grid {
+    @apply mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-5;
+  }
+
+  .pp-timeline__grid div {
+    @apply flex justify-between gap-3 border-b border-line/40 py-1;
+  }
+
+  .pp-timeline__grid dd {
+    @apply text-right font-medium text-ink;
   }
 
   .pp-shift-title {

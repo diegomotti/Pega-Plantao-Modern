@@ -253,7 +253,10 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
                 <label class="pp-check-field"><span class="pp-check"><input type="checkbox" name="coverage" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span> Precisa de cobertura</label>
                 <div class="pp-field pp-shift-situation">
                   <label for="shift-situation" class="pp-select-label">Situação</label>
-                  <select id="shift-situation" name="situation" class="pp-select"><option>Designado</option><option>Pendente</option></select>
+                  <select id="shift-situation" name="situation" class="pp-select">
+                    <option>Designado</option><option>Pendente</option><option>Falta justificada</option><option>Falta não justificada</option>
+                    <option>Feriado</option><option>Férias</option><option>Folga</option><option>Licença</option><option>Trocado</option>
+                  </select>
                 </div>
               </div>
               <div class="pp-shift-professional-row">
@@ -263,7 +266,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
                       <pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon>
                   </button>
                 </div>
-                <div class="pp-field">
+                <div class="pp-field" data-shift-professional-field>
                   <label for="shift-professional" class="pp-select-label">Profissional de plantão</label>
                   <select id="shift-professional" name="shift-professional" class="pp-select">
                     <option value="">Selecione um profissional</option>
@@ -443,7 +446,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
         <div data-shift-panel="historico" hidden>
           <section class="pp-shift-section">
             <h3>Histórico do plantão:</h3>
-            <ol id="shift-history-list" class="pp-shift-history"></ol>
+            <ol id="shift-history-list" class="pp-timeline" aria-label="Alterações do plantão, da mais recente à mais antiga"></ol>
           </section>
         </div>
 
@@ -529,6 +532,15 @@ const shiftModalHooks = {
   cardFor() {
     return null;
   },
+  /* Rotas do modal (URL): findShift(place) devolve o plantão de um endereço
+     /plantao/… (ou undefined) e já mostra a semana/mês dele na página;
+     routeFor(place) e parseRoute(segmentos) trocam o formato padrão do
+     endereço (a Busca usa /plantao/<id>). */
+  findShift() {
+    return undefined;
+  },
+  routeFor: null,
+  parseRoute: null,
 };
 
 const shiftModal = document.querySelector("#create-shift-modal");
@@ -557,6 +569,7 @@ function selectShiftSection(section) {
   shiftModal.querySelector("[data-shift-history]").setAttribute("aria-pressed", String(section === "historico"));
   if (section === "habilidades") renderShiftSkills();
   if (section === "pagamentos") syncPaymentValues();
+  if (shiftModal.open) syncShiftRoute("replace");
 }
 
 shiftModal.querySelectorAll("[data-shift-section]").forEach((button) => {
@@ -571,6 +584,59 @@ shiftModal.addEventListener("keydown", (event) => {
 shiftRepeat.addEventListener("change", () => {
   shiftRepeatFields.disabled = !shiftRepeat.checked;
 });
+
+/* Profissional de plantão x situação (como no Alterar Plantão atual):
+   - Sem "Precisa de cobertura", o profissional de plantão é o próprio
+     profissional fixo: o campo fica bloqueado e acompanha o fixo.
+   - "Precisa de cobertura" libera o campo (vazio, para escolher quem cobre).
+   - Com a situação Designado (e um fixo escolhido) não há cobertura: a caixa
+     fica desabilitada e desmarcada.
+   - Faltas e Trocado marcam "Precisa de cobertura" e limpam o campo; as
+     demais ausências (feriado, férias, folga, licença) deixam a caixa livre. */
+const SITUATIONS_NEED_COVERAGE = ["Falta justificada", "Falta não justificada", "Trocado"];
+const shiftSituation = document.querySelector("#shift-situation");
+const shiftFixedProfessional = document.querySelector("#shift-fixed-professional");
+const shiftProfessional = document.querySelector("#shift-professional");
+const shiftCoverage = shiftForm.querySelector('input[name="coverage"]');
+const shiftListProfessionals = shiftForm.querySelector('input[name="list-professionals"]');
+
+function syncShiftProfessionalLock() {
+  const designated = shiftSituation.value === "Designado" && Boolean(shiftFixedProfessional.value);
+  if (designated) shiftCoverage.checked = false;
+  shiftCoverage.disabled = designated;
+  const locked = !shiftCoverage.checked;
+  if (locked) setSelectValue(shiftProfessional, shiftFixedProfessional.value);
+  shiftProfessional.disabled = locked;
+  shiftListProfessionals.disabled = locked;
+  shiftForm.querySelector("[data-shift-professional-field]").title = locked
+    ? "Igual ao profissional fixo. Marque “Precisa de cobertura” para escolher outro profissional."
+    : "";
+  syncSelects(shiftProfessional.closest(".pp-shift-professionals"));
+}
+
+shiftSituation.addEventListener("change", () => {
+  if (SITUATIONS_NEED_COVERAGE.includes(shiftSituation.value)) {
+    shiftCoverage.checked = true;
+    setSelectValue(shiftProfessional, "");
+  }
+  syncShiftProfessionalLock();
+});
+shiftCoverage.addEventListener("change", () => {
+  if (shiftCoverage.checked) setSelectValue(shiftProfessional, "");
+  syncShiftProfessionalLock();
+});
+shiftFixedProfessional.addEventListener("change", syncShiftProfessionalLock);
+
+/* Ao abrir: plantão com alguém cobrindo (plantão ≠ fixo, ou sem fixo) já
+   abre com "Precisa de cobertura" marcada, sem mudar os dados. */
+function initShiftProfessionalLock(saved) {
+  if (!saved || !("coverage" in saved)) {
+    const fixed = shiftFixedProfessional.value;
+    const onDuty = shiftProfessional.value;
+    shiftCoverage.checked = !fixed ? Boolean(onDuty) || shiftSituation.value !== "Designado" : Boolean(onDuty) && onDuty !== fixed;
+  }
+  syncShiftProfessionalLock();
+}
 
 function updateShiftDuration() {
   const start = document.querySelector("#shift-start-time").value;
@@ -645,6 +711,10 @@ function collectShiftData() {
   const checkout = field("#shift-checkout-time");
   const base = editingShift.shift;
   return {
+    /* Setor e data escolhidos: se forem outros, a página move o plantão
+       (shiftModalHooks.save devolve o novo lugar). */
+    sector: shiftSector.value,
+    date: shiftDate.value,
     name: field("#shift-professional"),
     fixedName: field("#shift-fixed-professional"),
     type: field("#shift-type"),
@@ -660,6 +730,10 @@ function collectShiftData() {
       JSON.parse(row.dataset.snapshot || "{}")
     ),
     form: serializeShiftForm(),
+    history: recordShiftHistory(base.history, {
+      title: "Plantão alterado",
+      changes: editingShift.snapshot ? diffShiftForm(editingShift.snapshot, describeShiftForm()) : [],
+    }),
   };
 }
 
@@ -738,10 +812,17 @@ shiftForm.addEventListener("submit", (event) => {
   }
   paidConfirmed = false;
   const saved = editingShift;
-  shiftModalHooks.save(saved, collectShiftData());
-  shiftFocusAfterClose = saved;
+  const data = collectShiftData();
+  /* A página devolve onde o plantão ficou (outro setor ou data = movido). */
+  const place = shiftModalHooks.save(saved, data) || saved;
+  const moved = place.sector !== saved.sector || place.key !== saved.key;
+  shiftFocusAfterClose = place;
   shiftModal.close();
-  showToast("Plantão atualizado com sucesso!");
+  showToast(
+    moved
+      ? `Plantão movido para ${place.sector}${place.key !== saved.key ? `, ${place.key.split("-").reverse().join("/")}` : ""}.`
+      : "Plantão atualizado com sucesso!"
+  );
 });
 
 shiftModal.addEventListener("close", () => {
@@ -788,48 +869,284 @@ function addDays(key, days) {
   return dateKey(new Date(year, month - 1, day + days));
 }
 
+/* --------------------------------------- registro de alterações (histórico)
+   Ao abrir o "Alterar Plantão" o modal guarda um retrato legível de todos os
+   campos (aba, rótulo e valor como aparece na tela). Ao salvar, compara com o
+   retrato novo e grava um registro no histórico do plantão (shift.history,
+   salvo junto com os dados pela página): o que mudou em cada aba, antes →
+   depois, quem e quando. A edição em massa grava o mesmo tipo de registro
+   (mass-shift-modal.js, com recordShiftHistory). */
+const HISTORY_IGNORED_FIELDS = new Set(["list-fixed", "list-professionals"]);
+const HISTORY_EMPTY = "—";
+
+/* Texto visível de um elemento, sem ícones (pp-icon/svg trazem metadados). */
+function plainText(element) {
+  if (!element) return "";
+  const copy = element.cloneNode(true);
+  copy.querySelectorAll("pp-icon, svg, [aria-hidden='true'], [hidden]").forEach((node) => node.remove());
+  return copy.textContent.replace(/\s+/g, " ").trim();
+}
+
+function historyTabName(element) {
+  const panel = element.closest("[data-shift-panel]")?.dataset.shiftPanel;
+  if (!panel || panel === "historico") return null;
+  return plainText(shiftModal.querySelector(`[data-shift-section="${panel}"]`)) || panel;
+}
+
+const cleanLabel = (text) => text.replace(/\s+/g, " ").replace(/[:*]\s*$/, "").trim();
+
+/* Rótulo de um campo do modal pelo name: label[for], label em volta,
+   legenda do grupo ou título da seção. */
+function shiftFieldLabel(name) {
+  const elements = Array.from(shiftForm.elements).filter((element) => element.name === name);
+  const [first] = elements;
+  if (!first) return name;
+  const own = first.id && shiftForm.querySelector(`label[for="${CSS.escape(first.id)}"]`);
+  const group = elements.length > 1 || first.type === "radio";
+  const legend = first.closest("fieldset")?.querySelector("legend");
+  const heading = first.closest("section")?.querySelector("h3, h4");
+  const text =
+    (!group && plainText(own)) ||
+    (!group && plainText(first.closest("label"))) ||
+    (!group && first.getAttribute("aria-label")) ||
+    plainText(legend) ||
+    first.closest("[role=group]")?.getAttribute("aria-label") ||
+    plainText(heading) ||
+    name;
+  return cleanLabel(text);
+}
+
+function optionLabel(input) {
+  return cleanLabel(plainText(input.closest("label")) || input.getAttribute("aria-label") || input.value);
+}
+
+function displayValue(elements) {
+  const [first] = elements;
+  if (first instanceof HTMLSelectElement) return first.value ? first.selectedOptions[0]?.textContent.trim() || first.value : HISTORY_EMPTY;
+  if (first.type === "radio") {
+    const checked = elements.find((element) => element.checked);
+    return checked ? optionLabel(checked) : HISTORY_EMPTY;
+  }
+  if (first.type === "checkbox") {
+    if (elements.length === 1) return first.checked ? "Sim" : "Não";
+    const checked = elements.filter((element) => element.checked).map(optionLabel);
+    return checked.length ? checked.join(", ") : "Nenhum";
+  }
+  const value = first.value.trim();
+  if (!value) return HISTORY_EMPTY;
+  if (first.type === "date") return value.split("-").reverse().join("/");
+  return value;
+}
+
+/* Retrato legível do formulário: name → { tab, label, value }. */
+function describeShiftForm() {
+  const byName = new Map();
+  for (const element of shiftFormControls()) {
+    if (HISTORY_IGNORED_FIELDS.has(element.name) || element.type === "search") continue;
+    if (!byName.has(element.name)) byName.set(element.name, []);
+    byName.get(element.name).push(element);
+  }
+  const snapshot = new Map();
+  for (const [name, elements] of byName) {
+    const tab = historyTabName(elements[0]);
+    if (!tab) continue;
+    let value = displayValue(elements);
+    if (name === "value" && value !== HISTORY_EMPTY && !Number.isNaN(Number(value.replace(",", ".")))) {
+      value = currency.format(Number(value.replace(",", ".")));
+    }
+    snapshot.set(name, { tab, label: shiftFieldLabel(name), value });
+  }
+  const payments = paymentsBody.querySelectorAll('tr[data-payment-state="saved"]').length;
+  const paymentsTab = plainText(shiftModal.querySelector('[data-shift-section="pagamentos"]')) || "Pagamentos";
+  snapshot.set("__payments", { tab: paymentsTab, label: "Pagamentos lançados", value: String(payments) });
+  return snapshot;
+}
+
+function diffShiftForm(before, after) {
+  const changes = [];
+  for (const [name, now] of after) {
+    const was = before.get(name);
+    if (!was || was.value === now.value) continue;
+    changes.push({ tab: now.tab, label: now.label, before: was.value, after: now.value });
+  }
+  return changes;
+}
+
+/* Novo registro no início do histórico do plantão (quem salva é a
+   coordenação; data/hora em ISO para sobreviver a cópias dos dados). */
+function recordShiftHistory(history, { title, changes, kind = "edit" }) {
+  if (!changes.length) return history || [];
+  return [{ kind, title, author: "Você", when: new Date().toISOString(), changes }, ...(history || [])];
+}
+
+/* ------------------------------------------- estado visual dos cartões
+   Usado pela semanal e pela mensal (.pp-weekly-shift):
+   - borda esquerda: verde (preenchido), vermelha (furo: sem profissional de
+     plantão) ou terciária (anunciado: "Anunciar" marcado; vale mais que o
+     furo, porque o anúncio já é a resposta a ele);
+   - sublinhado do horário (.pp-weekly-time): a cor do Tipo do plantão
+     (data-color da opção em #shift-type). */
+function shiftCardState(shift) {
+  if (shift.form?.announce?.length) return "anunciado";
+  if (!shift.name) return "furo";
+  return "preenchido";
+}
+
+function shiftTypeColor(type) {
+  const options = document.querySelector("#shift-type")?.options || [];
+  return Array.from(options).find((option) => option.value === (type || "Plantão"))?.dataset.color;
+}
+
+function decorateShiftCard(card, shift) {
+  card.dataset.shiftState = shiftCardState(shift);
+  const color = shiftTypeColor(shift.type);
+  if (color) card.style.setProperty("--pp-shift-type-color", color);
+}
+
+/* Histórico do plantão: linha do tempo, do mais recente ao mais antigo.
+   Cada registro é um cartão com o que aconteceu, quem fez, quando (data e
+   "há N dias") e os campos alterados (antes → depois). A criação guarda os
+   dados iniciais num "Ver dados iniciais" recolhido. Dados de exemplo,
+   montados a partir do plantão aberto. */
+const historyRelativeFormat = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+
+function historyRelative(when) {
+  const days = Math.round((when - new Date()) / 86400000);
+  if (Math.abs(days) < 1) return "hoje";
+  if (Math.abs(days) < 31) return historyRelativeFormat.format(days, "day");
+  return historyRelativeFormat.format(Math.round(days / 30), "month");
+}
+
 function renderShiftHistory(shift, key, sector) {
   const [year, month, day] = key.split("-").map(Number);
-  const created = new Date(year, month - 1, day - 30, 12, 5, 50);
-  const confirmation = new Date(year, month - 1, day - 10, 15, 34, 42);
+  const at = (offset, hours, minutes) => new Date(year, month - 1, day + offset, hours, minutes);
+  const name = shift.name || "Sem responsável";
+  const current = shift.value ?? 1250;
+  const value = currency.format(current);
+  const firstValue = currency.format(current === 1250 ? 1180 : 1250);
   const entries = [
-    { when: confirmation, changes: [["Solicitação de confirmação", "Aguardando"]] },
     {
-      when: created,
+      kind: "request",
+      title: "Confirmação solicitada",
+      author: "Coordenação",
+      when: at(-3, 15, 34),
+      changes: [["Solicitação de confirmação", "Não solicitado", "Aguardando"]],
+      tag: "Aguardando resposta",
+    },
+    {
+      kind: "change",
+      title: "Valor alterado",
+      author: "Coordenação",
+      when: at(-12, 9, 18),
+      changes: [["Valor", firstValue, value]],
+    },
+    {
+      kind: "assign",
+      title: "Profissional designado",
+      author: "Coordenação",
+      when: at(-20, 17, 2),
       changes: [
+        ["Profissional de plantão", "—", name],
+        ["Situação", "Pendente", shift.situation || "Designado"],
+      ],
+    },
+    {
+      kind: "create",
+      title: "Plantão criado",
+      author: "Pega Plantão",
+      when: at(-30, 12, 5),
+      /* Coluna da esquerda: quando e onde; da direita: quem, valor e estado.
+         Sem profissional de plantão, a linha mostra "Precisa de cobertura". */
+      initial: [
         ["Data", new Date(year, month - 1, day).toLocaleDateString("pt-BR")],
-        ["Início", "19:00"],
-        ["Duração", "12:00"],
-        ["Anunciado", "Não"],
-        ["Precisa de cobertura", "Não"],
-        ["Profissional fixo", shift.name],
-        ["Profissional de plantão", shift.name],
-        ["Situação", "Designado"],
+        ["Início", shift.start || "19:00"],
+        ["Fim", shift.end || "07:00"],
         ["Tipo", shift.type || "Plantão"],
-        ["Valor", currency.format(shift.value ?? 1250)],
         ["Setor", sector],
-        ["Solicitação de confirmação", "Não solicitado"],
-        ["Status de pagamento", "Não pago"],
+        ["Profissional fixo", shift.fixedName || name],
+        shift.name ? ["Profissional de plantão", shift.name] : ["Precisa de cobertura", "Sim"],
+        ["Valor", firstValue],
+        ["Anunciado", "Não"],
+        ["Status do pagamento", "Não pago"],
       ],
     },
   ];
+
+  /* Registros gravados ao salvar (mais recentes primeiro) vêm antes dos de
+     exemplo. */
+  const recorded = (shift.history || []).map((entry) => ({ ...entry, when: new Date(entry.when) }));
+  entries.unshift(...recorded);
+
+  const text = (tag, className, content) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
+  };
+
+  const changeRow = (label, before, after) => {
+    const row = document.createElement("div");
+    const detail = document.createElement("dd");
+    const arrow = text("span", "pp-timeline__arrow", "→");
+    arrow.setAttribute("aria-label", "para");
+    detail.append(text("s", "pp-timeline__before", before), arrow, text("span", "", after));
+    row.append(text("dt", "", label), detail);
+    return row;
+  };
+
   document.querySelector("#shift-history-list").replaceChildren(
     ...entries.map((entry) => {
-      const item = document.createElement("li");
-      const title = document.createElement("p");
-      title.className = "pp-shift-history__title";
-      title.innerHTML = `<strong>Pega Plantão</strong> - ${shiftTimeFormat.format(entry.when).replace(",", " às")}`;
-      const list = document.createElement("dl");
-      entry.changes.forEach(([label, value]) => {
-        const row = document.createElement("div");
-        const term = document.createElement("dt");
-        term.textContent = `${label}:`;
-        const detail = document.createElement("dd");
-        detail.textContent = value;
-        row.append(term, detail);
-        list.append(row);
-      });
-      item.append(title, list);
+      const item = text("li", `pp-timeline__item pp-timeline__item--${entry.kind}`);
+      const dot = text("span", "pp-timeline__dot");
+      dot.setAttribute("aria-hidden", "true");
+      const card = text("article", "pp-timeline__card");
+      const header = text("header", "pp-timeline__header");
+      const title = text("h4", "pp-timeline__title", entry.title);
+      const time = text("time", "pp-timeline__time");
+      time.dateTime = entry.when.toISOString();
+      time.textContent = shiftTimeFormat.format(entry.when).replace(",", " às").replace(/:\d{2}$/, "");
+      time.title = historyRelative(entry.when);
+      header.append(title, time);
+      const meta = text("p", "pp-timeline__meta");
+      meta.append("por ", text("strong", "", entry.author), ` · ${historyRelative(entry.when)}`);
+      if (entry.tag) meta.append(text("span", "pp-timeline__tag", entry.tag));
+      card.append(header, meta);
+
+      if (entry.changes && Array.isArray(entry.changes[0])) {
+        const list = text("dl", "pp-timeline__changes");
+        entry.changes.forEach(([label, before, after]) => list.append(changeRow(label, before, after)));
+        card.append(list);
+      } else if (entry.changes) {
+        /* Registro gravado: alterações agrupadas pela aba do modal. */
+        const groups = new Map();
+        entry.changes.forEach((change) => {
+          if (!groups.has(change.tab)) groups.set(change.tab, []);
+          groups.get(change.tab).push(change);
+        });
+        const wrapper = text("div", "pp-timeline__changes");
+        for (const [tab, changes] of groups) {
+          wrapper.append(text("h5", "pp-timeline__group", tab));
+          const list = document.createElement("dl");
+          list.className = "pp-timeline__group-list";
+          changes.forEach((change) => list.append(changeRow(change.label, change.before, change.after)));
+          wrapper.append(list);
+        }
+        card.append(wrapper);
+        meta.append(text("span", "pp-timeline__count", `${entry.changes.length} ${entry.changes.length === 1 ? "campo" : "campos"}`));
+      }
+      if (entry.initial) {
+        const details = text("details", "pp-timeline__initial");
+        details.append(text("summary", "", `Ver dados iniciais (${entry.initial.length})`));
+        const list = text("dl", "pp-timeline__grid");
+        entry.initial.forEach(([label, valueText]) => {
+          const row = document.createElement("div");
+          row.append(text("dt", "", label), text("dd", "", valueText));
+          list.append(row);
+        });
+        details.append(list);
+        card.append(details);
+      }
+      item.append(dot, card);
       return item;
     })
   );
@@ -867,11 +1184,18 @@ function openShiftEdit(shift, place) {
   renderShiftHistory(shift, key, sector);
   (shift.payments || []).forEach(restorePayment);
   applyShiftForm(shift.form);
+  /* O lugar atual do card vale mais que o salvo no formulário (o plantão
+     pode ter sido movido depois, por exemplo na edição em massa). */
+  setSelectValue(shiftSector, sector);
+  shiftDate.value = key;
+  initShiftProfessionalLock(shift.form);
 
   syncSelects(shiftForm);
   syncPaymentValues();
-  selectShiftSection("informacoes");
+  editingShift.snapshot = describeShiftForm();
+  selectShiftSection(shiftRouteSection);
   shiftModal.showModal();
+  syncShiftRoute("push");
 }
 
 shiftModal.querySelector("[data-shift-history]").addEventListener("click", (event) => {
@@ -1342,7 +1666,144 @@ function openShiftCreate(key, sector) {
   prepareShiftForm("create");
   shiftDate.value = key;
   setSelectValue(shiftSector, sector);
+  initShiftProfessionalLock();
   syncSelects(shiftForm);
-  selectShiftSection("informacoes");
+  selectShiftSection(shiftRouteSection);
   shiftModal.showModal();
+  syncShiftRoute("push");
 }
+
+/* ------------------------------------------------ rotas do modal (URL)
+   Cada modal aberto tem um endereço, para compartilhar ou recarregar:
+     /escala/semanal/plantao/2026-12-08/setor-uti-neonatal/2-0[/detalhes]
+     /escala/semanal/criar-plantao/2026-12-08/setor-uti-neonatal[/anunciar]
+     /escala/busca/plantao/2026-12-04-3
+   O começo é a página (/escala/semanal, /escala/mensal…). Abrir o modal
+   acrescenta uma entrada no histórico (Voltar fecha o modal); trocar de aba
+   só troca o fim do endereço; fechar volta ao endereço da página. Ao abrir
+   um endereço desses, a página abre o modal sozinha. O servidor (server.js)
+   serve a página para esses caminhos. */
+const SHIFT_SECTIONS = ["informacoes", "detalhes", "produtividade", "habilidades", "anunciar", "pagamentos", "trocas", "historico"];
+const shiftPageBase = location.pathname.replace(/\.html$/, "").split("/").slice(0, 3).join("/");
+let shiftRouteSection = "informacoes";
+let shiftRouteSilent = false;
+let shiftRoutePushed = false;
+
+const shiftRouteSlug = (text) =>
+  String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+function sectorFromSlug(slug) {
+  return Array.from(shiftSector.options).find((option) => option.value && shiftRouteSlug(option.value) === slug)?.value;
+}
+
+function currentShiftSection() {
+  return shiftModal.querySelector("[data-shift-section][aria-current='page']")?.dataset.shiftSection || "informacoes";
+}
+
+function shiftRoutePath() {
+  const section = currentShiftSection();
+  const tail = section === "informacoes" ? [] : [section];
+  let segments;
+  if (shiftModal.dataset.mode === "edit" && editingShift) {
+    segments = shiftModalHooks.routeFor?.(editingShift) || [
+      "plantao",
+      editingShift.key,
+      shiftRouteSlug(editingShift.sector),
+      String(editingShift.ref).replace(/:/g, "-"),
+    ];
+  } else {
+    segments = ["criar-plantao", shiftDate.value, shiftRouteSlug(shiftSector.value)].filter(Boolean);
+  }
+  return `${shiftPageBase}/${[...segments, ...tail].map(encodeURIComponent).join("/")}`;
+}
+
+function syncShiftRoute(mode) {
+  if (shiftRouteSilent || !shiftModal.open) return;
+  const path = shiftRoutePath() + location.search;
+  if (path === location.pathname + location.search) return;
+  if (mode === "push" && !history.state?.ppShiftModal) {
+    history.pushState({ ppShiftModal: true }, "", path);
+    shiftRoutePushed = true;
+  } else {
+    history.replaceState({ ...history.state, ppShiftModal: true }, "", path);
+  }
+}
+
+/* Fechar: volta ao endereço da página (Voltar, se fomos nós que abrimos). */
+shiftModal.addEventListener("close", () => {
+  if (shiftRouteSilent || !history.state?.ppShiftModal) return;
+  if (shiftRoutePushed) {
+    shiftRoutePushed = false;
+    history.back();
+  } else {
+    history.replaceState(null, "", shiftPageBase + location.search);
+  }
+});
+
+function parseShiftRoute() {
+  const rest = location.pathname.replace(/\.html$/, "");
+  if (!rest.startsWith(`${shiftPageBase}/`)) return null;
+  const segments = rest.slice(shiftPageBase.length + 1).split("/").filter(Boolean).map(decodeURIComponent);
+  const section = SHIFT_SECTIONS.includes(segments.at(-1)) ? segments.pop() : "informacoes";
+  const custom = shiftModalHooks.parseRoute?.(segments);
+  if (custom) return { ...custom, section };
+  if (segments[0] === "plantao" && segments.length === 4) {
+    const sector = sectorFromSlug(segments[2]);
+    const place = { sector, key: segments[1], ref: segments[3].replace(/-/g, ":") };
+    return sector ? { mode: "edit", place, section } : null;
+  }
+  if (segments[0] === "criar-plantao") {
+    return { mode: "create", key: segments[1], sector: sectorFromSlug(segments[2] || ""), section };
+  }
+  return null;
+}
+
+/* Abre (ou fecha) o modal conforme o endereço atual, sem mexer no histórico. */
+function applyShiftRoute() {
+  const route = parseShiftRoute();
+  shiftRouteSilent = true;
+  try {
+    if (!route) {
+      if (shiftModal.open) shiftModal.close();
+      /* Caminho abaixo da página que não é um modal válido: volta à página. */
+      if (location.pathname.replace(/\.html$/, "").startsWith(`${shiftPageBase}/`)) {
+        history.replaceState(null, "", shiftPageBase + location.search);
+        showToast("Plantão não encontrado.");
+      }
+      return;
+    }
+    shiftRouteSection = route.section;
+    if (route.mode === "edit") {
+      const place = route.place;
+      const shift = shiftModalHooks.findShift(place);
+      if (!shift) {
+        history.replaceState(null, "", shiftPageBase + location.search);
+        showToast("Plantão não encontrado.");
+        return;
+      }
+      if (shiftModal.open) shiftModal.close();
+      openShiftEdit(shift, place);
+    } else {
+      if (shiftModal.open) shiftModal.close();
+      const today = dateKey(new Date());
+      openShiftCreate(/^\d{4}-\d{2}-\d{2}$/.test(route.key || "") ? route.key : today, route.sector || shiftSector.options[0]?.value);
+    }
+    history.replaceState({ ppShiftModal: true }, "", location.href);
+  } finally {
+    shiftRouteSilent = false;
+    shiftRouteSection = "informacoes";
+  }
+}
+
+window.addEventListener("popstate", () => {
+  shiftRoutePushed = false;
+  applyShiftRoute();
+});
+/* Endereço com modal ao carregar: depois dos scripts da página (dados e
+   ganchos prontos). */
+window.addEventListener("load", applyShiftRoute);

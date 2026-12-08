@@ -11,6 +11,12 @@
       rel="stylesheet"
     />
     <title>Início · Pega Plantão</title>
+    <!-- A página inicial é a Escala Semanal. O servidor (server.js) já
+         redireciona "/"; isto cobre um servidor antigo (ainda não reiniciado)
+         ou outro servidor estático — por isso aponta para o arquivo .html,
+         que existe em qualquer um deles. -->
+    <meta http-equiv="refresh" content="0; url=/escala/semanal.html" />
+    <script>location.replace("/escala/semanal.html");</script>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/components/app-shell.js"></script>
   </head>

@@ -57,6 +57,40 @@ Outros scripts:
 
 A porta pode ser trocada com `PORT=…` (ex.: `PORT=3200 npm run dev`).
 
+### Endereços (URLs)
+
+- `/` redireciona para a **Escala Semanal** (`/escala/semanal`), a página
+  inicial. O `public/index.html` redireciona para `/escala/semanal.html`
+  (existe em qualquer servidor) se for servido por outro servidor ou por um
+  `server.js` antigo ainda rodando.
+- `npm start` / `npm run dev` reiniciam o servidor sozinhos quando o
+  `server.js` muda (`node --watch-path`).
+- As páginas têm endereço sem `.html`: `/escala/semanal`, `/escala/mensal`,
+  `/escala/busca`, `/account-preferences` (o `.html` continua funcionando).
+  O `server.js` serve a página mais próxima para qualquer caminho abaixo dela
+  sem arquivo próprio — é o que permite as rotas dos modais.
+- **Modal de plantão** (`shift-modal.js`): abrir o modal muda o endereço, trocar
+  de aba muda o fim dele e fechar volta ao da página. Voltar/Avançar do
+  navegador fecham/reabrem o modal, e abrir (ou recarregar) um desses
+  endereços abre o modal direto, na aba certa, mostrando a semana/mês do
+  plantão:
+
+  | endereço | abre |
+  | --- | --- |
+  | `/escala/semanal/plantao/2026-12-08/setor-uti-neonatal/1-0` | Alterar Plantão (data / setor / plantão do dia) |
+  | `/escala/semanal/plantao/…/1-0/detalhes` | o mesmo, na aba Detalhes |
+  | `/escala/semanal/criar-plantao/2026-12-10/setor-uti-neonatal` | Criar Plantão com data e setor (os dois opcionais) |
+  | `/escala/mensal/plantao/2026-12-08/uti-neonatal/0` | Alterar Plantão na escala mensal |
+  | `/escala/busca/plantao/2026-12-08-1` | Alterar Plantão a partir da busca (id do plantão) |
+
+  Abas: `informacoes` (padrão, sem sufixo), `detalhes`, `produtividade`,
+  `habilidades`, `anunciar`, `pagamentos`, `trocas`, `historico`. Endereço de
+  plantão que não existe volta para a página com o aviso "Plantão não
+  encontrado". Cada página informa como achar o plantão em
+  `shiftModalHooks.findShift` (e, se o formato for outro, `routeFor` /
+  `parseRoute`, como na Busca). A edição em massa não tem endereço, porque
+  depende da seleção na tela.
+
 ## Estrutura
 
 ```
@@ -166,6 +200,25 @@ diálogos e botões (a cor `#1678DC` dos SVGs, a menos que o `pp-icon` tenha
 e os divisores (`.pp-shell-divider`). Para um novo tema, crie um bloco
 `[data-pp-theme="…"]` com as mesmas variáveis e adicione-o a `THEMES` em
 `app-shell.js`.
+
+### Dados das escalas (compartilhados)
+
+Semanal, Mensal e Busca usam os mesmos dados de exemplo, de
+`public/shift-data.js` (carregado depois de `shift-modal.js` e
+`mass-shift-modal.js`, antes do script da página):
+
+- **Mesmos locais, setores e profissionais** nas três páginas (3 locais, 12
+  setores, 13 profissionais com CRM). Na semanal, o filtro **Local** troca os
+  setores mostrados.
+- **Mesmos plantões:** gerados de forma determinística por setor + data
+  (horário, tipo, valor, fixo/plantão, furo, cobertura, anúncio, pagamento e
+  check-in dos dias passados). O mesmo dia mostra os mesmos plantões em
+  qualquer página.
+- **Alterações salvas no navegador** (`localStorage`, chave
+  `pp-escala-dados`): editar, mover de setor/data, edição em massa, marcar
+  como pago e apagar aparecem nas outras páginas (e em outras abas abertas)
+  e continuam depois de recarregar. Para voltar aos dados originais, rode
+  `ShiftData.reset()` no console do navegador.
 
 ### Escala › Busca
 

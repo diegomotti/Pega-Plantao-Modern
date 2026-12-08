@@ -19,14 +19,9 @@ const monthlyMode = document.querySelector("#monthly-mode");
 const monthlyFilter = document.querySelector("#monthly-filter");
 const monthlyFilterLabel = document.querySelector("[data-monthly-filter-label]");
 
-const monthlySectors = ["Clínica médica", "Pediatria", "UTI Neonatal", "Cardiologia", "Pronto-socorro"];
-const monthlyProfessionals = [
-  "Ana Beatriz Souza", "Bruno Carvalho", "Camila Rocha", "Daniel Ferreira", "Eduarda Lima",
-  "Felipe Martins", "Gabriela Nunes", "Henrique Alves", "Isabela Costa", "João Pedro Ramos",
-  "Larissa Mendes", "Lucas Oliveira", "Mariana Teixeira", "Mateus Barbosa", "Natália Duarte",
-  "Otávio Pires", "Paula Moreira", "Rafael Cunha", "Renata Azevedo", "Sofia Ribeiro",
-  "Thiago Moura", "Vitória Santos",
-];
+/* Setores e profissionais: os mesmos da semanal e da busca (shift-data.js). */
+const monthlySectors = ShiftData.sectors;
+const monthlyProfessionals = ShiftData.professionalNames;
 
 /* Mesmas cores do select "Tipo" do modal de plantão (escala semanal). */
 const monthlyShiftTypes = [
@@ -36,8 +31,6 @@ const monthlyShiftTypes = [
   { name: "Fim de semana", color: "var(--pp-palette-green-500)" },
 ];
 
-/* Plantões por dia da semana (Seg → Dom), como no Figma. */
-const SHIFTS_PER_WEEKDAY = [2, 1, 2, 1, 2, 1, 2];
 
 const monthlyToday = new Date();
 let monthlyCursor = new Date(monthlyToday.getFullYear(), monthlyToday.getMonth(), 1);
@@ -46,18 +39,6 @@ function monthlyDateKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function monthlyHash(text) {
-  let hash = 2166136261;
-  for (let index = 0; index < text.length; index += 1) {
-    hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-/* Alterações salvas pelo "Atualizar plantão" (modal compartilhado,
-   shift-modal.js), por card: setor + data + posição no dia. */
-const monthlyOverrides = new Map();
 const monthlyShiftKey = (sector, key, ref) => `${sector}|${key}|${ref}`;
 
 /* Edição em massa (como na semanal): o lápis liga o modo; cada plantão do
@@ -66,28 +47,18 @@ const monthlyShiftKey = (sector, key, ref) => `${sector}|${key}|${ref}`;
 let monthlyMassEdit = false;
 const monthlyMassSelection = new Set();
 
+/* Plantões de um setor num dia: shift-data.js (os mesmos da semanal e da
+   busca, com as alterações salvas em qualquer uma delas). */
 function monthlyShiftsFor(sector, date) {
-  const key = monthlyDateKey(date);
-  const weekday = (date.getDay() + 6) % 7;
-  const seed = monthlyHash(`${sector}|${key}`);
-  const used = new Set();
-  return Array.from({ length: SHIFTS_PER_WEEKDAY[weekday] }, (_, index) => {
-    let pick = (seed + index * 7) % monthlyProfessionals.length;
-    while (used.has(pick)) pick = (pick + 1) % monthlyProfessionals.length;
-    used.add(pick);
-    const ref = String(index);
-    return {
-      name: monthlyProfessionals[pick],
-      start: "19:00",
-      end: "07:00",
-      situation: "Designado",
-      ...monthlyOverrides.get(monthlyShiftKey(sector, key, ref)),
-      sector,
-      key,
-      ref,
-    };
-  });
+  return ShiftData.shiftsFor(sector, monthlyDateKey(date));
 }
+
+function monthlyShiftAt(sector, key, ref) {
+  return ShiftData.shiftAt(sector, key, ref);
+}
+
+/* Salva (e move, se o setor ou a data mudaram); devolve o novo lugar. */
+const saveMonthlyShift = (place, data) => ShiftData.save(place, data);
 
 function monthlyCapitalize(text) {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -197,10 +168,15 @@ function renderMonthlySchedule() {
       const person = document.createElement("span");
       person.textContent = label;
       person.title = label;
+      if (!label) {
+        person.innerHTML = '<span class="pp-weekly-furo">Furo</span>';
+        person.title = "Furo: plantão sem profissional";
+      }
       const time = document.createElement("span");
       time.className = "pp-weekly-time";
       time.innerHTML = `${shift.start}<br>${shift.end}`;
       card.append(person, time);
+      decorateShiftCard(card, shift);
       cell.append(card);
     });
     cells.push(cell);
@@ -408,14 +384,14 @@ monthlyGrid.addEventListener("change", (event) => {
 /* Modal compartilhado "Alterar selecionados" (mass-shift-modal.js). */
 massShiftHooks.sectors = () => monthlySectors;
 massShiftHooks.professionals = () => monthlyProfessionals;
-massShiftHooks.previous = ({ sector, date, ref }) => monthlyOverrides.get(monthlyShiftKey(sector, date, ref));
-massShiftHooks.save = ({ sector, date, ref }, next) => monthlyOverrides.set(monthlyShiftKey(sector, date, ref), next);
+massShiftHooks.previous = ({ sector, date, ref }) => ShiftData.override({ sector, key: date, ref });
+massShiftHooks.save = ({ sector, date, ref }, next) => saveMonthlyShift({ sector, key: date, ref }, next);
 massShiftHooks.done = () => setMonthlyMassEdit(false);
 
 massEditOpen.addEventListener("click", () => {
   openMassEdit([...monthlyMassSelection].map((massKey) => {
     const [sector, date, ref] = massKey.split("|");
-    return { sector, date, ref, shift: monthlyShiftsFor(sector, monthlyDateFromKey(date))[Number(ref)] };
+    return { sector, date, ref, shift: monthlyShiftAt(sector, date, ref) };
   }));
 });
 
@@ -433,14 +409,39 @@ function monthlyDateFromKey(key) {
   return new Date(year, month - 1, day);
 }
 
-shiftModalHooks.save = ({ sector, key, ref }, data) => {
-  monthlyOverrides.set(monthlyShiftKey(sector, key, ref), data);
+shiftModalHooks.save = (place, data) => {
+  const saved = saveMonthlyShift(place, data);
+  /* Movido: mostra o mês (e, na visão por setor, o setor) de destino. */
+  if (saved.key !== place.key) {
+    const date = monthlyDateFromKey(saved.key);
+    monthlyCursor = new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+  if (saved.sector !== place.sector && monthlyMode.value === "sector") {
+    monthlyFilter.value = saved.sector;
+    syncSelects(monthlyFilter.closest(".pp-field"));
+  }
   renderMonthlySchedule();
+  return saved;
 };
 shiftModalHooks.cardFor = ({ sector, key, ref }) =>
   monthlyGrid.querySelector(
     `[data-monthly-shift="${key}"][data-monthly-sector="${CSS.escape(sector)}"][data-monthly-ref="${ref}"]`
   );
+/* Endereço /escala/mensal/plantao/<data>/<setor>/<ref>: mostra o mês (e o
+   setor, na visão por setor) do plantão e devolve os dados dele. */
+shiftModalHooks.findShift = ({ sector, key, ref }) => {
+  if (!monthlySectors.includes(sector) || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return undefined;
+  const date = monthlyDateFromKey(key);
+  const shift = monthlyShiftAt(sector, key, ref);
+  if (!shift) return undefined;
+  monthlyCursor = new Date(date.getFullYear(), date.getMonth(), 1);
+  if (monthlyMode.value === "sector" && monthlyFilter.value !== sector) {
+    monthlyFilter.value = sector;
+    syncSelects(monthlyFilter.closest(".pp-field"));
+  }
+  renderMonthlySchedule();
+  return shift;
+};
 
 document.querySelector("main").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
@@ -455,7 +456,7 @@ document.querySelector("main").addEventListener("click", (event) => {
   }
   if (card instanceof HTMLElement) {
     const { monthlyShift: key, monthlySector: sector, monthlyRef: ref } = card.dataset;
-    const shift = monthlyShiftsFor(sector, monthlyDateFromKey(key))[Number(ref)];
+    const shift = monthlyShiftAt(sector, key, ref);
     openShiftEdit(shift, { sector, key, ref });
     return;
   }
@@ -476,4 +477,14 @@ document.querySelector("main").addEventListener("click", (event) => {
 
 fillMonthlyFilter();
 renderMonthlyTypeIndex();
+/* Cabeçalho dos dias (Seg → Dom): linha e sombra quando o calendário rola. */
+const monthlyScroll = monthlyGrid.closest(".pp-schedule-scroll");
+if (monthlyScroll) {
+  const syncScrolled = () => monthlyScroll.toggleAttribute("data-scrolled", monthlyScroll.scrollTop > 0);
+  monthlyScroll.addEventListener("scroll", syncScrolled, { passive: true });
+  syncScrolled();
+}
+
+/* Alterações feitas em outra aba (semanal, busca): redesenha. */
+ShiftData.onChange(renderMonthlySchedule);
 renderMonthlySchedule();

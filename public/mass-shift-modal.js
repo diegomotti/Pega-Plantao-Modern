@@ -560,7 +560,8 @@ massForm.addEventListener("click", (event) => {
 massForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const changes = {};
-  for (const name of ["type", "fixedName", "situation", "name", "start", "end", "value"]) {
+  /* Setor diferente move os plantões para ele (a página decide como). */
+  for (const name of ["sector", "type", "fixedName", "situation", "name", "start", "end", "value"]) {
     const control = massControl(name);
     if (control.value === control.dataset.initial || control.value === "") continue;
     changes[name] = name === "value" ? Number(control.value.replace(",", ".")) : control.value;
@@ -581,9 +582,46 @@ massForm.addEventListener("submit", (event) => {
     return;
   }
   const groupValues = massGroupInputs().map((input) => input.value);
+  /* Registro no histórico de cada plantão (shift-modal.js): aba, rótulo e
+     antes → depois de cada campo alterado aqui. */
+  const infoTab = plainText(document.querySelector('#create-shift-modal [data-shift-section="informacoes"]')) || "Informações";
+  const massLabel = (name) => plainText(massForm.querySelector(`[data-mass-field="${name}"] label`)) || name;
+  const shown = (name, value) =>
+    value === undefined || value === null || value === "" ? "—" : name === "value" ? currency.format(Number(value)) : String(value);
+  const formShown = (value) => (Array.isArray(value) ? (value.length ? (value.length === 1 && value[0] === "on" ? "Sim" : value.join(", ")) : "Não") : value || "—");
+  const formTab = (formName) => {
+    const control = document.querySelector(`#create-shift-modal [name="${formName}"]`);
+    return (control && historyTabName(control)) || infoTab;
+  };
+  const groupLabel = (value) => {
+    const input = massGroupInputs().find((candidate) => candidate.value === value);
+    return plainText(input?.closest("label")) || value;
+  };
   for (const item of massItems) {
     const previous = massShiftHooks.previous(item) || {};
     const next = { ...previous, ...changes };
+    const before = item.shift || {};
+    const history = [
+      ...Object.entries(changes).map(([name, value]) => ({
+        tab: infoTab,
+        label: massLabel(name),
+        before: shown(name, MASS_FIELDS[name].get(item)),
+        after: shown(name, value),
+      })),
+      ...Object.entries(formChanges).map(([formName, value]) => ({
+        tab: formTab(formName),
+        label: shiftFieldLabel(formName),
+        before: formShown(before.form?.[formName]),
+        after: formShown(value),
+      })),
+      ...groupChanges.map(([value, on]) => ({
+        tab: formTab("announce-groups"),
+        label: `Anúncio: ${groupLabel(value)}`,
+        before: on ? "Não" : "Sim",
+        after: on ? "Sim" : "Não",
+      })),
+    ].filter((change) => change.before !== change.after);
+    next.history = recordShiftHistory(before.history, { title: "Alterado em massa", kind: "mass", changes: history });
     /* O "Alterar Plantão" individual restaura o formulário salvo (form): os
        campos alterados aqui também são atualizados nele. */
     if (previous.form || Object.keys(formChanges).length || groupChanges.length) {
@@ -601,5 +639,9 @@ massForm.addEventListener("submit", (event) => {
   const count = massItems.length;
   massModal.close();
   massShiftHooks.done();
-  showToast(`${count} ${count === 1 ? "plantão atualizado" : "plantões atualizados"} com sucesso!`);
+  showToast(
+    changes.sector
+      ? `${count} ${count === 1 ? "plantão movido" : "plantões movidos"} para ${changes.sector}.`
+      : `${count} ${count === 1 ? "plantão atualizado" : "plantões atualizados"} com sucesso!`
+  );
 });

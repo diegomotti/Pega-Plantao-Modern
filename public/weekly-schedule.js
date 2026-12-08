@@ -11,34 +11,10 @@ const weeklyPlace = document.querySelector("#weekly-place");
 const weeklyPlaceTitle = document.querySelector("#weekly-place-title");
 const weeklyShowCheckinout = document.querySelector("#weekly-show-checkinout");
 
-const sectors = ["Setor Omar Philips", "Setor Pediatria Delicada II", "Setor UTI Neonatal", "Setor Cardiologia"];
-const exampleShifts = {
-  1: [{
-      name: "Alfonso Calzoni",
-      tone: "green",
-      status: "done",
-      checkin: "19:04",
-      checkout: "07:02",
-      comment: "Cheguei alguns minutos depois por causa do trânsito.",
-    }],
-  2: [
-    { name: "Gretchen George", tone: "yellow", status: "undone" },
-    { name: "Gretchen Dias", tone: "red", status: "alert", checkin: "19:41" },
-  ],
-  3: [
-    { name: "Alena Septimus", tone: "blue", status: "waiting" },
-    { name: "Nolan Lubin" },
-    { name: "Hanna Donin" },
-  ],
-  4: [
-    { name: "Chance Workman" },
-    { name: "Kaylynn Vetrovs" },
-    { name: "Tiana Herwitz" },
-    { name: "Gretchen Vaccaro" },
-  ],
-  5: [{ name: "Aspen Korsgaard" }, { name: "Jaxson Rosser" }, { name: "Skylar Saris" }],
-  6: [{ name: "Nolan Lubin" }, { name: "Nolan Lubin" }],
-};
+/* Dados compartilhados com a mensal e a busca (shift-data.js): os setores
+   são os do local escolhido em "Local" (menu da barra). */
+let sectors = ShiftData.sectorsOf(weeklyPlace?.value) || ShiftData.places[0].sectors;
+if (!sectors.length) sectors = ShiftData.places[0].sectors;
 
 /* Ícones de check-in dos cartões (Lumen DS, type "services"). */
 const checkinStatus = {
@@ -63,11 +39,6 @@ function formatMonth(date) {
   return `${month.charAt(0).toUpperCase()}${month.slice(1)}/${String(date.getFullYear()).slice(-2)}`;
 }
 
-/* Alterações salvas pelo "Atualizar plantão", por card (setor + data + plantão).
-   Os dados de exemplo se repetem em todos os setores; a alteração vale só
-   para o card editado. */
-const shiftOverrides = new Map();
-
 /* Edição em massa: o botão de lápis da barra do local liga o modo. Cada
    plantão ganha um checkbox ao lado do nome e cada setor um checkbox abaixo
    do nome (marca todos os plantões do setor na semana). A barra mostra
@@ -81,11 +52,22 @@ function shiftKey(sector, key, ref) {
   return `${sector}|${key}|${ref}`;
 }
 
+/* Plantões vêm de shift-data.js (os mesmos da mensal e da busca). Mover de
+   setor ou data também é lá: ShiftData.save devolve o novo lugar. */
 function shiftFor(sector, key, ref) {
-  const [weekday, index] = ref.split(":").map(Number);
-  const base = exampleShifts[weekday]?.[index];
-  if (!base) return undefined;
-  return { start: "19:00", end: "07:00", situation: "Designado", ...base, ...shiftOverrides.get(shiftKey(sector, key, ref)) };
+  return ShiftData.shiftAt(sector, key, ref);
+}
+
+function shiftRefsFor(sector, key) {
+  return ShiftData.shiftsFor(sector, key).map((shift) => shift.ref);
+}
+
+/* Mostra o local de um setor (se for de outro local, troca o "Local"). */
+function showPlaceOf(sector) {
+  const place = ShiftData.placeOf(sector);
+  if (!place || sectors.includes(sector) || !weeklyPlace) return;
+  weeklyPlace.value = place;
+  weeklyPlace.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 function shiftForCard(card) {
@@ -93,14 +75,33 @@ function shiftForCard(card) {
 }
 
 /* Modal compartilhado (shift-modal.js): onde salvar e qual card focar. */
-shiftModalHooks.save = ({ sector, key, ref }, data) => {
-  shiftOverrides.set(shiftKey(sector, key, ref), data);
+shiftModalHooks.save = (place, data) => {
+  const saved = ShiftData.save(place, data);
+  showPlaceOf(saved.sector);
+  /* Mudou de semana: mostra a semana de destino. */
+  if (saved.key !== place.key) {
+    const [year, month, day] = saved.key.split("-").map(Number);
+    weekStart = startOfWeek(new Date(year, month - 1, day));
+  }
   renderWeeklySchedule();
+  return saved;
 };
 shiftModalHooks.cardFor = ({ sector, key, ref }) =>
   weeklySectors.querySelector(
     `[data-shift-edit="${ref}"][data-shift-edit-date="${key}"][data-shift-edit-sector="${CSS.escape(sector)}"]`
   );
+/* Endereço /escala/semanal/plantao/<data>/<setor>/<ref>: mostra a semana do
+   plantão e devolve os dados dele (shift-modal.js abre o modal). */
+shiftModalHooks.findShift = ({ sector, key, ref }) => {
+  if (!ShiftData.sectors.includes(sector) || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return undefined;
+  const shift = shiftFor(sector, key, ref);
+  if (!shift) return undefined;
+  showPlaceOf(sector);
+  const [year, month, day] = key.split("-").map(Number);
+  weekStart = startOfWeek(new Date(year, month - 1, day));
+  renderWeeklySchedule();
+  return shift;
+};
 
 function shiftTypeName(shift) {
   return shift.type || "Plantão";
@@ -257,26 +258,30 @@ function renderWeeklySchedule() {
       column.append(add);
       const weekday = (date.getDay() + 6) % 7;
       const orderByType = document.querySelector('input[name="weekly-order"]:checked')?.value === "type";
-      const dayShifts = (exampleShifts[weekday] || []).map((_, index) => ({
-        shift: shiftFor(sector, key, `${weekday}:${index}`),
-        index,
+      const dayShifts = shiftRefsFor(sector, key).map((ref) => ({
+        shift: shiftFor(sector, key, ref),
+        ref,
       }));
       if (orderByType) {
         dayShifts.sort((a, b) => shiftTypeName(a.shift).localeCompare(shiftTypeName(b.shift), "pt-BR"));
       }
-      dayShifts.forEach(({ shift, index }) => {
+      dayShifts.forEach(({ shift, ref }) => {
         const card = document.createElement("button");
         card.type = "button";
         card.className = "pp-weekly-shift";
-        card.dataset.shiftEdit = `${weekday}:${index}`;
+        card.dataset.shiftEdit = ref;
         card.dataset.shiftEditDate = key;
         card.dataset.shiftEditSector = sector;
-        if (shift.tone) card.classList.add(`pp-weekly-shift--${shift.tone}`);
-        const massKey = shiftKey(sector, key, `${weekday}:${index}`);
+        /* Check-in (fundo do cartão, ícone e horários) só com "Mostrar
+           Entrada e Saída" marcado no filtro. */
+        const showCheckin = Boolean(weeklyShowCheckinout?.checked);
+        if (showCheckin && shift.tone) card.classList.add(`pp-weekly-shift--${shift.tone}`);
+        const massKey = shiftKey(sector, key, ref);
         card.dataset.massKey = massKey;
         const person = document.createElement("span");
         person.textContent = shift.name;
-        const checkin = checkinStatus[shift.status];
+        if (!shift.name) person.innerHTML = '<span class="pp-weekly-furo">Furo</span>';
+        const checkin = showCheckin && checkinStatus[shift.status];
         if (checkin) {
           const status = document.createElement("pp-icon");
           status.className = "pp-weekly-checkin";
@@ -287,7 +292,7 @@ function renderWeeklySchedule() {
           status.title = checkin.label;
           person.append(status);
         }
-        if (weeklyShowCheckinout?.checked && (shift.checkin || shift.checkout)) {
+        if (showCheckin && (shift.checkin || shift.checkout)) {
           const times = document.createElement("small");
           times.className = "pp-weekly-checkinout";
           times.textContent = `E ${shift.checkin || "--:--"} · S ${shift.checkout || "--:--"}`;
@@ -312,6 +317,7 @@ function renderWeeklySchedule() {
           card.setAttribute("aria-label", `Alterar plantão de ${description}`);
         }
         card.append(person, time);
+        decorateShiftCard(card, shift);
         column.append(card);
       });
       /* Resumo do dia, visível só com o setor recolhido. */
@@ -386,10 +392,10 @@ function setMassEdit(active) {
 massEditToggle.addEventListener("click", () => setMassEdit(true));
 massEditActions.querySelector("[data-mass-edit-cancel]").addEventListener("click", () => setMassEdit(false));
 /* Modal compartilhado (mass-shift-modal.js). */
-massShiftHooks.sectors = () => sectors;
-massShiftHooks.professionals = () => exampleProfessionals;
-massShiftHooks.previous = ({ sector, date, ref }) => shiftOverrides.get(shiftKey(sector, date, ref));
-massShiftHooks.save = ({ sector, date, ref }, next) => shiftOverrides.set(shiftKey(sector, date, ref), next);
+massShiftHooks.sectors = () => ShiftData.sectors;
+massShiftHooks.professionals = () => ShiftData.professionalNames;
+massShiftHooks.previous = ({ sector, date, ref }) => ShiftData.override({ sector, key: date, ref });
+massShiftHooks.save = ({ sector, date, ref }, next) => ShiftData.save({ sector, key: date, ref }, next);
 massShiftHooks.done = () => setMassEdit(false);
 
 massEditOpen.addEventListener("click", () => {
@@ -590,13 +596,14 @@ document.querySelector("main").addEventListener("click", (event) => {
   if (button) showToast(`${button.dataset.weeklyPlaceholder} — em construção.`);
 });
 
-/* Setores e profissionais das listas vêm dos dados de exemplo da escala. */
-const exampleProfessionals = [...new Set(Object.values(exampleShifts).flat().map((shift) => shift.name))].sort((a, b) =>
-  a.localeCompare(b, "pt-BR")
-);
-fillSelect(shiftSector, sectors, false);
-fillSelect(document.querySelector("#shift-fixed-professional"), exampleProfessionals, true);
-fillSelect(document.querySelector("#shift-professional"), exampleProfessionals, true);
+/* Setores e profissionais das listas: os mesmos da mensal e da busca
+   (shift-data.js). O Setor do modal lista todos os locais, para mover um
+   plantão para um setor de outro local. */
+fillSelect(shiftSector, ShiftData.sectors, false);
+fillSelect(document.querySelector("#shift-fixed-professional"), ShiftData.professionalNames, true);
+fillSelect(document.querySelector("#shift-professional"), ShiftData.professionalNames, true);
+/* Alterações feitas em outra aba (mensal, busca): redesenha. */
+ShiftData.onChange(renderWeeklySchedule);
 
 renderWeeklySchedule();
 
@@ -617,8 +624,11 @@ function renderServiceTypeIndex() {
 renderServiceTypeIndex();
 
 /* ------------------------------------------------- filtro (pp-dialog-menu) */
+/* Local: troca os setores da escala (os do local escolhido). */
 weeklyPlace?.addEventListener("change", () => {
   weeklyPlaceTitle.textContent = weeklyPlace.value;
+  sectors = ShiftData.sectorsOf(weeklyPlace.value);
+  renderWeeklySchedule();
 });
 document.querySelectorAll('input[name="weekly-order"], #weekly-show-checkinout').forEach((input) => {
   input.addEventListener("change", renderWeeklySchedule);
