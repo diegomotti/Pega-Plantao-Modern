@@ -259,7 +259,7 @@
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="professional"></pp-icon>Profissional</a>
     <a href="/escala/busca" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
     <a href="/escala/modelo" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="checkinJustify"></pp-icon>Justificativas de horário</a>
+    <a href="/escala/justificativas" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="checkinJustify"></pp-icon>Justificativas de horário</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="calendarCancel"></pp-icon>Cancelamentos de Agenda</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="tools" name="syncServices"></pp-icon>Sincronização de Plantões</a>
   </div>

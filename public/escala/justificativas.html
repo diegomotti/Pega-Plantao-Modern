@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas | Justificativas de horário | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Justificativas de horário"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Justificativas de horário (atual: alpha.pegaplantao.com.br/JustificativasDeHorario):
+             o profissional pede para corrigir a entrada/saída registrada de um
+             plantão e o coordenador aprova ou recusa. Mesma estrutura da Busca:
+             filtros em cima, lista paginada com seleção e ações em massa.
+             Clicar numa linha abre a justificativa. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Justificativas de horário">
+          <div class="pp-search-bar">
+            <h1 class="pp-search-title">Justificativas de horário</h1>
+            <nav class="pp-pagination" aria-label="Páginas do resultado" data-justify-pagination></nav>
+          </div>
+
+          <!-- Filtros: período (data do plantão), setores, profissionais e situação. -->
+          <form class="pp-search-filters" aria-label="Filtros das justificativas" data-justify-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
+              <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[name='inicio']" required /></label>
+              <div class="relative w-60">
+                <label for="justify-setores" class="pp-select-label">Setor(es)</label>
+                <select id="justify-setores" name="setores" multiple data-multi-select data-placeholder="Todos os setores"></select>
+              </div>
+              <div class="relative w-60">
+                <label for="justify-profissionais" class="pp-select-label">Profissional(is)</label>
+                <select id="justify-profissionais" name="profissionais" multiple data-multi-select data-placeholder="Todos os profissionais"></select>
+              </div>
+              <div class="relative w-40">
+                <label for="justify-situacao" class="pp-select-label">Situação</label>
+                <select id="justify-situacao" name="situacao" class="pp-select w-full">
+                  <option value="todas">Todas</option>
+                  <option value="solicitado">Solicitado</option>
+                  <option value="aprovado">Aprovado</option>
+                  <option value="recusado">Recusado</option>
+                </select>
+              </div>
+              <div class="pp-search-filters__actions">
+                <button type="submit" class="pp-btn pp-btn--md">
+                  <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Resultado: só a lista rola. -->
+          <section class="pp-search-results" aria-labelledby="justify-summary">
+            <div class="pp-search-toolbar">
+              <p id="justify-summary" class="pp-search-summary" aria-live="polite" data-justify-summary></p>
+              <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para as justificativas selecionadas">
+                <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-justify-action="recusado" disabled>
+                  <pp-icon type="appbar" name="recuse" tone="solid" color="currentColor" class="size-4"></pp-icon>Recusar
+                </button>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-justify-action="aprovado" disabled>
+                  <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Aprovar
+                </button>
+                <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-justify-print>
+                  <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="pp-search-panel scrollbar-slim" data-justify-scroll>
+              <table class="pp-search-table">
+                <caption class="sr-only">Justificativas de horário encontradas</caption>
+                <colgroup>
+                  <col class="w-13" />
+                  <col class="w-36" />
+                  <col class="w-60" />
+                  <col class="w-52" />
+                  <col />
+                  <col class="w-32" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class="pp-search-table__check">
+                      <label class="pp-check" title="Selecionar as justificativas pendentes desta página">
+                        <input type="checkbox" class="sr-only" aria-label="Selecionar as justificativas pendentes desta página" data-justify-select-page />
+                        <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                      </label>
+                    </th>
+                    <th scope="col">Solicitado em</th>
+                    <th scope="col">Profissional</th>
+                    <th scope="col">Entrada ~ Saída</th>
+                    <th scope="col">Local · Setor</th>
+                    <th scope="col">Situação</th>
+                  </tr>
+                </thead>
+                <tbody data-justify-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-justify-empty hidden>Nenhuma justificativa encontrada com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Justificativa: plantão, horários (previsto / realizado / solicitado),
+         mensagem do profissional e a resposta do coordenador. Pendente: dá
+         para ajustar a entrada/saída que vale e aprovar ou recusar.
+         Respondida: só leitura. -->
+    <!-- tabindex="-1": ao abrir, o script põe o foco no próprio diálogo, não
+         no X (que aparecia com o contorno de foco). -->
+    <dialog id="justify-modal" class="pp-modal pp-justify-modal" aria-labelledby="justify-modal-title" tabindex="-1">
+      <form method="dialog" class="pp-modal__layout" data-justify-form novalidate>
+        <div class="pp-modal__header">
+          <div class="flex min-w-0 items-center gap-4">
+            <pp-icon type="services" name="justify" class="size-8 shrink-0" aria-hidden="true"></pp-icon>
+            <div class="min-w-0">
+              <h2 id="justify-modal-title" class="pp-justify-modal__title">
+                <span class="truncate" data-justify-title></span>
+                <span class="pp-search-tag" data-justify-status></span>
+              </h2>
+              <p class="pp-justify-modal__meta" data-justify-requested></p>
+            </div>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-justify-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-modal__body scrollbar-slim">
+          <div class="pp-justify-grid">
+            <!-- Plantão e horários -->
+            <section class="pp-justify-card" aria-labelledby="justify-shift-title">
+              <div class="pp-justify-card__head">
+                <h3 id="justify-shift-title" class="pp-justify-card__title">Plantão designado</h3>
+                <a class="pp-btn pp-btn--outline px-3 py-1" data-justify-shift-link>
+                  <pp-icon type="tools" name="preview" color="currentColor" class="size-4"></pp-icon>Ver plantão
+                </a>
+              </div>
+              <dl class="pp-justify-info">
+                <div><dt>Local</dt><dd data-justify-place></dd></div>
+                <div><dt>Setor</dt><dd data-justify-sector></dd></div>
+                <div><dt>Data</dt><dd data-justify-date></dd></div>
+              </dl>
+
+              <table class="pp-justify-times">
+                <caption class="sr-only">Horários do plantão</caption>
+                <thead>
+                  <tr><th scope="col"><span class="sr-only">Horário</span></th><th scope="col">Entrada</th><th scope="col">Saída</th></tr>
+                </thead>
+                <tbody data-justify-times></tbody>
+              </table>
+              <ul class="pp-justify-legend" aria-label="Legenda">
+                <li><span class="pp-justify-dot pp-justify-dot--late"></span>Atraso / fora do horário</li>
+                <li><span class="pp-justify-dot pp-justify-dot--same"></span>Sem alteração</li>
+                <li><span class="pp-justify-dot pp-justify-dot--requested"></span>Alteração solicitada</li>
+                <li><span class="pp-justify-dot pp-justify-dot--approved"></span>Aprovado</li>
+              </ul>
+            </section>
+
+            <!-- Mensagem e resposta -->
+            <section class="pp-justify-card" aria-labelledby="justify-message-title">
+              <h3 id="justify-message-title" class="pp-justify-card__title">Mensagem do profissional</h3>
+              <blockquote class="pp-justify-message" data-justify-message></blockquote>
+
+              <!-- Pendente: entrada/saída que valem (começam com o horário pedido) e resposta. -->
+              <fieldset class="pp-justify-answer" data-justify-answer>
+                <legend class="pp-justify-card__title">Sua resposta</legend>
+                <div class="pp-justify-answer__row">
+                  <label class="pp-field"><span>Data de entrada</span><input type="date" name="entrada-data" data-date-picker="native" required /></label>
+                  <label class="pp-field"><span>Entrada</span><input type="time" name="entrada-hora" required /></label>
+                </div>
+                <div class="pp-justify-answer__row">
+                  <label class="pp-field"><span>Data de saída</span><input type="date" name="saida-data" data-date-picker="native" required /></label>
+                  <label class="pp-field"><span>Saída</span><input type="time" name="saida-hora" required /></label>
+                </div>
+                <label class="block">
+                  <span class="pp-justify-label">Mensagem para o profissional <span class="font-normal text-muted">(opcional)</span></span>
+                  <textarea name="resposta" class="pp-textarea min-h-24" maxlength="500" placeholder="Ex.: Horário ajustado conforme o registro da portaria."></textarea>
+                </label>
+              </fieldset>
+
+              <!-- Respondida: decisão e mensagem do coordenador. -->
+              <div class="pp-justify-decision" data-justify-decision hidden>
+                <h3 class="pp-justify-card__title">Resposta do coordenador</h3>
+                <blockquote class="pp-justify-message" data-justify-reply></blockquote>
+                <p class="pp-justify-modal__meta" data-justify-decided></p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="pp-modal__footer gap-2.5" data-justify-footer>
+          <button type="button" class="pp-btn pp-btn--red pp-btn--outline" data-justify-decide="recusado">
+            <pp-icon type="appbar" name="close" tone="solid" color="currentColor" class="size-5"></pp-icon>Recusar
+          </button>
+          <button type="button" class="pp-btn" data-justify-decide="aprovado">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Aprovar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmação de Aprovar / Recusar para as selecionadas. -->
+    <dialog id="justify-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="justify-confirm-title" aria-describedby="justify-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-justify-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="justify-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebarWorkscale" name="checkinJustify" class="size-8" aria-hidden="true"></pp-icon><span data-justify-confirm-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-justify-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="justify-confirm-desc">
+          <p class="pp-confirm-modal__heading" data-justify-confirm-heading></p>
+          <p data-justify-confirm-text></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-justify-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-justify-confirm-accept>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-justify-confirm-label></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/justification-search.js"></script>
+  </body>
+</html>

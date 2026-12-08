@@ -460,7 +460,7 @@
   }
 
   .pp-sidebar-menu__item {
-    @apply flex min-h-12 items-center gap-2.5 border-b px-2.5 py-2 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px];
+    @apply flex min-h-12 items-center gap-2.5 border-b px-2.5 py-2 text-sm leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px];
     border-color: var(--pp-theme-divider);
     color: var(--pp-theme-accent);
     outline-color: var(--pp-theme-accent);
@@ -1115,6 +1115,177 @@
     .pp-search-table th {
       position: static;
     }
+  }
+
+  /* ------------------------------------------- justificativas de horário */
+  /* escala/justificativas.html: a página usa a estrutura da Busca
+     (pp-search-*). Aqui ficam o checkbox das já respondidas e o modal da
+     justificativa (plantão, horários, mensagem e resposta). */
+  .pp-check:has(input:disabled) {
+    @apply cursor-not-allowed border-gray-100 bg-gray-50;
+  }
+
+  .pp-modal.pp-justify-modal {
+    @apply max-w-220;
+    height: fit-content;
+  }
+
+  /* O foco inicial fica no próprio diálogo (justification-search.js): sem
+     contorno nele. O X só mostra o anel de foco ao navegar pelo teclado. */
+  .pp-modal.pp-justify-modal:focus {
+    @apply outline-none;
+  }
+
+  .pp-justify-modal .pp-modal__close:focus {
+    @apply outline-none;
+  }
+
+  .pp-justify-modal .pp-modal__close:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-solid outline-primary-500;
+  }
+
+  .pp-justify-modal__title {
+    @apply flex min-w-0 items-center gap-3 text-lg font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-justify-modal__meta {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .pp-justify-grid {
+    @apply grid gap-4 md:grid-cols-2;
+  }
+
+  .pp-justify-card {
+    @apply flex min-w-0 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4;
+  }
+
+  .pp-justify-card__head {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .pp-justify-card__title {
+    @apply text-sm font-semibold text-ink;
+  }
+
+  .pp-justify-info > div {
+    @apply grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-b border-line/25 py-2 last:border-b-0;
+  }
+
+  .pp-justify-info dt {
+    @apply text-muted;
+  }
+
+  .pp-justify-info dd {
+    @apply font-medium text-ink;
+  }
+
+  /* Previsto / Realizado / Solicitado (/ Aprovado) × Entrada e Saída. */
+  .pp-justify-times {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .pp-justify-times th,
+  .pp-justify-times td {
+    @apply border-b border-line/25 px-2 py-2 text-left;
+  }
+
+  .pp-justify-times thead th {
+    @apply text-xs font-semibold tracking-wide text-nav uppercase;
+  }
+
+  .pp-justify-times tbody th {
+    @apply font-medium text-muted;
+  }
+
+  .pp-justify-times tbody tr:last-child :is(th, td) {
+    @apply border-b-0;
+  }
+
+  .pp-justify-time {
+    @apply font-semibold tabular-nums;
+  }
+
+  .pp-justify-time--same {
+    @apply text-gray-600;
+  }
+
+  .pp-justify-time--late {
+    @apply text-red-700;
+  }
+
+  .pp-justify-time--requested {
+    @apply text-primary-700;
+  }
+
+  .pp-justify-time--approved {
+    @apply text-green-700;
+  }
+
+  .pp-justify-times__day {
+    @apply ml-1.5 text-xs text-muted tabular-nums;
+  }
+
+  .pp-justify-legend {
+    @apply flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted;
+  }
+
+  .pp-justify-legend li {
+    @apply flex items-center gap-1.5;
+  }
+
+  .pp-justify-dot {
+    @apply size-2.5 shrink-0 rounded-full;
+  }
+
+  .pp-justify-dot--same {
+    @apply bg-gray-500;
+  }
+
+  .pp-justify-dot--late {
+    @apply bg-red-600;
+  }
+
+  .pp-justify-dot--requested {
+    @apply bg-primary-500;
+  }
+
+  .pp-justify-dot--approved {
+    @apply bg-green-600;
+  }
+
+  .pp-justify-message {
+    @apply rounded-lg border-l-[3px] border-primary-100 bg-gray-50 px-3 py-2.5 text-sm leading-5 text-ink;
+  }
+
+  .pp-justify-message--empty {
+    @apply text-muted italic;
+  }
+
+  .pp-justify-answer {
+    @apply m-0 flex min-w-0 flex-col gap-5 border-0 p-0;
+  }
+
+  .pp-justify-answer > legend {
+    @apply mb-5 p-0;
+  }
+
+  .pp-justify-answer[hidden],
+  .pp-justify-decision[hidden] {
+    @apply hidden;
+  }
+
+  .pp-justify-answer__row {
+    @apply grid grid-cols-[minmax(0,1fr)_112px] gap-3;
+  }
+
+  .pp-justify-label {
+    @apply mb-1.5 block text-xs font-semibold text-gray-700;
+  }
+
+  .pp-justify-decision {
+    @apply flex flex-col gap-3;
   }
 
   /* ------------------------------------------------------ weekly schedule */
