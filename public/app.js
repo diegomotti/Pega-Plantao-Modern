@@ -436,100 +436,751 @@ function setupDialogMenu(root) {
 document.querySelectorAll("[data-dialog-menu]").forEach(setupDialogMenu);
 
 /* ---------------------------------------------------------- notificações */
-/* Painel do sino no cabeçalho (Figma "Gestor e Coordenador", nó 151:105339).
-   Abre no hover pelo pp-dialog-menu. Mostra as 5 mais recentes; clicar numa
-   notificação a marca como lida e mostra o texto inteiro. O contador do
-   título e a bolinha do sino seguem o total de não lidas. Dados de exemplo. */
-const notificationsRoot = document.querySelector("[data-notifications]");
-const notificationTypes = {
-  announce: { icon: "announce", title: (n) => `${n.who} anunciou um plantão` },
-  candidate: { icon: "candidateAccept", title: (n) => `${n.who} se candidatou a um plantão` },
-  switch: { icon: "switch", title: (n) => `${n.who} solicitou uma troca` },
-  waiting: { icon: "waitingApproval", title: () => "Plantão aguardando aprovação" },
-  limit: { icon: "limitHour", title: (n) => `${n.who} atingiu o limite de horas` },
+/* Barra lateral "Notificações" (à direita; o sino do cabeçalho a abre;
+   conteúdo como alpha.pegaplantao.com.br/Notificacoes): lista todas, por dia,
+   com filtro (todas / não lidas / lidas e tipo), "Marcar tudo como lida",
+   "Marcar como lida / não lida" em cada uma e "Carregar mais" (20 por vez).
+   Clicar numa notificação a marca como lida e mostra o texto inteiro. O
+   contador e a bolinha do sino seguem o total de não lidas. Dados de exemplo
+   (mesmos profissionais e setores das escalas), gerados de forma
+   determinística. */
+const notificationsTrigger = document.querySelector("[data-notifications-open]");
+const notificationsDrawer = document.querySelector("#notifications-drawer");
+
+/* Categorias = filtro "Tipo" (as mesmas do app atual). Ícones do Lumen DS
+   (type "notifications", variantes Read/Unread); Registro de presença e
+   Documentos usam ícones de outros grupos e ficam esmaecidos quando lidos. */
+const notificationCategories = {
+  candidatou: "Se candidatou",
+  "cancelou-candidatura": "Cancelou candidatura",
+  sistema: "Mensagens do sistema",
+  avisos: "Avisos",
+  trocas: "Trocas e passagens de plantão",
+  aprovacao: "Aprovação de trocas e passagens",
+  presenca: "Registro de presença",
+  documentos: "Documentos",
+  agenda: "Cancelamentos de agenda",
 };
-const exampleNotifications = [
-  { type: "announce", when: "03/12/2026 às 10:42h", who: "Fernando Bezerra", text: "O plantão 05/12/2026 às 19:00h - Clínica médica (HMPP - Hospital e Maternidade Pega Plantão) foi anunciado pelo profissional responsável, Fernando Bezerra." },
-  { type: "candidate", when: "03/12/2026 às 09:15h", who: "Camila Rocha", text: "Camila Rocha se candidatou ao plantão 07/12/2026 às 07:00h - Pediatria (HMPP - Hospital e Maternidade Pega Plantão). Aprove ou recuse a candidatura na escala." },
-  { type: "switch", when: "02/12/2026 às 18:30h", who: "Rafael Cunha", text: "Rafael Cunha pediu para trocar o plantão 10/12/2026 às 19:00h - UTI Neonatal com Thiago Moura, no plantão 12/12/2026 às 19:00h." },
-  { type: "waiting", when: "02/12/2026 às 14:05h", who: "", text: "O plantão 09/12/2026 às 07:00h - Cardiologia (HMPP - Hospital e Maternidade Pega Plantão) tem uma alteração aguardando a sua aprovação." },
-  { type: "limit", when: "01/12/2026 às 22:48h", who: "Sofia Ribeiro", text: "Sofia Ribeiro atingiu o limite de 60 horas semanais com o plantão 04/12/2026 às 19:00h - Pronto-socorro.", read: true },
-];
-/* Não lidas além das 5 mostradas no painel (o resto fica em "Ver todas"). */
-let olderUnreadNotifications = 26;
+const notificationTypes = {
+  candidate: { category: "candidatou", icon: "candidateAccept", title: (n) => `${n.who} se candidatou a um plantão`, text: (n) => `${n.who} se candidatou ao plantão ${n.shift}. Aprove ou recuse a candidatura na escala.` },
+  candidateCancel: { category: "cancelou-candidatura", icon: "candidateRecuse", title: (n) => `${n.who} cancelou a candidatura`, text: (n) => `${n.who} cancelou a candidatura ao plantão ${n.shift}. O plantão continua anunciado.` },
+  system: { category: "sistema", icon: "userError", read: "userErrorRead", unread: "userError", title: () => "Mensagem do sistema", text: (n) => `A escala de ${n.month} do ${n.sector} (${n.place}) foi liberada para os profissionais.` },
+  announce: { category: "avisos", icon: "announce", title: (n) => `${n.who} anunciou um plantão`, text: (n) => `O plantão ${n.shift} foi anunciado pelo profissional responsável, ${n.who}.` },
+  limit: { category: "avisos", icon: "limitHourWeekly", title: (n) => `${n.who} atingiu o limite de horas semanais`, text: (n) => `${n.who} atingiu o limite de 60 horas semanais com o plantão ${n.shift}.` },
+  duplicated: { category: "avisos", icon: "duplicatedHour", title: (n) => `${n.who} tem plantões no mesmo horário`, text: (n) => `${n.who} está em dois plantões no mesmo horário: ${n.shift} e em outro setor. Revise a escala.` },
+  switch: { category: "trocas", icon: "switch", title: () => "Troca de plantão entre profissionais", text: (n) => `${n.who} trocou o plantão ${n.shift} com ${n.other}.` },
+  approval: { category: "aprovacao", icon: "waitingApproval", title: (n) => `${n.kind} de plantão aguardando aprovação`, text: (n) => `${n.kind} de plantão aguardando aprovação em ${n.sector} (${n.place}): ${n.shiftDate}. Pedido de ${n.who} para ${n.other}.` },
+  presence: { category: "presenca", iconType: "services", icon: "checkinAlert", title: (n) => `${n.who} registrou entrada com atraso`, text: (n) => `${n.who} registrou a entrada às ${n.late} no plantão ${n.shift}.` },
+  document: { category: "documentos", iconType: "modalProfessionals", icon: "info", title: (n) => `Documento enviado por ${n.who}`, text: (n) => `O documento ${n.doc} foi enviado pelo(a) profissional ${n.who}. Acesse em Profissionais › Documentos.` },
+  agenda: { category: "agenda", icon: "dutyOnVacation", title: () => "Novo cancelamento de agenda", text: (n) => `Novo cancelamento de agenda para o dia ${n.shiftDate} - ${n.place} - ${n.sector}: ${n.who} não estará disponível.` },
+};
 
-function renderNotifications() {
-  if (!notificationsRoot) return;
-  const unread = olderUnreadNotifications + exampleNotifications.filter((item) => !item.read).length;
-  notificationsRoot.querySelector("[data-notifications-title]").textContent =
-    unread === 0 ? "Nenhuma notificação não lida" : unread === 1 ? "1 notificação não lida" : `${unread} notificações não lidas`;
-  notificationsRoot.querySelector("[data-notifications-dot]").hidden = unread === 0;
-  notificationsRoot.querySelector("[data-dialog-menu-trigger]").setAttribute(
-    "aria-label",
-    unread ? `Notificações, ${unread} não lidas` : "Notificações",
-  );
-
-  notificationsRoot.querySelector("[data-notifications-list]").replaceChildren(...exampleNotifications.map((item, index) => {
-    const type = notificationTypes[item.type];
-    const li = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "pp-notification";
-    button.classList.toggle("pp-notification--read", Boolean(item.read));
-    button.dataset.notification = String(index);
-    button.setAttribute("aria-expanded", String(Boolean(item.open)));
-    const textId = `notification-text-${index}`;
-    button.setAttribute("aria-controls", textId);
-
-    const icon = document.createElement("pp-icon");
-    icon.setAttribute("type", "notifications");
-    icon.setAttribute("name", `${type.icon}${item.read ? "Read" : "Unread"}`);
-    icon.setAttribute("aria-hidden", "true");
-    icon.className = "pp-notification__icon";
-
-    const body = document.createElement("span");
-    body.className = "pp-notification__body";
-    const [date, time] = item.when.split(" às ");
-    body.innerHTML = `<span class="pp-notification__when"><strong></strong> às <span></span></span>
-      <strong class="pp-notification__title"></strong>
-      <span class="pp-notification__text"></span>
-      <span class="pp-notification__more" aria-hidden="true"></span>`;
-    body.querySelector(".pp-notification__when strong").textContent = date;
-    body.querySelector(".pp-notification__when span").textContent = time;
-    body.querySelector(".pp-notification__title").textContent = `${type.title(item)}:`;
-    const text = body.querySelector(".pp-notification__text");
-    text.id = textId;
-    text.textContent = item.text;
-    body.querySelector(".pp-notification__more").textContent = item.open ? "mostrar menos" : "continue lendo";
-    if (!item.read) {
-      const status = document.createElement("span");
-      status.className = "sr-only";
-      status.textContent = "Não lida. ";
-      body.prepend(status);
-    }
-    button.append(icon, body);
-    li.append(button);
-    return li;
-  }));
-}
-
-notificationsRoot?.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest("[data-notification]");
-  if (button) {
-    const item = exampleNotifications[Number(button.dataset.notification)];
-    item.open = !item.open;
-    item.read = true;
-    renderNotifications();
-    notificationsRoot.querySelector(`[data-notification="${button.dataset.notification}"]`)?.focus();
+/* Dados das escalas (shift-data.js) para apontar notificações e alertas
+   para plantões de verdade ("Ver plantão"). As páginas de escala já carregam
+   o arquivo; nas outras ele é carregado aqui. Sem ele, os exemplos saem sem
+   o link. */
+function withShiftData(callback) {
+  if (typeof ShiftData !== "undefined") {
+    callback(ShiftData);
     return;
   }
-  if (event.target.closest("[data-notifications-all]")) {
-    notificationsRoot.querySelector(".pp-dialog-menu").dispatchEvent(new CustomEvent("dialog-menu-close"));
-    showToast("Notificações — em construção.");
+  const script = document.createElement("script");
+  script.src = "/shift-data.js";
+  script.addEventListener("load", () => callback(typeof ShiftData !== "undefined" ? ShiftData : null));
+  script.addEventListener("error", () => callback(null));
+  document.head.append(script);
+}
+
+const shiftLinkDate = (key) => key.split("-").reverse().join("/");
+const shiftText = (shift) => `${shiftLinkDate(shift.key)} às ${shift.start}h - ${shift.sector} (${shift.place})`;
+
+/* Endereço do modal do plantão: na mensal abre na mensal; nas outras
+   páginas, na semanal (formato do shift-modal.js). */
+function shiftHref({ sector, key, ref }) {
+  const base = location.pathname.startsWith("/escala/mensal") ? "/escala/mensal" : "/escala/semanal";
+  const slug = String(sector).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${base}/plantao/${key}/${slug}/${encodeURIComponent(String(ref).replace(/:/g, "-"))}`;
+}
+
+/* Link "Ver plantão": na mesma página abre o modal sem recarregar. */
+function openShiftLink(event, link, drawer) {
+  const target = new URL(link.href, location.href);
+  const samePage =
+    typeof applyShiftRoute === "function" &&
+    typeof shiftPageBase !== "undefined" &&
+    target.pathname.startsWith(`${shiftPageBase}/`);
+  if (!samePage) return;
+  event.preventDefault();
+  drawer.close();
+  history.pushState(null, "", target.pathname);
+  applyShiftRoute();
+}
+
+const SAMPLE_PROFESSIONALS = ["Alfonso Calzoni", "Alena Septimus", "Aspen Korsgaard", "Chance Workman", "Gretchen Dias", "Gretchen George", "Gretchen Vaccaro", "Hanna Donin", "Jaxson Rosser", "Kaylynn Vetrovs", "Nolan Lubin", "Skylar Saris", "Tiana Herwitz"];
+const sampleDayKey = (offset) => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+function buildNotifications(data) {
+  const typeCycle = ["approval", "approval", "candidate", "switch", "agenda", "announce", "presence", "approval", "document", "candidateCancel", "limit", "candidate", "system", "duplicated", "agenda", "approval"];
+  let seed = 2026;
+  const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  /* Plantões reais: próximos 14 dias (e os últimos 4, para presença). */
+  const future = data ? data.range(sampleDayKey(1), sampleDayKey(14)) : [];
+  const past = data ? data.range(sampleDayKey(-4), sampleDayKey(-1)) : [];
+  const pools = {
+    named: future.filter((shift) => shift.name),
+    announced: future.filter((shift) => shift.form?.announce?.length),
+    late: past.filter((shift) => shift.status === "alert"),
+  };
+  const poolFor = { candidate: "announced", candidateCancel: "announced", announce: "announced", presence: "late" };
+  const fakeShift = () => {
+    const [place, sectors] = pick([
+      ["HMPP - Hospital e Maternidade Pega Plantão", ["Setor Omar Philips", "Setor Pediatria Delicada II", "Setor UTI Neonatal", "Setor Cardiologia"]],
+      ["Maternidade Sanga Puitã", ["Centro Obstétrico", "Berçário"]],
+    ]);
+    return { key: sampleDayKey(1 + Math.floor(random() * 10)), start: pick(["07:00", "13:00", "19:00"]), sector: pick(sectors), place, name: pick(SAMPLE_PROFESSIONALS) };
+  };
+  const list = [];
+  let when = new Date();
+  when.setMinutes(when.getMinutes() - 7);
+  for (let index = 0; index < 64; index += 1) {
+    const type = typeCycle[index % typeCycle.length];
+    const pool = pools[poolFor[type] || "named"];
+    const real = pool?.length ? pick(pool) : null;
+    const shift = real || fakeShift();
+    /* Quem: o profissional do plantão; candidatura e anúncio, outro/fixo. */
+    let who = shift.name || shift.fixedName || pick(SAMPLE_PROFESSIONALS);
+    if (type === "candidate" || type === "candidateCancel") {
+      who = pick(SAMPLE_PROFESSIONALS.filter((name) => name !== shift.name));
+    } else if (type === "announce") who = shift.fixedName || shift.name || pick(SAMPLE_PROFESSIONALS);
+    let other = pick(SAMPLE_PROFESSIONALS);
+    while (other === who) other = pick(SAMPLE_PROFESSIONALS);
+    const next = new Date(when.getFullYear(), when.getMonth() + 1, 1);
+    const [hour] = shift.start.split(":").map(Number);
+    list.push({
+      type,
+      at: new Date(when),
+      who,
+      other,
+      place: shift.place,
+      sector: shift.sector,
+      kind: random() < 0.5 ? "Troca" : "Passagem",
+      shift: shiftText(shift),
+      shiftDate: `${shiftLinkDate(shift.key)} às ${shift.start.replace(":", "h")}`,
+      late: shift.checkin || `${String(hour).padStart(2, "0")}:${25 + Math.floor(random() * 30)}`,
+      month: next.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }),
+      doc: pick(["Documento de Identidade", "Diploma", "Comprovante de residência", "Registro no conselho"]),
+      /* Mensagens do sistema e documentos não apontam para um plantão. */
+      link: real && type !== "system" && type !== "document" ? { sector: real.sector, key: real.key, ref: real.ref } : null,
+      /* As mais recentes estão quase todas não lidas; as antigas, lidas. */
+      read: index < 12 ? random() < 0.15 : random() < 0.8,
+    });
+    when = new Date(when.getTime() - (20 + Math.floor(random() * 240)) * 60000);
   }
+  return list;
+}
+
+let exampleNotifications = [];
+
+const notificationDate = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+const notificationTime = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const notificationDay = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+
+function notificationItem(item, index, { drawer = false } = {}) {
+  const type = notificationTypes[item.type];
+  const li = document.createElement("li");
+  if (drawer) {
+    li.className = "pp-notification-row";
+    li.classList.toggle("pp-notification-row--read", Boolean(item.read));
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pp-notification";
+  button.classList.toggle("pp-notification--read", Boolean(item.read));
+  button.dataset.notification = String(index);
+  button.setAttribute("aria-expanded", String(Boolean(item.open)));
+  const textId = `notification-text-${drawer ? "all-" : ""}${index}`;
+  button.setAttribute("aria-controls", textId);
+
+  const icon = document.createElement("pp-icon");
+  icon.setAttribute("type", type.iconType || "notifications");
+  icon.setAttribute("name", type.iconType ? type.icon : (item.read ? type.read : type.unread) || `${type.icon}${item.read ? "Read" : "Unread"}`);
+  icon.setAttribute("aria-hidden", "true");
+  icon.className = "pp-notification__icon";
+  if (type.iconType) icon.classList.add("pp-notification__icon--plain");
+
+  const body = document.createElement("span");
+  body.className = "pp-notification__body";
+  body.innerHTML = `<span class="pp-notification__when"><strong></strong> às <span></span></span>
+    <strong class="pp-notification__title"></strong>
+    <span class="pp-notification__text"></span>
+    <span class="pp-notification__more" aria-hidden="true"></span>`;
+  const when = body.querySelector(".pp-notification__when");
+  if (drawer) {
+    /* Na barra lateral o dia está no título do grupo: só a hora. */
+    when.innerHTML = "<strong></strong>";
+    when.querySelector("strong").textContent = `${notificationTime.format(item.at)}h`;
+  } else {
+    when.querySelector("strong").textContent = notificationDate.format(item.at);
+    when.querySelector("span").textContent = `${notificationTime.format(item.at)}h`;
+  }
+  body.querySelector(".pp-notification__title").textContent = `${type.title(item)}:`;
+  const text = body.querySelector(".pp-notification__text");
+  text.id = textId;
+  text.textContent = type.text(item);
+  body.querySelector(".pp-notification__more").textContent = item.open ? "mostrar menos" : "continue lendo";
+  if (!item.read) {
+    const status = document.createElement("span");
+    status.className = "sr-only";
+    status.textContent = "Não lida. ";
+    body.prepend(status);
+  }
+  button.append(icon, body);
+  li.append(button);
+  if (drawer) {
+    /* Embaixo: "Ver plantão" (se a notificação é de um plantão) e
+       "Marcar como lida / não lida". */
+    const actions = document.createElement("div");
+    actions.className = "pp-notification__actions";
+    if (item.link) {
+      const link = document.createElement("a");
+      link.className = "pp-shift-link";
+      link.href = shiftHref(item.link);
+      link.dataset.shiftLink = "";
+      link.innerHTML = '<span>Ver plantão</span><pp-icon type="ui" name="chevronRight" class="size-3.5" aria-hidden="true"></pp-icon>';
+      actions.append(link);
+    }
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "pp-notification__mark";
+    toggle.dataset.notificationRead = String(index);
+    toggle.textContent = item.read ? "Marcar como não lida" : "Marcar como lida";
+    actions.append(toggle);
+    li.append(actions);
+  }
+  return li;
+}
+
+/* Barra lateral: filtro, quantas mostrar e o texto dos grupos por dia. */
+const drawerState = { read: "todas", category: "", shown: 20 };
+
+function drawerMatches(item) {
+  if (drawerState.read === "nao-lidas" && item.read) return false;
+  if (drawerState.read === "lidas" && !item.read) return false;
+  return !drawerState.category || notificationTypes[item.type].category === drawerState.category;
+}
+
+function dayLabel(date) {
+  const today = new Date();
+  const start = (value) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const days = Math.round((start(today) - start(date)) / 86400000);
+  if (days === 0) return "Hoje";
+  if (days === 1) return "Ontem";
+  const label = notificationDay.format(date);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function renderNotificationsDrawer() {
+  if (!notificationsDrawer) return;
+  const unread = exampleNotifications.filter((item) => !item.read).length;
+  notificationsDrawer.querySelector("[data-notifications-read-all]").disabled = unread === 0;
+
+  const matches = exampleNotifications.map((item, index) => ({ item, index })).filter(({ item }) => drawerMatches(item));
+  const visible = matches.slice(0, drawerState.shown);
+  /* Cabeçalho: não lidas · quantas o filtro mostra. */
+  const unreadText = unread === 0 ? "Nenhuma não lida" : unread === 1 ? "1 não lida" : `${unread} não lidas`;
+  notificationsDrawer.querySelector("[data-drawer-summary]").textContent = matches.length
+    ? `${unreadText} · Exibindo ${visible.length} de ${matches.length}`
+    : unreadText;
+  const groups = new Map();
+  visible.forEach((entry) => {
+    const label = dayLabel(entry.item.at);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(entry);
+  });
+  const list = notificationsDrawer.querySelector("[data-notifications-drawer-list]");
+  list.replaceChildren(
+    ...[...groups].map(([label, entries], groupIndex) => {
+      const section = document.createElement("section");
+      section.className = "pp-drawer-group";
+      const heading = document.createElement("h3");
+      heading.className = "pp-drawer-group__title";
+      heading.id = `notifications-day-${groupIndex}`;
+      heading.textContent = label;
+      const items = document.createElement("ul");
+      items.setAttribute("aria-labelledby", heading.id);
+      items.append(...entries.map(({ item, index }) => notificationItem(item, index, { drawer: true })));
+      section.append(heading, items);
+      return section;
+    })
+  );
+  notificationsDrawer.querySelector("[data-notifications-empty]").hidden = matches.length > 0;
+  notificationsDrawer.querySelector("[data-notifications-more]").hidden = visible.length >= matches.length;
+}
+
+/* Barra lateral + bolinha e rótulo do sino (total de não lidas). */
+function renderNotifications() {
+  renderNotificationsDrawer();
+  if (!notificationsTrigger) return;
+  const unread = exampleNotifications.filter((item) => !item.read).length;
+  notificationsTrigger.querySelector("[data-notifications-dot]").hidden = unread === 0;
+  notificationsTrigger.setAttribute("aria-label", unread ? `Notificações, ${unread} não lidas` : "Notificações");
+  notificationsTrigger.title = unread ? `${unread} ${unread === 1 ? "notificação não lida" : "notificações não lidas"}` : "Notificações";
+}
+
+/* Clicar numa notificação: abre/fecha o texto e marca como lida; o foco
+   volta para ela depois de redesenhar. */
+function toggleNotification(container, button) {
+  const index = button.dataset.notification;
+  const item = exampleNotifications[Number(index)];
+  item.open = !item.open;
+  item.read = true;
+  renderNotifications();
+  container.querySelector(`[data-notification="${index}"]`)?.focus();
+}
+
+notificationsTrigger?.addEventListener("click", () => openNotificationsDrawer());
+
+function openNotificationsDrawer() {
+  if (!notificationsDrawer) return;
+  drawerState.shown = 20;
+  renderNotificationsDrawer();
+  notificationsDrawer.querySelector("[data-notifications-drawer-list]").scrollTop = 0;
+  notificationsDrawer.showModal();
+}
+
+if (notificationsDrawer) {
+  notificationsDrawer.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    /* Clique no fundo escurecido (fora do painel) fecha. */
+    if (event.target === notificationsDrawer) {
+      notificationsDrawer.close();
+      return;
+    }
+    const shiftLink = event.target.closest("[data-shift-link]");
+    if (shiftLink) {
+      openShiftLink(event, shiftLink, notificationsDrawer);
+      return;
+    }
+    if (event.target.closest("[data-drawer-close]")) {
+      notificationsDrawer.close();
+      return;
+    }
+    const mark = event.target.closest("[data-notification-read]");
+    if (mark) {
+      const index = mark.dataset.notificationRead;
+      const item = exampleNotifications[Number(index)];
+      item.read = !item.read;
+      renderNotifications();
+      (notificationsDrawer.querySelector(`[data-notification-read="${index}"]`) ||
+        notificationsDrawer.querySelector("[data-notifications-drawer-list] button"))?.focus();
+      return;
+    }
+    const button = event.target.closest("[data-notification]");
+    if (button) {
+      toggleNotification(notificationsDrawer, button);
+      return;
+    }
+    if (event.target.closest("[data-notifications-read-all]")) {
+      exampleNotifications.forEach((item) => (item.read = true));
+      renderNotifications();
+      showToast("Todas as notificações foram marcadas como lidas.");
+      return;
+    }
+    if (event.target.closest("[data-notifications-more]")) {
+      const first = drawerState.shown;
+      drawerState.shown += 20;
+      renderNotificationsDrawer();
+      /* Foco na primeira das novas (quem usa teclado continua dali). */
+      const matches = exampleNotifications.map((item, index) => ({ item, index })).filter(({ item }) => drawerMatches(item));
+      const next = matches[first];
+      if (next) notificationsDrawer.querySelector(`[data-notification="${next.index}"]`)?.focus();
+    }
+  });
+
+  notificationsDrawer.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.name === "notifications-read") drawerState.read = target.value;
+    else if (target.name === "notifications-category") drawerState.category = target.value;
+    else return;
+    drawerState.shown = 20;
+    renderNotificationsDrawer();
+    notificationsDrawer.querySelector("[data-notifications-drawer-list]").scrollTop = 0;
+  });
+
+  const categorySelect = notificationsDrawer.querySelector('[name="notifications-category"]');
+  categorySelect.append(...Object.entries(notificationCategories).map(([value, label]) => new Option(label, value)));
+}
+
+/* --------------------------------------------------------------- alertas */
+/* Barra lateral "Alertas" (à direita; o ícone de alerta do cabeçalho a abre;
+   conteúdo como alpha.pegaplantao.com.br/Alertas). Mesmo formato da de
+   notificações: grupos por dia, "Carregar mais" (20 por vez). Cada alerta
+   diz o profissional e a regra (plantões no mesmo horário, limites de horas
+   ou plantões, afastamento, interjornada…); "Listar plantões" mostra os
+   plantões envolvidos. Filtros: situação (Conflitos, Resolvidos, Ignorados,
+   Todos), tipo e profissional. "Ignorar" / "Restaurar" em cada alerta;
+   "Ignorar todos" e "Apagar todos" (pede confirmação) valem para os alertas
+   do filtro. O ponto vermelho do ícone indica conflitos em aberto. Dados de
+   exemplo (mesmos profissionais e setores das escalas). */
+const alertsTrigger = document.querySelector("[data-alerts-open]");
+const alertsDrawer = document.querySelector("#alerts-drawer");
+
+const alertTypes = {
+  "mesmo-horario": { label: "Plantões no mesmo horário", icon: "duplicatedHour", title: (a) => `${a.who} possui plantões no mesmo horário` },
+  "carga-semanal": { label: "Limite de carga horária semanal", icon: "limitHourWeekly", title: (a) => `${a.who} ultrapassou o limite de 60h semanais` },
+  "plantoes-mes": { label: "Limite de plantões por mês", icon: "limitDutyMonthly", title: (a) => `${a.who} ultrapassou o limite de 12 plantões no mês` },
+  afastamentos: { label: "Afastamentos", icon: "dutyOnVacation", title: (a) => `${a.who} tem plantão durante um afastamento` },
+  "horas-consecutivas": { label: "Limite de horas consecutivas", icon: "limitHour", title: (a) => `${a.who} ultrapassou o limite de 24h consecutivas` },
+  interjornada: { label: "Intervalo interjornada", icon: "limitHour", title: (a) => `${a.who} não cumpre o intervalo de 11h entre plantões` },
+  "plantoes-consecutivos": { label: "Plantões consecutivos", icon: "sectorOnConsecutiveHours", title: (a) => `${a.who} tem 3 plantões em dias seguidos` },
+  "horas-setor": { label: "Limite de horas consecutivas por setor", icon: "sectorOnConsecutiveHours", title: (a) => `${a.who} ultrapassou o limite de horas seguidas no setor` },
+  "carga-mensal": { label: "Limite de carga horária mensal", icon: "limitDutyMonthly", title: (a) => `${a.who} ultrapassou o limite de 192h no mês` },
+};
+const alertStatuses = { conflito: "Conflito", resolvido: "Resolvido", ignorado: "Ignorado" };
+
+let exampleAlerts = [];
+
+/* Alertas de exemplo sobre os plantões reais (próximos 21 dias): "mesmo
+   horário" são os conflitos de verdade da escala (mesmo profissional, mesmo
+   dia e horário em dois setores); os outros listam plantões do profissional
+   no período da regra. */
+function buildAlerts(data) {
+  const cycle = ["mesmo-horario", "carga-semanal", "mesmo-horario", "interjornada", "afastamentos", "horas-consecutivas", "plantoes-mes", "mesmo-horario", "plantoes-consecutivos", "horas-setor", "carga-mensal", "carga-semanal"];
+  let seed = 812;
+  const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  const shifts = data ? data.range(sampleDayKey(1), sampleDayKey(21)).filter((shift) => shift.name) : [];
+  const byWho = new Map();
+  shifts.forEach((shift) => {
+    if (!byWho.has(shift.name)) byWho.set(shift.name, []);
+    byWho.get(shift.name).push(shift);
+  });
+  const clashes = [];
+  byWho.forEach((own, who) => {
+    const slots = new Map();
+    own.forEach((shift) => {
+      const slot = `${shift.key}|${shift.start}`;
+      if (!slots.has(slot)) slots.set(slot, []);
+      slots.get(slot).push(shift);
+    });
+    slots.forEach((group) => group.length > 1 && clashes.push({ who, shifts: group.slice(0, 2) }));
+  });
+  const counts = {
+    "carga-semanal": 6, "plantoes-mes": 5, "carga-mensal": 5, "plantoes-consecutivos": 3,
+    interjornada: 2, "horas-consecutivas": 2, "horas-setor": 2, afastamentos: 1,
+  };
+  const toAlertShift = (shift) => ({
+    date: new Date(`${shift.key}T00:00:00`), start: shift.start, end: shift.end, place: shift.place, sector: shift.sector,
+    link: { sector: shift.sector, key: shift.key, ref: shift.ref },
+  });
+  const list = [];
+  let when = new Date();
+  when.setMinutes(when.getMinutes() - 18);
+  let clashIndex = 0;
+  for (let index = 0; index < 42; index += 1) {
+    let type = cycle[index % cycle.length];
+    let who;
+    let picked = [];
+    if (type === "mesmo-horario" && clashes[clashIndex]) {
+      ({ who, shifts: picked } = clashes[clashIndex]);
+      clashIndex += 1;
+    } else {
+      if (type === "mesmo-horario") type = "carga-semanal";
+      const candidates = [...byWho].filter(([, own]) => own.length >= Math.min(counts[type] || 2, 3));
+      if (candidates.length) {
+        const [name, own] = pick(candidates);
+        who = name;
+        const start = Math.floor(random() * Math.max(1, own.length - (counts[type] || 2)));
+        picked = own.slice(start, start + (counts[type] || 2));
+      } else who = pick(SAMPLE_PROFESSIONALS);
+    }
+    const first = picked[0] ? new Date(`${picked[0].key}T00:00:00`) : new Date();
+    const around = (offset) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + offset);
+    const roll = random();
+    list.push({
+      id: index,
+      type,
+      who,
+      at: new Date(when),
+      status: index < 14 ? (roll < 0.85 ? "conflito" : "resolvido") : roll < 0.55 ? "conflito" : roll < 0.8 ? "resolvido" : "ignorado",
+      note: type === "afastamentos" ? `Afastamento de ${notificationDate.format(around(-2))} a ${notificationDate.format(around(3))}.` : "",
+      shifts: picked.map(toAlertShift),
+    });
+    when = new Date(when.getTime() - (25 + Math.floor(random() * 300)) * 60000);
+  }
+  return list;
+}
+
+const alertsState = { status: "conflito", type: "", who: "", shown: 20, confirmDelete: false };
+const alertWeekday = new Intl.DateTimeFormat("pt-BR", { weekday: "long" });
+
+function alertMatches(alert) {
+  if (alertsState.status !== "todos" && alert.status !== alertsState.status) return false;
+  if (alertsState.type && alert.type !== alertsState.type) return false;
+  return !alertsState.who || alert.who === alertsState.who;
+}
+
+function alertShiftRow(item) {
+  const li = document.createElement("li");
+  li.className = "pp-alert-shift";
+  const [startHour, startMinute] = item.start.split(":").map(Number);
+  const [endHour, endMinute] = item.end.split(":").map(Number);
+  const hours = ((endHour * 60 + endMinute - startHour * 60 - startMinute + 1440) % 1440 || 1440) / 60;
+  const weekday = alertWeekday.format(item.date).replace(/^./, (letter) => letter.toUpperCase());
+  li.innerHTML = `<span class="pp-weekly-time"></span>
+    <span class="pp-alert-shift__date"><strong></strong><span></span></span>
+    <span class="pp-alert-shift__place"><strong></strong><span></span></span>`;
+  li.querySelector(".pp-weekly-time").innerHTML = `${item.start}<br>${item.end}`;
+  li.querySelector(".pp-alert-shift__date strong").textContent = notificationDate.format(item.date);
+  li.querySelector(".pp-alert-shift__date span").textContent = `${weekday} (${hours}h)`;
+  li.querySelector(".pp-alert-shift__place strong").textContent = item.sector;
+  li.querySelector(".pp-alert-shift__place span").textContent = item.place;
+  if (item.link) {
+    const link = document.createElement("a");
+    link.className = "pp-shift-link";
+    link.href = shiftHref(item.link);
+    link.dataset.shiftLink = "";
+    link.innerHTML = '<span>Ver plantão</span><pp-icon type="ui" name="chevronRight" class="size-3.5" aria-hidden="true"></pp-icon>';
+    link.setAttribute("aria-label", `Ver plantão de ${notificationDate.format(item.date)}, ${item.start}, ${item.sector}`);
+    li.append(link);
+  }
+  return li;
+}
+
+function alertItem(alert) {
+  const type = alertTypes[alert.type];
+  const open = alert.status === "conflito";
+  const li = document.createElement("li");
+  li.className = `pp-alert-row pp-alert-row--${alert.status}`;
+
+  const head = document.createElement("div");
+  head.className = "pp-alert";
+  const icon = document.createElement("pp-icon");
+  icon.setAttribute("type", "notifications");
+  icon.setAttribute("name", `${type.icon}${open ? "Unread" : "Read"}`);
+  icon.setAttribute("aria-hidden", "true");
+  icon.className = "pp-notification__icon";
+  const body = document.createElement("div");
+  body.className = "pp-alert__body";
+  body.innerHTML = `<span class="pp-notification__when"><strong></strong></span>
+    <strong class="pp-alert__title"></strong>
+    <span class="pp-alert__meta"><span class="pp-alert__status"></span><span class="pp-alert__type"></span></span>`;
+  body.querySelector(".pp-notification__when strong").textContent = `${notificationTime.format(alert.at)}h`;
+  body.querySelector(".pp-alert__title").textContent = type.title(alert);
+  const status = body.querySelector(".pp-alert__status");
+  status.textContent = alertStatuses[alert.status];
+  status.classList.add(`pp-alert__status--${alert.status}`);
+  body.querySelector(".pp-alert__type").textContent = type.label;
+  const action = document.createElement("button");
+  action.type = "button";
+  action.className = "pp-notification__mark pp-alert__action";
+  action.dataset.alertIgnore = String(alert.id);
+  action.textContent = alert.status === "ignorado" ? "Restaurar" : "Ignorar este alerta";
+  if (alert.status === "resolvido") action.hidden = true;
+  head.append(icon, body, action);
+
+  const listId = `alert-shifts-${alert.id}`;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "pp-alert__toggle";
+  toggle.dataset.alertToggle = String(alert.id);
+  toggle.setAttribute("aria-expanded", String(Boolean(alert.open)));
+  toggle.setAttribute("aria-controls", listId);
+  toggle.innerHTML = '<span></span><pp-icon type="ui" name="chevronDown" class="size-3.5" aria-hidden="true"></pp-icon>';
+  toggle.querySelector("span").textContent = alert.open ? "Recolher" : `Listar plantões (${alert.shifts.length})`;
+
+  const shifts = document.createElement("div");
+  shifts.id = listId;
+  shifts.className = "pp-alert__shifts";
+  shifts.hidden = !alert.open;
+  if (alert.note) {
+    const note = document.createElement("p");
+    note.className = "pp-alert__note";
+    note.textContent = alert.note;
+    shifts.append(note);
+  }
+  const rows = document.createElement("ul");
+  rows.setAttribute("aria-label", "Plantões do alerta");
+  rows.append(...alert.shifts.map(alertShiftRow));
+  shifts.append(rows);
+
+  li.append(head);
+  if (alert.shifts.length) li.append(toggle, shifts);
+  return li;
+}
+
+function renderAlerts() {
+  const conflicts = exampleAlerts.filter((alert) => alert.status === "conflito").length;
+  if (alertsTrigger) {
+    alertsTrigger.querySelector("[data-alerts-dot]").hidden = conflicts === 0;
+    alertsTrigger.setAttribute("aria-label", conflicts ? `Alertas, ${conflicts} conflitos` : "Alertas");
+    alertsTrigger.title = conflicts ? `${conflicts} ${conflicts === 1 ? "conflito" : "conflitos"} em aberto` : "Alertas";
+  }
+  if (!alertsDrawer) return;
+  const matches = exampleAlerts.filter(alertMatches);
+  const visible = matches.slice(0, alertsState.shown);
+  /* Cabeçalho: conflitos em aberto · quantos o filtro mostra. */
+  const conflictsText = conflicts === 0 ? "Nenhum conflito" : conflicts === 1 ? "1 conflito" : `${conflicts} conflitos`;
+  alertsDrawer.querySelector("[data-alerts-summary]").textContent = matches.length
+    ? `${conflictsText} · Exibindo ${visible.length} de ${matches.length}`
+    : conflictsText;
+  alertsDrawer.querySelector("[data-alerts-ignore-all]").disabled = !matches.some((alert) => alert.status === "conflito");
+  const remove = alertsDrawer.querySelector("[data-alerts-delete-all]");
+  remove.disabled = matches.length === 0;
+  remove.classList.toggle("pp-drawer__danger", alertsState.confirmDelete);
+  remove.querySelector("span").textContent = alertsState.confirmDelete ? `Apagar ${matches.length}? Clique de novo` : "Apagar todos";
+
+  const groups = new Map();
+  visible.forEach((alert) => {
+    const label = dayLabel(alert.at);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(alert);
+  });
+  alertsDrawer.querySelector("[data-alerts-list]").replaceChildren(
+    ...[...groups].map(([label, alerts], groupIndex) => {
+      const section = document.createElement("section");
+      section.className = "pp-drawer-group";
+      const heading = document.createElement("h3");
+      heading.className = "pp-drawer-group__title";
+      heading.id = `alerts-day-${groupIndex}`;
+      heading.textContent = label;
+      const items = document.createElement("ul");
+      items.setAttribute("aria-labelledby", heading.id);
+      items.append(...alerts.map(alertItem));
+      section.append(heading, items);
+      return section;
+    })
+  );
+  alertsDrawer.querySelector("[data-alerts-empty]").hidden = matches.length > 0;
+  alertsDrawer.querySelector("[data-alerts-more]").hidden = visible.length >= matches.length;
+}
+
+alertsTrigger?.addEventListener("click", () => {
+  if (!alertsDrawer) return;
+  alertsState.shown = 20;
+  alertsState.confirmDelete = false;
+  renderAlerts();
+  alertsDrawer.querySelector("[data-alerts-list]").scrollTop = 0;
+  alertsDrawer.showModal();
 });
-renderNotifications();
+
+if (alertsDrawer) {
+  const typeSelect = alertsDrawer.querySelector('[name="alerts-type"]');
+  typeSelect.append(...Object.entries(alertTypes).map(([value, { label }]) => new Option(label, value)));
+
+  /* Foco de volta no controle depois de redesenhar (true se achou). */
+  const refocus = (selector) => {
+    const element = alertsDrawer.querySelector(selector);
+    element?.focus();
+    return Boolean(element);
+  };
+
+  alertsDrawer.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target === alertsDrawer || event.target.closest("[data-drawer-close]")) {
+      alertsDrawer.close();
+      return;
+    }
+    const shiftLink = event.target.closest("[data-shift-link]");
+    if (shiftLink) {
+      openShiftLink(event, shiftLink, alertsDrawer);
+      return;
+    }
+    const deleteAll = event.target.closest("[data-alerts-delete-all]");
+    if (!deleteAll && alertsState.confirmDelete) {
+      alertsState.confirmDelete = false;
+      renderAlerts();
+    }
+    const toggle = event.target.closest("[data-alert-toggle]");
+    if (toggle) {
+      const alert = exampleAlerts.find((item) => item.id === Number(toggle.dataset.alertToggle));
+      alert.open = !alert.open;
+      renderAlerts();
+      refocus(`[data-alert-toggle="${alert.id}"]`);
+      return;
+    }
+    const ignore = event.target.closest("[data-alert-ignore]");
+    if (ignore) {
+      const alert = exampleAlerts.find((item) => item.id === Number(ignore.dataset.alertIgnore));
+      alert.status = alert.status === "ignorado" ? "conflito" : "ignorado";
+      renderAlerts();
+      showToast(alert.status === "ignorado" ? "Alerta ignorado." : "Alerta restaurado.");
+      refocus(`[data-alert-ignore="${alert.id}"]`) || refocus("[data-alerts-list] button");
+      return;
+    }
+    if (event.target.closest("[data-alerts-ignore-all]")) {
+      const targets = exampleAlerts.filter((alert) => alertMatches(alert) && alert.status === "conflito");
+      targets.forEach((alert) => (alert.status = "ignorado"));
+      renderAlerts();
+      showToast(`${targets.length} ${targets.length === 1 ? "alerta ignorado" : "alertas ignorados"}.`);
+      return;
+    }
+    if (deleteAll) {
+      /* Apagar pede um segundo clique (o botão vira a confirmação). */
+      if (!alertsState.confirmDelete) {
+        alertsState.confirmDelete = true;
+        renderAlerts();
+        refocus("[data-alerts-delete-all]");
+        return;
+      }
+      const removed = exampleAlerts.filter(alertMatches);
+      exampleAlerts = exampleAlerts.filter((alert) => !alertMatches(alert));
+      alertsState.confirmDelete = false;
+      renderAlerts();
+      showToast(`${removed.length} ${removed.length === 1 ? "alerta apagado" : "alertas apagados"}.`);
+      return;
+    }
+    if (event.target.closest("[data-alerts-more]")) {
+      const first = alertsState.shown;
+      alertsState.shown += 20;
+      renderAlerts();
+      const next = exampleAlerts.filter(alertMatches)[first];
+      if (next) refocus(`[data-alert-toggle="${next.id}"]`);
+    }
+  });
+
+  alertsDrawer.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target.name === "alerts-status") alertsState.status = target.value;
+    else if (target.name === "alerts-type") alertsState.type = target.value;
+    else if (target.name === "alerts-who") alertsState.who = target.value;
+    else return;
+    alertsState.shown = 20;
+    alertsState.confirmDelete = false;
+    renderAlerts();
+    alertsDrawer.querySelector("[data-alerts-list]").scrollTop = 0;
+  });
+  alertsDrawer.addEventListener("close", () => {
+    alertsState.confirmDelete = false;
+  });
+}
+
+/* Notificações e alertas de exemplo saem dos plantões das escalas: espera
+   os scripts da página (shift-data.js vem depois deste) e monta os dois. */
+function initNotificationsAndAlerts() {
+  withShiftData((data) => {
+    exampleNotifications = buildNotifications(data);
+    exampleAlerts = buildAlerts(data);
+    const whoSelect = alertsDrawer?.querySelector('[name="alerts-who"]');
+    if (whoSelect) {
+      whoSelect.append(
+        ...[...new Set(exampleAlerts.map((alert) => alert.who))]
+          .sort((a, b) => a.localeCompare(b, "pt-BR"))
+          .map((name) => new Option(name, name))
+      );
+      syncSelects(whoSelect.closest(".pp-field"));
+    }
+    renderNotifications();
+    renderAlerts();
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initNotificationsAndAlerts);
+else initNotificationsAndAlerts();
 
 /* ------------------------------------------------------------ rail menus */
 const rail = document.querySelector('nav[aria-label="Módulos"]');

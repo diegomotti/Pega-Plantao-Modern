@@ -128,29 +128,33 @@
       <pp-icon type="topbar" name="search" class="size-[22px]"></pp-icon>
     </button>
 
-    <!-- Notificações: abre no hover (pp-dialog-menu); clique fixa o painel.
-         Lista e contador preenchidos pelo app.js (seção "notificações"). -->
-    <div class="pp-dialog-menu-anchor" data-dialog-menu data-notifications>
-      <button
-        type="button"
-        aria-label="Notificações"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-        aria-controls="notifications-menu"
-        data-dialog-menu-trigger
-        class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 aria-expanded:text-primary-500"
-      >
-        <pp-icon type="sidebarandtopbar" name="notification" class="size-[22px]"></pp-icon>
-        <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
-      </button>
-      <div id="notifications-menu" class="pp-dialog-menu pp-dialog-menu--end pp-notifications" role="dialog" aria-labelledby="notifications-title" hidden>
-        <h2 id="notifications-title" class="pp-notifications__header" aria-live="polite" data-notifications-title>Notificações</h2>
-        <ul class="pp-notifications__list scrollbar-slim" data-notifications-list></ul>
-        <div class="pp-notifications__footer">
-          <button type="button" class="pp-btn pp-btn--outline px-3 py-1" data-notifications-all>Ver todas</button>
-        </div>
-      </div>
-    </div>
+    <!-- Alertas: abre a barra lateral #alerts-drawer (ponto vermelho =
+         conflitos em aberto). Lista e filtros no app.js (seção "alertas"). -->
+    <button
+      type="button"
+      aria-label="Alertas"
+      aria-haspopup="dialog"
+      aria-controls="alerts-drawer"
+      data-alerts-open
+      class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+    >
+      <pp-icon type="sidebarandtopbar" name="pendenciesOrAlerts" class="size-[22px]"></pp-icon>
+      <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-red-500 ring-2 ring-primary-25" data-alerts-dot></span>
+    </button>
+
+    <!-- Notificações: o sino abre a barra lateral (#notifications-drawer).
+         Contador e lista no app.js (seção "notificações"). -->
+    <button
+      type="button"
+      aria-label="Notificações"
+      aria-haspopup="dialog"
+      aria-controls="notifications-drawer"
+      data-notifications-open
+      class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+    >
+      <pp-icon type="sidebarandtopbar" name="notification" class="size-[22px]"></pp-icon>
+      <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
+    </button>
 
     <div id="account-menu-container" class="relative shrink-0">
       <button
@@ -184,7 +188,9 @@
   </div>
 </header>
 <div aria-hidden="true" class="pp-shell-divider"></div>
-<!--THEME_MODAL-->`;
+<!--THEME_MODAL-->
+<!--NOTIFICATIONS_DRAWER-->
+<!--ALERTS_DRAWER-->`;
 
   /* Temas do menu da conta. O id vira o atributo data-pp-theme do <html>; as
      cores de cada tema ficam em src/input.css (seção "Temas"). */
@@ -210,6 +216,94 @@
           ${escape(label)}
         </span>
       </label>`;
+
+  /* Barra lateral "Notificações" (à direita): o sino do cabeçalho a abre,
+     deslizando da direita. Lista, filtro e ações em app.js (seção
+     "notificações"); estilo em input.css (.pp-drawer). */
+  const NOTIFICATIONS_DRAWER = `<dialog id="notifications-drawer" class="pp-drawer" aria-labelledby="notifications-drawer-title" aria-describedby="notifications-drawer-summary">
+  <div class="pp-drawer__header">
+    <div class="min-w-0">
+      <h2 id="notifications-drawer-title" class="pp-drawer__title">Notificações</h2>
+      <p id="notifications-drawer-summary" class="pp-drawer__summary" aria-live="polite" data-drawer-summary></p>
+    </div>
+    <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar notificações" data-drawer-close>
+      <pp-icon type="appbar" name="modalClose" class="size-5"></pp-icon>
+    </button>
+  </div>
+  <div class="pp-drawer__filters">
+    <div class="pp-drawer-tabs" role="radiogroup" aria-label="Mostrar">
+      <label><input type="radio" name="notifications-read" value="todas" class="sr-only" checked /><span>Todas</span></label>
+      <label><input type="radio" name="notifications-read" value="nao-lidas" class="sr-only" /><span>Não lidas</span></label>
+      <label><input type="radio" name="notifications-read" value="lidas" class="sr-only" /><span>Lidas</span></label>
+    </div>
+    <div class="pp-field relative min-w-0 flex-1">
+      <label for="notifications-category" class="pp-select-label">Tipo</label>
+      <select id="notifications-category" name="notifications-category" class="pp-select w-full">
+        <option value="">Todos os tipos</option>
+      </select>
+    </div>
+  </div>
+  <div class="pp-drawer__body scrollbar-slim" data-notifications-drawer-list></div>
+  <p class="pp-drawer__empty" data-notifications-empty hidden>Nenhuma notificação com esse filtro.</p>
+  <!-- Rodapé: "Marcar tudo como lida" e "Carregar mais". -->
+  <div class="pp-drawer__footer">
+    <div class="pp-drawer__actions">
+      <button type="button" class="pp-btn pp-btn--text pp-drawer__read-all" data-notifications-read-all>
+        <pp-icon type="ui" name="circleCheck" class="size-4" aria-hidden="true"></pp-icon>Marcar tudo como lida
+      </button>
+    </div>
+    <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-notifications-more>Carregar mais</button>
+  </div>
+</dialog>`;
+
+  /* Barra lateral "Alertas" (mesmo formato da de notificações). */
+  const ALERTS_DRAWER = `<dialog id="alerts-drawer" class="pp-drawer" aria-labelledby="alerts-drawer-title" aria-describedby="alerts-drawer-summary">
+  <div class="pp-drawer__header">
+    <div class="min-w-0">
+      <h2 id="alerts-drawer-title" class="pp-drawer__title">Alertas</h2>
+      <p id="alerts-drawer-summary" class="pp-drawer__summary" aria-live="polite" data-alerts-summary></p>
+    </div>
+    <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar alertas" data-drawer-close>
+      <pp-icon type="appbar" name="modalClose" class="size-5"></pp-icon>
+    </button>
+  </div>
+  <div class="pp-drawer__filters pp-drawer__filters--wrap">
+    <div class="pp-drawer-tabs" role="radiogroup" aria-label="Situação">
+      <label><input type="radio" name="alerts-status" value="conflito" class="sr-only" checked /><span>Conflitos</span></label>
+      <label><input type="radio" name="alerts-status" value="resolvido" class="sr-only" /><span>Resolvidos</span></label>
+      <label><input type="radio" name="alerts-status" value="ignorado" class="sr-only" /><span>Ignorados</span></label>
+      <label><input type="radio" name="alerts-status" value="todos" class="sr-only" /><span>Todos</span></label>
+    </div>
+    <div class="pp-drawer__selects">
+      <div class="pp-field relative min-w-0 flex-1">
+        <label for="alerts-type" class="pp-select-label">Tipo</label>
+        <select id="alerts-type" name="alerts-type" class="pp-select w-full">
+          <option value="">Todos os tipos</option>
+        </select>
+      </div>
+      <div class="pp-field relative min-w-0 flex-1">
+        <label for="alerts-who" class="pp-select-label">Profissional</label>
+        <select id="alerts-who" name="alerts-who" class="pp-select w-full">
+          <option value="">Todos os profissionais</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="pp-drawer__body scrollbar-slim" data-alerts-list></div>
+  <p class="pp-drawer__empty" data-alerts-empty hidden>Nenhum alerta com esse filtro.</p>
+  <!-- Rodapé: ações sobre os alertas do filtro e "Carregar mais". -->
+  <div class="pp-drawer__footer">
+    <div class="pp-drawer__actions">
+      <button type="button" class="pp-btn pp-btn--text pp-drawer__read-all" title="Ignorar todos os alertas do filtro" data-alerts-ignore-all>
+        <pp-icon type="ui" name="circleCheck" class="size-4" aria-hidden="true"></pp-icon>Ignorar todos
+      </button>
+      <button type="button" class="pp-btn pp-btn--text pp-drawer__read-all" title="Apagar todos os alertas do filtro" aria-live="polite" data-alerts-delete-all>
+        <pp-icon type="tools" name="delete" class="size-4" aria-hidden="true"></pp-icon><span>Apagar todos</span>
+      </button>
+    </div>
+    <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-alerts-more>Carregar mais</button>
+  </div>
+</dialog>`;
 
   const THEME_MODAL = `<dialog id="temas-modal" class="pp-modal pp-modal--compact" aria-labelledby="temas-modal-title" aria-describedby="temas-modal-desc">
   <form method="dialog" class="pp-modal__layout" data-theme-form>
@@ -338,7 +432,8 @@
       this.innerHTML = HEADER.replace("<!--BREADCRUMB-->", breadcrumbHtml(this.getAttribute("breadcrumb"))).replace(
         "<!--THEME_MODAL-->",
         THEME_MODAL
-      );
+      ).replace("<!--NOTIFICATIONS_DRAWER-->", NOTIFICATIONS_DRAWER)
+        .replace("<!--ALERTS_DRAWER-->", ALERTS_DRAWER);
       markCurrentLinks(this);
     }
   }

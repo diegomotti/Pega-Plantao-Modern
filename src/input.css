@@ -556,35 +556,8 @@
   }
 
   /* -------------------------------------------------------- notificações */
-  /* Painel do sino (pp-dialog-menu): cabeçalho e rodapé ciano, como nos
-     modais; lista das últimas notificações; lidas ficam esmaecidas. */
-  .pp-notifications {
-    @apply top-[calc(100%+20px)] flex w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-gray-100;
-    max-height: calc(100vh - 100px);
-  }
-
-  /* A ponte invisível cobre os 20px até o sino. */
-  .pp-notifications::before {
-    @apply h-5;
-  }
-
-  .pp-notifications__header {
-    @apply shrink-0 border-b border-gray-100 bg-cyan-50 px-4 py-4 text-center text-base leading-6 font-medium;
-    color: var(--pp-theme-accent);
-  }
-
-  .pp-notifications__list {
-    @apply min-h-0 flex-1 overflow-y-auto;
-  }
-
-  .pp-notifications__list > li {
-    @apply border-b border-gray-100 last:border-b-0;
-  }
-
-  .pp-notifications__footer {
-    @apply flex shrink-0 justify-center border-t border-gray-100 bg-cyan-50 px-4 py-2.5;
-  }
-
+  /* Item de notificação (lista da barra lateral .pp-drawer, mais abaixo):
+     ícone, data/hora, título e texto (2 linhas; aberto mostra tudo). */
   .pp-notification {
     @apply flex w-full gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500;
   }
@@ -633,6 +606,347 @@
   .pp-notification--read .pp-notification__body,
   .pp-notification--read :is(.pp-notification__when strong, .pp-notification__title) {
     @apply text-gray-500;
+  }
+
+  /* ------------------------------------------- barra lateral (à direita)
+     .pp-drawer: <dialog> modal preso à direita, com a altura da tela; entra
+     deslizando (translate + @starting-style) e sai do mesmo jeito (display e
+     overlay em allow-discrete). O fundo escurece junto. Usado pela lista de
+     notificações (app-shell.js, "Ver todas" do sino). */
+  .pp-drawer {
+    @apply fixed m-0 flex-col overflow-hidden border-l border-gray-100 bg-white p-0 text-gray-700 shadow-2xl;
+    inset: 0 0 0 auto;
+    width: min(600px, calc(100vw / var(--pp-font-scale)));
+    height: calc(100dvh / var(--pp-font-scale));
+    max-width: none;
+    max-height: none;
+    translate: 100% 0;
+    transition:
+      translate 300ms cubic-bezier(0.32, 0.72, 0, 1),
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
+  }
+
+  .pp-drawer[open] {
+    @apply flex;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .pp-drawer[open] {
+      translate: 100% 0;
+    }
+  }
+
+  .pp-drawer::backdrop {
+    background-color: rgb(0 0 0 / 0%);
+    transition:
+      background-color 300ms ease,
+      display 300ms allow-discrete,
+      overlay 300ms allow-discrete;
+  }
+
+  .pp-drawer[open]::backdrop {
+    background-color: rgb(0 0 0 / 30%);
+  }
+
+  @starting-style {
+    .pp-drawer[open]::backdrop {
+      background-color: rgb(0 0 0 / 0%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-drawer,
+    .pp-drawer::backdrop {
+      transition: none;
+    }
+  }
+
+  /* Cabeçalho: título e não lidas, "Marcar tudo como lida" e o X (o mesmo
+     dos modais, coluna à direita). */
+  /* Cabeçalho e rodapé: fundo claro da cor de destaque do tema (8%, como
+     os itens selecionados), misturado com branco para ficar opaco. */
+  .pp-drawer__header {
+    @apply flex min-h-20 shrink-0 items-center gap-3 border-b border-gray-100 pl-5;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, var(--pp-palette-white));
+  }
+
+  .pp-drawer__header > div {
+    @apply flex-1;
+  }
+
+  .pp-drawer__header .pp-modal__close {
+    @apply mr-0;
+  }
+
+  .pp-drawer__title {
+    @apply text-base leading-6 font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-drawer__summary {
+    @apply truncate text-xs leading-4 text-gray-500;
+  }
+
+  .pp-drawer__read-all {
+    @apply h-9 shrink-0 gap-1.5 px-2 py-0 text-xs whitespace-nowrap;
+  }
+
+  .pp-drawer__read-all:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  /* Filtros: Todas / Não lidas / Lidas (abas) e Tipo (select). */
+  .pp-drawer__filters {
+    @apply flex shrink-0 items-center gap-3 border-b border-gray-100 px-5 pt-4 pb-3;
+  }
+
+  .pp-drawer-tabs {
+    @apply inline-flex h-9 shrink-0 overflow-hidden rounded-lg border border-gray-200;
+  }
+
+  .pp-drawer-tabs label {
+    @apply flex cursor-pointer;
+  }
+
+  .pp-drawer-tabs span {
+    @apply flex items-center px-3 text-xs font-medium whitespace-nowrap text-nav transition-colors;
+  }
+
+  .pp-drawer-tabs label + label span {
+    @apply border-l border-gray-200;
+  }
+
+  .pp-drawer-tabs label:hover span {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+  }
+
+  .pp-drawer-tabs input:checked + span {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+  }
+
+  .pp-drawer-tabs input:focus-visible + span {
+    @apply outline-2 -outline-offset-2 outline-primary-700;
+  }
+
+  .pp-drawer__body {
+    @apply min-h-0 flex-1 overflow-y-auto;
+  }
+
+  .pp-drawer__empty {
+    @apply flex-1 px-5 py-10 text-center text-sm text-gray-500;
+  }
+
+  .pp-drawer__body:has(+ .pp-drawer__empty:not([hidden])) {
+    @apply hidden;
+  }
+
+  .pp-drawer__footer {
+    @apply flex min-h-14 shrink-0 items-center justify-between gap-3 border-t border-gray-100 px-5 py-2.5 text-xs text-gray-500;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, var(--pp-palette-white));
+  }
+
+  /* Grupos por dia: o título fica preso no topo enquanto a lista rola. */
+  .pp-drawer-group__title {
+    @apply sticky top-0 z-10 border-b border-gray-100 bg-white/95 px-5 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase backdrop-blur-sm;
+  }
+
+  /* Linha da lista completa: a notificação (abre o texto) e "Marcar como
+     lida / não lida" embaixo, à direita. Não lidas com o fundo da cor de
+     destaque do tema (4%, como os itens marcados); hover 8%. */
+  .pp-notification-row {
+    @apply relative border-b border-gray-100 last:border-b-0;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+  }
+
+  .pp-notification-row--read {
+    @apply bg-transparent;
+  }
+
+  .pp-notification-row .pp-notification {
+    @apply pb-1;
+  }
+
+  .pp-notification-row .pp-notification:hover {
+    background-color: transparent;
+  }
+
+  .pp-notification-row:hover {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+  }
+
+  .pp-notification__mark {
+    @apply mr-4 mb-2 ml-auto block rounded px-1 text-xs text-gray-500 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  /* Linha de ações da notificação: "Ver plantão" (alinhado ao texto) e
+     "Marcar como lida" à direita. */
+  .pp-notification__actions {
+    @apply flex items-center gap-3 pr-4 pb-2 pl-[52px];
+  }
+
+  .pp-notification__actions .pp-notification__mark {
+    @apply m-0 ml-auto;
+  }
+
+  /* "Ver plantão": abre o modal do plantão (notificações e alertas). */
+  .pp-shift-link {
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded px-1 text-xs font-semibold whitespace-nowrap transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-notification__mark:hover {
+    color: var(--pp-theme-accent);
+  }
+
+  /* Filtros em duas linhas (Alertas: situação em cima; tipo e profissional
+     lado a lado embaixo). */
+  .pp-drawer__filters--wrap {
+    @apply flex-col items-stretch;
+  }
+
+  /* Abas na largura toda: as opções dividem o espaço por igual. */
+  .pp-drawer__filters--wrap .pp-drawer-tabs {
+    @apply flex w-full;
+  }
+
+  .pp-drawer__filters--wrap .pp-drawer-tabs label {
+    @apply flex-1;
+  }
+
+  .pp-drawer__filters--wrap .pp-drawer-tabs span {
+    @apply w-full justify-center;
+  }
+
+  .pp-drawer__selects {
+    @apply flex gap-3 pt-2;
+  }
+
+  /* Ações do rodapé (Alertas: Ignorar todos, Apagar todos), à esquerda;
+     "Carregar mais" fica à direita. */
+  .pp-drawer__actions {
+    @apply -ml-2 flex min-w-0 items-center gap-1;
+  }
+
+  .pp-drawer__actions + .pp-btn {
+    @apply ml-auto;
+  }
+
+  /* "Apagar todos" na confirmação (segundo clique apaga). */
+  .pp-drawer__danger {
+    @apply text-red-600;
+  }
+
+  /* ----------------------------------------------------- alertas (lista)
+     Linha: ícone, hora, título (vermelho enquanto em conflito), situação e
+     tipo, "Ignorar este alerta"; embaixo "Listar plantões" abre os plantões
+     envolvidos (horário com o sublinhado da escala, data e local). */
+  .pp-alert-row {
+    @apply border-b border-gray-100 last:border-b-0;
+  }
+
+  .pp-alert-row--conflito {
+    background-color: color-mix(in srgb, var(--pp-palette-red-500) 4%, transparent);
+  }
+
+  .pp-alert {
+    @apply flex items-start gap-3 px-4 pt-3 pb-1;
+  }
+
+  .pp-alert__body {
+    @apply flex min-w-0 flex-1 flex-col text-xs leading-4 text-gray-700;
+  }
+
+  .pp-alert__title {
+    @apply text-sm leading-5 font-semibold text-red-600;
+  }
+
+  .pp-alert-row:not(.pp-alert-row--conflito) .pp-alert__title {
+    @apply text-gray-500;
+  }
+
+  .pp-alert__meta {
+    @apply mt-1 flex flex-wrap items-center gap-x-2 gap-y-1;
+  }
+
+  .pp-alert__status {
+    @apply rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium;
+  }
+
+  .pp-alert__status--conflito {
+    @apply bg-red-50 text-red-600;
+  }
+
+  .pp-alert__status--resolvido {
+    @apply bg-green-50 text-green-700;
+  }
+
+  .pp-alert__status--ignorado {
+    @apply bg-gray-100 text-gray-600;
+  }
+
+  .pp-alert__type {
+    @apply text-gray-500;
+  }
+
+  .pp-alert__action {
+    @apply m-0 shrink-0 self-start whitespace-nowrap;
+  }
+
+  .pp-alert__toggle {
+    @apply ml-[52px] mb-2 inline-flex items-center gap-1 rounded px-1 text-xs font-medium transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-alert__toggle pp-icon {
+    @apply transition-transform;
+  }
+
+  .pp-alert__toggle[aria-expanded="true"] pp-icon {
+    @apply rotate-180;
+  }
+
+  .pp-alert__shifts {
+    @apply mx-4 mb-3 ml-13 overflow-hidden rounded-lg border border-gray-100 bg-white;
+  }
+
+  .pp-alert__note {
+    @apply border-b border-gray-100 px-3 py-2 text-xs text-gray-700;
+  }
+
+  .pp-alert-shift {
+    @apply grid grid-cols-[auto_minmax(0,0.8fr)_minmax(0,1.8fr)_auto] items-center gap-3 border-b border-gray-100 px-3 py-2 last:border-b-0;
+  }
+
+  /* Sem Tipo nos plantões do alerta: sublinhado neutro. */
+  .pp-alert-shift .pp-weekly-time {
+    --pp-shift-type-color: var(--pp-palette-gray-300);
+  }
+
+  .pp-alert-shift__date,
+  .pp-alert-shift__place {
+    @apply flex min-w-0 flex-col text-xs leading-4 text-gray-500;
+  }
+
+  .pp-alert-shift__date strong,
+  .pp-alert-shift__place strong {
+    @apply truncate text-sm font-semibold text-gray-800;
+  }
+
+  .pp-alert-shift__place span {
+    @apply truncate;
+  }
+
+  /* Ícones de outros grupos (sem variante lida): esmaecem quando lidas. */
+  .pp-notification__icon--plain {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-notification--read .pp-notification__icon--plain {
+    @apply opacity-45 grayscale;
   }
 
   /* ------------------------------------------------------------- calendar */
