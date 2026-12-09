@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas | Cancelamentos de agenda | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Cancelamentos de agenda"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Cancelamentos de agenda (atual: alpha.pegaplantao.com.br/CancelamentoDeAgenda):
+             o profissional avisa que não vai cumprir um plantão e o coordenador
+             registra o impacto (slots fechados, pacientes, reposição) e marca
+             como concluído. Mesma estrutura das Justificativas de horário, com
+             as abas Pendentes / Concluídos. Clicar numa linha abre o cancelamento. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Cancelamentos de agenda">
+          <div class="pp-search-bar">
+            <h1 class="pp-search-title">Cancelamentos de agenda</h1>
+            <nav class="pp-pagination" aria-label="Páginas do resultado" data-cancel-pagination></nav>
+          </div>
+
+          <!-- Filtros: período (data do plantão), setores, profissionais e motivo. -->
+          <form class="pp-search-filters" aria-label="Filtros dos cancelamentos" data-cancel-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
+              <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-cancel-filters] [name='inicio']" required /></label>
+              <div class="relative w-60">
+                <label for="cancel-setores" class="pp-select-label">Setor(es)</label>
+                <select id="cancel-setores" name="setores" multiple data-multi-select data-placeholder="Todos os setores"></select>
+              </div>
+              <div class="relative w-60">
+                <label for="cancel-profissionais" class="pp-select-label">Profissional(is)</label>
+                <select id="cancel-profissionais" name="profissionais" multiple data-multi-select data-placeholder="Todos os profissionais"></select>
+              </div>
+              <div class="relative w-52">
+                <label for="cancel-motivos" class="pp-select-label">Motivo(s)</label>
+                <select id="cancel-motivos" name="motivos" multiple data-multi-select data-placeholder="Todos os motivos"></select>
+              </div>
+              <div class="pp-search-filters__actions">
+                <button type="submit" class="pp-btn pp-btn--md">
+                  <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Resultado: abas Pendentes / Concluídos; só a lista rola. -->
+          <section class="pp-search-results" aria-label="Cancelamentos encontrados">
+            <div class="pp-tabs" role="tablist" aria-label="Situação dos cancelamentos" data-cancel-tabs>
+              <button type="button" role="tab" id="cancel-tab-pendente" class="pp-tabs__tab" aria-controls="cancel-panel" aria-selected="true" data-cancel-tab="pendente">
+                Pendentes<span class="pp-tabs__count" data-cancel-count="pendente"></span>
+              </button>
+              <button type="button" role="tab" id="cancel-tab-concluido" class="pp-tabs__tab" aria-controls="cancel-panel" aria-selected="false" tabindex="-1" data-cancel-tab="concluido">
+                Concluídos<span class="pp-tabs__count" data-cancel-count="concluido"></span>
+              </button>
+            </div>
+
+            <div id="cancel-panel" role="tabpanel" aria-labelledby="cancel-tab-pendente" class="flex min-h-0 flex-1 flex-col" data-cancel-panel>
+              <div class="pp-search-toolbar">
+                <p class="pp-search-summary" aria-live="polite" data-cancel-summary></p>
+                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os cancelamentos selecionados">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-cancel-complete-selected disabled>
+                    <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Marcar como concluído
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-cancel-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pp-search-panel scrollbar-slim" data-cancel-scroll>
+                <table class="pp-search-table">
+                  <caption class="sr-only">Cancelamentos de agenda encontrados</caption>
+                  <colgroup>
+                    <col class="w-13" data-cancel-check-col />
+                    <col class="w-52" />
+                    <col />
+                    <col class="w-56" />
+                    <col class="w-44" />
+                    <col class="w-28" />
+                    <col class="w-32" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="pp-search-table__check">
+                        <label class="pp-check" title="Selecionar os cancelamentos pendentes desta página">
+                          <input type="checkbox" class="sr-only" aria-label="Selecionar os cancelamentos pendentes desta página" data-cancel-select-page />
+                          <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                        </label>
+                      </th>
+                      <th scope="col">Plantão</th>
+                      <th scope="col">Local · Setor</th>
+                      <th scope="col">Profissional</th>
+                      <th scope="col">Motivo</th>
+                      <th scope="col">
+                        <span class="inline-flex items-center gap-1">SLA
+                          <span class="pp-tooltip pp-tooltip--end">
+                            <button type="button" class="pp-tooltip__trigger" aria-label="O que é SLA" aria-describedby="cancel-sla-tip">
+                              <pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon>
+                            </button>
+                            <span role="tooltip" id="cancel-sla-tip" class="pp-tooltip__bubble w-64 normal-case tracking-normal whitespace-normal">Dias entre a solicitação do cancelamento e a data do plantão. Menos de 3 dias aparece em vermelho.</span>
+                          </span>
+                        </span>
+                      </th>
+                      <th scope="col" data-cancel-last-head>Solicitado em</th>
+                    </tr>
+                  </thead>
+                  <tbody data-cancel-body></tbody>
+                </table>
+                <p class="pp-search-empty" data-cancel-empty hidden></p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Cancelamento: plantão, motivo e mensagem do profissional, impacto
+         (slots fechados, pacientes impactados, precisa de reposição) e a
+         resposta do coordenador. Pendente: preenche e marca como concluído.
+         Concluído: só leitura. tabindex="-1": ao abrir, o foco fica no
+         próprio diálogo, não no X. -->
+    <dialog id="cancel-modal" class="pp-modal pp-justify-modal" aria-labelledby="cancel-modal-title" tabindex="-1">
+      <form method="dialog" class="pp-modal__layout" data-cancel-form novalidate>
+        <div class="pp-modal__header">
+          <div class="flex min-w-0 items-center gap-4">
+            <pp-icon type="sidebar" name="calendarCancel" class="size-8 shrink-0" aria-hidden="true"></pp-icon>
+            <div class="min-w-0">
+              <h2 id="cancel-modal-title" class="pp-justify-modal__title">
+                <span class="truncate" data-cancel-title></span>
+                <span class="pp-search-tag" data-cancel-status></span>
+              </h2>
+              <p class="pp-justify-modal__meta" data-cancel-requested></p>
+            </div>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-cancel-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-modal__body scrollbar-slim">
+          <div class="pp-justify-grid">
+            <!-- Plantão, motivo e mensagem -->
+            <section class="pp-justify-card" aria-labelledby="cancel-shift-title">
+              <div class="pp-justify-card__head">
+                <h3 id="cancel-shift-title" class="pp-justify-card__title">Plantão cancelado</h3>
+                <a class="pp-btn pp-btn--outline px-3 py-1" data-cancel-shift-link>
+                  <pp-icon type="tools" name="preview" color="currentColor" class="size-4"></pp-icon>Ver plantão
+                </a>
+              </div>
+              <dl class="pp-justify-info">
+                <div><dt>Local</dt><dd data-cancel-place></dd></div>
+                <div><dt>Setor</dt><dd data-cancel-sector></dd></div>
+                <div><dt>Data</dt><dd data-cancel-date></dd></div>
+                <div><dt>Horário</dt><dd data-cancel-time></dd></div>
+                <div><dt>Tipo</dt><dd data-cancel-type></dd></div>
+                <div><dt>SLA</dt><dd data-cancel-sla></dd></div>
+              </dl>
+
+              <div class="flex flex-col gap-3">
+                <h3 class="pp-justify-card__title">Motivo: <span class="font-medium" data-cancel-reason></span></h3>
+                <blockquote class="pp-justify-message" data-cancel-message></blockquote>
+              </div>
+            </section>
+
+            <!-- Impacto e resposta (pendente: editável; concluído: só leitura) -->
+            <section class="pp-justify-card" aria-labelledby="cancel-impact-title">
+              <fieldset class="pp-justify-answer" data-cancel-answer>
+                <legend id="cancel-impact-title" class="pp-justify-card__title">Impacto do cancelamento</legend>
+                <div class="pp-cancel-impact">
+                  <label class="pp-field"><span>Slots fechados</span><input type="number" name="slots" min="0" step="1" inputmode="numeric" placeholder="0" /></label>
+                  <label class="pp-field"><span>Pacientes impactados</span><input type="number" name="pacientes" min="0" step="1" inputmode="numeric" placeholder="0" /></label>
+                  <div class="relative">
+                    <label for="cancel-reposicao" class="pp-select-label">Precisa de reposição?</label>
+                    <select id="cancel-reposicao" name="reposicao" class="pp-select w-full" required>
+                      <option value="" disabled selected>Selecione</option>
+                      <option value="sim">Sim</option>
+                      <option value="nao">Não</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="block">
+                  <span class="pp-justify-label">Resposta para o profissional <span class="font-normal text-muted">(opcional)</span></span>
+                  <textarea name="resposta" class="pp-textarea min-h-24" maxlength="500" placeholder="Ex.: Cancelamento registrado, vamos buscar outro profissional para o plantão."></textarea>
+                </label>
+              </fieldset>
+              <p class="pp-justify-modal__meta" data-cancel-completed hidden></p>
+            </section>
+          </div>
+        </div>
+
+        <div class="pp-modal__footer gap-2.5" data-cancel-footer>
+          <button type="button" class="pp-btn" data-cancel-complete>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Marcar como concluído
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmação de "Marcar como concluído" para os selecionados. -->
+    <dialog id="cancel-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="cancel-confirm-title" aria-describedby="cancel-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-cancel-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="cancel-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebar" name="calendarCancel" class="size-8" aria-hidden="true"></pp-icon>Concluir cancelamentos
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-cancel-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="cancel-confirm-desc">
+          <p class="pp-confirm-modal__heading" data-cancel-confirm-heading></p>
+          <p>Eles vão para a aba Concluídos sem slots fechados, pacientes impactados nem reposição. Para registrar o impacto, abra cada cancelamento.</p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-cancel-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Marcar como concluído
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/cancellation-search.js"></script>
+  </body>
+</html>

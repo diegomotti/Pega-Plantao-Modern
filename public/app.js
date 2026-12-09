@@ -150,24 +150,48 @@ const form = document.querySelector("#prefs-form");
 const toast = document.querySelector("#toast");
 const toastText = document.querySelector("[data-toast-text]");
 
-/* ---------------------------------------------------------------- toast */
+/* ---------------------------------------------------------------- toast
+   Fica 6s na tela (tempo para ler mensagens mais longas) e fecha sozinho;
+   o X fecha na hora. Com o mouse ou o foco no aviso, o tempo para e volta
+   a contar quando saem. */
+const TOAST_DURATION = 6000;
 let toastTimer;
+let toastHideTimer;
+
+function hideToast() {
+  if (!toast || toast.hidden) return;
+  window.clearTimeout(toastTimer);
+  toast.classList.add("translate-y-2", "opacity-0");
+  window.clearTimeout(toastHideTimer);
+  toastHideTimer = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 220);
+}
+
+function scheduleToastHide() {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(hideToast, TOAST_DURATION);
+}
 
 function showToast(message) {
   if (!toast) return;
   if (toastText) toastText.textContent = message;
 
+  window.clearTimeout(toastHideTimer);
   toast.hidden = false;
   requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
-
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toast.classList.add("translate-y-2", "opacity-0");
-    window.setTimeout(() => {
-      toast.hidden = true;
-    }, 220);
-  }, 3200);
+  scheduleToastHide();
 }
+
+toast?.querySelector("[data-toast-close]")?.addEventListener("click", () => {
+  /* O foco estava no X: devolve para a página antes de esconder. */
+  if (toast.contains(document.activeElement)) document.activeElement.blur();
+  hideToast();
+});
+toast?.addEventListener("mouseenter", () => window.clearTimeout(toastTimer));
+toast?.addEventListener("mouseleave", () => !toast.hidden && !toast.contains(document.activeElement) && scheduleToastHide());
+toast?.addEventListener("focusin", () => window.clearTimeout(toastTimer));
+toast?.addEventListener("focusout", (event) => !toast.contains(event.relatedTarget) && !toast.matches(":hover") && scheduleToastHide());
 
 /* ---------------------------------------------------------- account menu */
 const accountContainer = document.querySelector("#account-menu-container");

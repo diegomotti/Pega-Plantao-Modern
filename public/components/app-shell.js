@@ -88,18 +88,30 @@
   </details>
   <!--BREADCRUMB-->
 
-  <div class="relative ml-auto flex items-center gap-[22px]">
-    <!-- success toast (verde claro): logo à esquerda do ícone de busca -->
+  <div class="relative ml-auto flex items-center gap-5">
+    <!-- success toast (verde claro): logo à esquerda do ícone de busca; fecha
+         sozinho em 6s ou pelo X (comportamento em app.js, seção "toast") -->
     <div class="pointer-events-none absolute top-1/2 right-[calc(100%+20px)] z-50 w-max -translate-y-1/2">
       <div
         id="toast"
         hidden
         role="status"
         aria-live="polite"
-        class="flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-200"
+        class="pointer-events-auto flex max-w-[calc(100vw-168px)] translate-y-2 items-center gap-2.5 rounded-md border border-green-200 bg-green-50 py-2 pr-2 pl-4 text-sm font-semibold text-green-800 opacity-0 shadow-lg shadow-black/10 transition-all duration-500"
       >
         <pp-icon type="ui" name="circleCheck" class="size-5 shrink-0 text-green-600" aria-hidden="true"></pp-icon>
         <span data-toast-text>Preferências salvas com sucesso.</span>
+        <!-- Fechar: some na hora (o aviso também some sozinho depois de 6s;
+             o tempo para enquanto o mouse ou o foco estão no aviso). -->
+        <button
+          type="button"
+          class="ml-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-green-700 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-green-700"
+          aria-label="Fechar aviso"
+          title="Fechar"
+          data-toast-close
+        >
+          <pp-icon type="appbar" name="close" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>
+        </button>
       </div>
     </div>
     
@@ -125,7 +137,7 @@
       title="Buscar"
       class="grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
     >
-      <pp-icon type="topbar" name="search" class="size-[22px]"></pp-icon>
+      <pp-icon type="topbar" name="search" class="size-5"></pp-icon>
     </button>
 
     <!-- Alertas: abre a barra lateral #alerts-drawer (ponto vermelho =
@@ -138,8 +150,8 @@
       data-alerts-open
       class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
     >
-      <pp-icon type="sidebarandtopbar" name="pendenciesOrAlerts" class="size-[22px]"></pp-icon>
-      <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-red-500 ring-2 ring-primary-25" data-alerts-dot></span>
+      <pp-icon type="sidebarandtopbar" name="pendenciesOrAlerts" class="size-5"></pp-icon>
+      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500 ring-2 ring-primary-25" data-alerts-dot></span>
     </button>
 
     <!-- Notificações: o sino abre a barra lateral (#notifications-drawer).
@@ -152,8 +164,8 @@
       data-notifications-open
       class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
     >
-      <pp-icon type="sidebarandtopbar" name="notification" class="size-[22px]"></pp-icon>
-      <span class="absolute -top-0.5 -right-0.5 size-[7px] rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
+      <pp-icon type="sidebarandtopbar" name="notification" class="size-5"></pp-icon>
+      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
     </button>
 
     <div id="account-menu-container" class="relative shrink-0">
@@ -330,9 +342,9 @@
 
   const RAIL = `<div
   aria-hidden="true"
-  class="pp-shell-divider--vertical pointer-events-none absolute -top-px bottom-0 left-[88px] hidden w-px lg:block"
+  class="pp-shell-divider--vertical pointer-events-none absolute -top-px bottom-0 left-22 hidden w-px lg:block"
 ></div>
-<nav aria-label="Módulos" class="hidden min-h-0 w-[85px] shrink-0 flex-col items-center gap-[18px] overflow-y-auto pt-[23px] scrollbar-slim lg:flex">
+<nav aria-label="Módulos" class="hidden min-h-0 w-22 shrink-0 flex-col items-center gap-5 overflow-y-auto pt-6 scrollbar-slim lg:flex">
   <button type="button" title="Painel" aria-label="Painel" aria-expanded="false" aria-controls="rail-painel" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="dashboard" class="size-6"></pp-icon>
   </button>
@@ -353,9 +365,9 @@
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="professional"></pp-icon>Profissional</a>
     <a href="/escala/busca" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="search"></pp-icon>Busca</a>
     <a href="/escala/modelo" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="models"></pp-icon>Modelo</a>
-    <a href="/escala/justificativas" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="checkinJustify"></pp-icon>Justificativas de horário</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="calendarCancel"></pp-icon>Cancelamentos de Agenda</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="tools" name="syncServices"></pp-icon>Sincronização de Plantões</a>
+    <a href="/escala/justificativas-de-horario" class="pp-sidebar-menu__item"><pp-icon type="sidebarWorkscale" name="checkinJustify"></pp-icon>Justificativas de horário</a>
+    <a href="/escala/cancelamentos-de-agenda" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="calendarCancel"></pp-icon>Cancelamentos de agenda</a>
+    <a href="/escala/sincronizacao-de-plantoes" class="pp-sidebar-menu__item"><pp-icon type="tools" name="syncServices"></pp-icon>Sincronização de plantões</a>
   </div>
   <button type="button" title="Profissionais" aria-label="Profissionais" aria-expanded="false" aria-controls="rail-profissionais" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="professionals" class="size-6"></pp-icon>

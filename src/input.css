@@ -1432,7 +1432,7 @@
   }
 
   /* ------------------------------------------- justificativas de horário */
-  /* escala/justificativas.html: a página usa a estrutura da Busca
+  /* escala/justificativas-de-horario.html: a página usa a estrutura da Busca
      (pp-search-*). Aqui ficam o checkbox das já respondidas e o modal da
      justificativa (plantão, horários, mensagem e resposta). */
   .pp-check:has(input:disabled) {
@@ -1600,6 +1600,352 @@
 
   .pp-justify-decision {
     @apply flex flex-col gap-3;
+  }
+
+  /* ------------------------------------------------------------- abas */
+  /* Abas com sublinhado (padrão novo; 1º uso: Cancelamentos de agenda).
+     <div class="pp-tabs" role="tablist">
+       <button role="tab" class="pp-tabs__tab" aria-selected="true">
+         Pendentes<span class="pp-tabs__count">12</span>
+       </button>
+     </div>
+     A aba ativa usa a cor de destaque do tema; setas trocam de aba (JS). */
+  .pp-tabs {
+    @apply mb-3 flex shrink-0 items-end gap-1 border-b border-gray-100;
+  }
+
+  .pp-tabs__tab {
+    @apply relative -mb-px flex cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 pt-2 pb-2.5 text-sm font-medium text-nav transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-tabs__tab:hover {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-tabs__tab[aria-selected="true"] {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+    border-bottom-color: var(--pp-theme-accent);
+  }
+
+  .pp-tabs__count {
+    @apply min-w-6 rounded-full bg-gray-100 px-1.5 py-0.5 text-center text-xs font-semibold text-gray-600 tabular-nums;
+  }
+
+  .pp-tabs__tab[aria-selected="true"] .pp-tabs__count {
+    color: var(--pp-theme-accent);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 10%, transparent);
+  }
+
+  .pp-tabs__count:empty {
+    @apply hidden;
+  }
+
+  /* ------------------------------------------------ cancelamentos de agenda */
+  /* escala/cancelamentos-de-agenda.html: estrutura das Justificativas de horário
+     (pp-search-* e o modal pp-justify-*) com as abas pp-tabs. */
+
+  /* SLA: dias entre a solicitação e o plantão; abaixo de 3 dias, vermelho. */
+  .pp-cancel-sla {
+    @apply font-semibold whitespace-nowrap text-ink tabular-nums;
+  }
+
+  .pp-cancel-sla--alert {
+    @apply text-red-700;
+  }
+
+  /* Aba Concluídos: sem coluna de seleção. */
+  .pp-cancel-panel--readonly :is(.pp-search-table__check, col[data-cancel-check-col]) {
+    @apply hidden;
+  }
+
+  /* Slots fechados, Pacientes impactados e Precisa de reposição? numa
+     linha. As colunas são estreitas para o rótulo flutuante na borda, então
+     aqui o rótulo fica em cima do campo (como "Resposta para o
+     profissional"), podendo quebrar em duas linhas; os campos se alinham
+     pela base. */
+  .pp-cancel-impact {
+    @apply grid grid-cols-3 items-end gap-3;
+  }
+
+  .pp-cancel-impact .pp-field > span,
+  .pp-cancel-impact .pp-select-label {
+    @apply pointer-events-auto static mb-1.5 block px-0 leading-4;
+  }
+
+  .pp-cancel-impact .pp-select {
+    @apply w-full;
+  }
+
+  /* A lista do último campo abre alinhada à direita, para não passar da
+     borda do modal. */
+  .pp-cancel-impact > :last-child .pp-select-menu {
+    @apply right-0 left-auto;
+  }
+
+  /* --------------------------------------------- sincronização de plantões */
+  /* escala/sincronizacao-de-plantoes.html: filtros e lista da Busca
+     (pp-search-*), com o par Original → Cópia, os passos Buscar → Validar →
+     Sincronizar, filtro por situação (chips), progresso e resumo. */
+  .pp-sync-help {
+    @apply flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  /* O select padrão tem 160px; aqui ocupa a largura do campo. */
+  .pp-sync-sector .pp-select {
+    @apply w-full;
+  }
+
+  /* Antes da primeira busca */
+  .pp-sync-empty {
+    @apply mt-5 flex flex-col items-center gap-3 rounded-2xl border border-gray-100 bg-white px-6 py-12 text-center text-sm leading-5;
+  }
+
+  .pp-sync-empty[hidden] {
+    @apply hidden;
+  }
+
+  .pp-sync-empty > p {
+    @apply max-w-130;
+  }
+
+  .pp-sync-empty__title {
+    @apply text-lg font-medium text-ink;
+  }
+
+  /* Passos 1 · 2 · 3 */
+  .pp-sync-steps {
+    @apply flex flex-wrap items-center gap-2 text-xs font-medium text-muted;
+  }
+
+  .pp-sync-steps li {
+    @apply flex items-center gap-1.5;
+  }
+
+  .pp-sync-steps li + li::before {
+    @apply mr-0.5 h-px w-6 bg-gray-200;
+    content: "";
+  }
+
+  .pp-sync-steps__number {
+    @apply grid size-6 place-items-center rounded-full border border-gray-200 bg-white text-xs font-semibold text-gray-600 tabular-nums;
+  }
+
+  .pp-sync-steps li[data-state="current"] {
+    @apply font-semibold text-ink;
+  }
+
+  .pp-sync-steps li[data-state="current"] .pp-sync-steps__number {
+    @apply text-white;
+    border-color: var(--pp-theme-accent);
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-sync-steps li[data-state="done"] .pp-sync-steps__number {
+    @apply border-green-600 bg-green-50 text-green-700;
+  }
+
+  /* Original → Cópia */
+  .pp-sync-head {
+    @apply mb-4 flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-100 bg-white px-4 py-3;
+  }
+
+  .pp-sync-pair {
+    @apply flex min-w-0 flex-wrap items-center gap-3;
+  }
+
+  .pp-sync-pair__item {
+    @apply flex min-w-0 items-center gap-2.5;
+  }
+
+  .pp-sync-pair__label {
+    @apply block text-xs text-muted;
+  }
+
+  .pp-sync-pair__name {
+    @apply block truncate text-sm font-semibold text-ink;
+  }
+
+  .pp-sync-badge {
+    @apply grid size-7 shrink-0 place-items-center rounded-md text-xs font-bold;
+  }
+
+  .pp-sync-badge--original {
+    @apply bg-tertiary-50 text-tertiary-700;
+  }
+
+  .pp-sync-badge--copy {
+    @apply bg-cyan-100 text-primary-700;
+  }
+
+  .pp-sync-title {
+    @apply text-base font-medium text-ink;
+  }
+
+  /* Progresso */
+  .pp-sync-progress {
+    @apply mb-3 flex shrink-0 items-center gap-3;
+  }
+
+  .pp-sync-progress[hidden] {
+    @apply hidden;
+  }
+
+  .pp-sync-progress__bar {
+    @apply h-2 flex-1 overflow-hidden rounded-full bg-gray-100;
+  }
+
+  .pp-sync-progress__bar > span {
+    @apply block h-full rounded-full transition-[width] duration-150;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-sync-progress__text {
+    @apply shrink-0 text-xs font-medium text-ink tabular-nums;
+  }
+
+  /* Resumo depois de sincronizar */
+  .pp-sync-report {
+    @apply mb-3 flex shrink-0 items-center gap-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700;
+  }
+
+  .pp-sync-report[hidden] {
+    @apply hidden;
+  }
+
+  .pp-sync-report--warning {
+    @apply border-tertiary-200 bg-tertiary-50 text-tertiary-700;
+  }
+
+  .pp-sync-report__list {
+    @apply flex flex-wrap gap-x-6 gap-y-1 text-sm;
+  }
+
+  .pp-sync-report__list > div {
+    @apply flex items-baseline gap-1.5;
+  }
+
+  .pp-sync-report__list dt {
+    @apply text-ink;
+  }
+
+  .pp-sync-report__list dd {
+    @apply font-semibold tabular-nums;
+  }
+
+  /* Filtro por situação */
+  .pp-sync-chips {
+    @apply mb-3 flex shrink-0 flex-wrap gap-2;
+  }
+
+  .pp-sync-chips[hidden] {
+    @apply hidden;
+  }
+
+  .pp-sync-chip {
+    @apply flex h-8 cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-3 text-xs font-medium text-nav transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:opacity-50;
+  }
+
+  .pp-sync-chip:not(:disabled):hover {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-sync-chip[aria-pressed="true"] {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+    border-color: var(--pp-theme-accent);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, white);
+  }
+
+  .pp-sync-chip__count {
+    @apply min-w-5 rounded-full bg-gray-100 px-1.5 text-center font-semibold text-gray-600 tabular-nums;
+  }
+
+  .pp-sync-chip--error .pp-sync-chip__count {
+    @apply bg-red-50 text-red-700;
+  }
+
+  /* Tabela */
+  .pp-search-tag--gray {
+    @apply bg-gray-50 text-gray-600;
+  }
+
+  .pp-sync-row {
+    @apply cursor-default;
+  }
+
+  .pp-sync-row--equal td {
+    @apply text-gray-500;
+  }
+
+  .pp-sync-row--equal .pp-search-strong {
+    @apply font-normal text-gray-500;
+  }
+
+  .pp-sync-row--error td {
+    @apply bg-red-50/60;
+  }
+
+  .pp-sync-row--error td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-red-600);
+  }
+
+  .pp-sync-row--processing td {
+    @apply animate-pulse;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 6%, white);
+  }
+
+  /* Ocorrências: última coluna, alinhada à direita. */
+  .pp-sync-table :is(th, td):last-child {
+    @apply pr-5 text-right;
+  }
+
+  .pp-sync-error {
+    @apply text-xs leading-4 font-medium text-red-700;
+  }
+
+  .pp-sync-ok {
+    @apply text-xs font-medium text-green-700;
+  }
+
+  /* Campo alterado: azul (será aplicado) ou amarelo (tipo/valor: não será). */
+  .pp-sync-diff {
+    @apply cursor-help rounded-sm font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-sync-diff--ignored {
+    @apply text-tertiary-700;
+  }
+
+  .pp-sync-diff-tip {
+    @apply pointer-events-none fixed z-50 flex max-w-72 flex-col gap-0.5 rounded-md bg-gray-900 px-3 py-2 text-xs leading-4 text-white shadow-lg;
+  }
+
+  .pp-sync-diff-tip[hidden] {
+    @apply hidden;
+  }
+
+  .pp-sync-diff-tip__title {
+    @apply mb-0.5 font-semibold;
+  }
+
+  .pp-sync-diff-tip__note {
+    @apply mt-1 text-tertiary-200;
+  }
+
+  /* Confirmação */
+  .pp-sync-confirm-list {
+    @apply my-1 flex flex-col gap-0.5;
+  }
+
+  .pp-sync-confirm-warning {
+    @apply rounded-lg bg-tertiary-50 px-3 py-2 text-tertiary-700;
+  }
+
+  .pp-sync-confirm-warning[hidden] {
+    @apply hidden;
   }
 
   /* ------------------------------------------------------ weekly schedule */

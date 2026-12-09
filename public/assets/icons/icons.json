@@ -3328,6 +3328,14 @@
     "title": "type: tools | icon: show | filled: false | monochrome: true"
   },
   {
+    "file": "type-tools--icon-smartImport--filled-false--monochrome-false.svg",
+    "type": "tools",
+    "icon": "smartImport",
+    "filled": false,
+    "monochrome": false,
+    "title": "type: tools | icon: smartImport | filled: false | monochrome: false"
+  },
+  {
     "file": "type-tools--icon-switch--filled-false--monochrome-false.svg",
     "type": "tools",
     "icon": "switch",

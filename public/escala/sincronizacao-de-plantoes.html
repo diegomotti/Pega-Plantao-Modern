@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Escalas | Sincronização de plantões | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Escalas"},{"label":"Sincronização de plantões"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Sincronização de plantões (atual: alpha.pegaplantao.com.br/Escala/Sincronizar):
+             um setor "cópia" espelha a escala de um setor "original". A página
+             busca os plantões do original num período, compara com a cópia
+             (Novo / Atualizado / Excluído / Sem alteração), valida e sincroniza
+             os válidos. Mesma estrutura da Busca e das Justificativas: filtros em
+             cima, lista embaixo; aqui os passos Buscar → Validar → Sincronizar. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Sincronização de plantões">
+          <div class="pp-search-bar">
+            <h1 class="pp-search-title">Sincronização de plantões</h1>
+            <a class="pp-sync-help" href="https://ajuda.pegaplantao.com.br/nao-publicados/importacao-de-plantoes?preview=true" target="_blank" rel="noopener">
+              <pp-icon type="topbar" name="helpDesk" class="size-5" aria-hidden="true"></pp-icon>Central de ajuda<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </div>
+
+          <!-- Filtros: setor da cópia (cada um já está ligado ao seu original) e período. -->
+          <form class="pp-search-filters" aria-label="Setor e período da sincronização" data-sync-filters novalidate>
+            <div class="pp-search-filters__row">
+              <div class="pp-sync-sector relative w-96">
+                <label for="sync-setor" class="pp-select-label">Setor da cópia</label>
+                <select id="sync-setor" name="setor" class="pp-select w-full" required>
+                  <option value="" disabled selected>Selecione o setor</option>
+                </select>
+              </div>
+              <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
+              <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-sync-filters] [name='inicio']" required /></label>
+              <div class="pp-search-filters__actions">
+                <button type="submit" class="pp-btn pp-btn--md" data-sync-search>
+                  <pp-icon type="tools" name="search" monochrome="true" class="size-4"></pp-icon>Buscar plantões
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Antes de buscar: explica o que a página faz. -->
+          <section class="pp-sync-empty" data-sync-intro>
+            <pp-icon type="tools" name="syncServices" class="size-12" aria-hidden="true"></pp-icon>
+            <h2 class="pp-sync-empty__title">Traga a escala do setor original para a cópia</h2>
+            <p>Escolha o setor da cópia e o período. Vamos comparar os plantões dos dois setores e mostrar o que será criado, atualizado ou excluído na cópia antes de sincronizar.</p>
+            <ol class="pp-sync-steps" aria-label="Como funciona">
+              <li><span class="pp-sync-steps__number">1</span>Buscar plantões</li>
+              <li><span class="pp-sync-steps__number">2</span>Validar dados</li>
+              <li><span class="pp-sync-steps__number">3</span>Sincronizar</li>
+            </ol>
+          </section>
+
+          <!-- Resultado da busca -->
+          <section class="pp-search-results" aria-labelledby="sync-result-title" data-sync-result hidden>
+            <!-- Original → Cópia, passos e ações. -->
+            <div class="pp-sync-head">
+              <div class="pp-sync-pair" aria-label="Setores da sincronização">
+                <div class="pp-sync-pair__item">
+                  <span class="pp-sync-badge pp-sync-badge--original" aria-hidden="true">O</span>
+                  <span class="min-w-0"><span class="pp-sync-pair__label">Original</span><strong class="pp-sync-pair__name" data-sync-original></strong></span>
+                </div>
+                <pp-icon type="tools" name="arrowSlimRight" class="size-5 shrink-0 text-muted" aria-hidden="true"></pp-icon>
+                <div class="pp-sync-pair__item">
+                  <span class="pp-sync-badge pp-sync-badge--copy" aria-hidden="true">C</span>
+                  <span class="min-w-0"><span class="pp-sync-pair__label">Cópia</span><strong class="pp-sync-pair__name" data-sync-copy></strong></span>
+                </div>
+              </div>
+
+              <ol class="pp-sync-steps" aria-label="Etapas da sincronização" data-sync-steps>
+                <li data-step="buscar"><span class="pp-sync-steps__number">1</span>Buscar plantões</li>
+                <li data-step="validar"><span class="pp-sync-steps__number">2</span>Validar dados</li>
+                <li data-step="sincronizar"><span class="pp-sync-steps__number">3</span>Sincronizar</li>
+              </ol>
+            </div>
+
+            <div class="pp-search-toolbar">
+              <div class="flex min-w-0 flex-col gap-1">
+                <h2 id="sync-result-title" class="pp-sync-title" data-sync-title>Resumo dos plantões a sincronizar</h2>
+                <p class="pp-search-summary" aria-live="polite" data-sync-summary></p>
+              </div>
+              <div class="pp-search-toolbar__actions" role="group" aria-label="Ações da sincronização">
+                <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline" data-sync-reset>
+                  <pp-icon type="tools" name="clear" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>Limpar e refazer
+                </button>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-sync-validate>
+                  <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Validar dados
+                </button>
+                <button type="button" class="pp-btn pp-btn--md" data-sync-apply disabled>
+                  <pp-icon type="tools" name="import" monochrome="true" class="size-4" aria-hidden="true"></pp-icon>Sincronizar dados válidos
+                </button>
+              </div>
+            </div>
+
+            <!-- Progresso da validação / sincronização -->
+            <div class="pp-sync-progress" data-sync-progress hidden>
+              <div class="pp-sync-progress__bar" role="progressbar" aria-labelledby="sync-progress-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-sync-progress-bar>
+                <span data-sync-progress-fill></span>
+              </div>
+              <span id="sync-progress-text" class="pp-sync-progress__text" data-sync-progress-text></span>
+            </div>
+
+            <!-- Resultado da sincronização -->
+            <div class="pp-sync-report" role="status" data-sync-report hidden>
+              <pp-icon type="ui" name="circleCheck" class="size-6 shrink-0" aria-hidden="true"></pp-icon>
+              <dl class="pp-sync-report__list" data-sync-report-list></dl>
+            </div>
+
+            <!-- Filtro por situação -->
+            <div class="pp-sync-chips" role="group" aria-label="Mostrar plantões por situação" data-sync-chips></div>
+
+            <div class="pp-search-panel scrollbar-slim" data-sync-scroll>
+              <table class="pp-search-table pp-sync-table">
+                <caption class="sr-only">Plantões do setor original comparados com a cópia</caption>
+                <colgroup>
+                  <col class="w-12" />
+                  <col class="w-32" />
+                  <col class="w-20" />
+                  <col class="w-56" />
+                  <col class="w-32" />
+                  <col class="w-28" />
+                  <col class="w-40" />
+                  <col class="w-36" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="sr-only">Linha</span>#</th>
+                    <th scope="col">Início</th>
+                    <th scope="col">Duração</th>
+                    <th scope="col">Profissional</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Entrada ~ Saída</th>
+                    <th scope="col">
+                      <span class="inline-flex items-center gap-1">Situação
+                        <span class="pp-tooltip pp-tooltip--end">
+                          <button type="button" class="pp-tooltip__trigger" aria-label="O que significa cada situação" aria-describedby="sync-status-tip">
+                            <pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon>
+                          </button>
+                          <span role="tooltip" id="sync-status-tip" class="pp-tooltip__bubble w-72 normal-case tracking-normal whitespace-normal">
+                            <strong>Novo:</strong> existe no original e será criado na cópia.<br />
+                            <strong>Atualizado:</strong> mudou no original; a cópia recebe o horário, a duração e o profissional novos.<br />
+                            <strong>Excluído:</strong> não existe mais no original (ou foi movido/excluído lá) e sai da cópia.<br />
+                            <strong>Sem alteração:</strong> igual nos dois setores, nada a fazer.
+                          </span>
+                        </span>
+                      </span>
+                    </th>
+                    <th scope="col">Ocorrências</th>
+                  </tr>
+                </thead>
+                <tbody data-sync-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-sync-empty hidden></p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Atual × nova de um campo alterado (um balão só, posicionado pelo JS). -->
+    <div class="pp-sync-diff-tip" role="tooltip" id="sync-diff-tip" hidden></div>
+
+    <!-- Confirmação antes de sincronizar. -->
+    <dialog id="sync-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="sync-confirm-title" aria-describedby="sync-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-sync-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="sync-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="syncServices" class="size-8" aria-hidden="true"></pp-icon>Confirmar sincronização
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-sync-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="sync-confirm-desc">
+          <p class="pp-confirm-modal__heading" data-sync-confirm-heading></p>
+          <ul class="pp-sync-confirm-list" data-sync-confirm-list></ul>
+          <p class="pp-sync-confirm-warning" data-sync-confirm-warning hidden></p>
+          <p class="text-xs text-muted">Mudanças de tipo e de valor não são aplicadas na cópia.</p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-sync-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="tools" name="import" monochrome="true" class="size-5" aria-hidden="true"></pp-icon>Confirmar e sincronizar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/shift-sync.js"></script>
+  </body>
+</html>

@@ -190,11 +190,11 @@
               <fieldset class="pp-justify-answer" data-justify-answer>
                 <legend class="pp-justify-card__title">Sua resposta</legend>
                 <div class="pp-justify-answer__row">
-                  <label class="pp-field"><span>Data de entrada</span><input type="date" name="entrada-data" data-date-picker="native" required /></label>
+                  <label class="pp-field"><span>Data de entrada</span><input type="date" name="entrada-data" required /></label>
                   <label class="pp-field"><span>Entrada</span><input type="time" name="entrada-hora" required /></label>
                 </div>
                 <div class="pp-justify-answer__row">
-                  <label class="pp-field"><span>Data de saída</span><input type="date" name="saida-data" data-date-picker="native" required /></label>
+                  <label class="pp-field"><span>Data de saída</span><input type="date" name="saida-data" data-date-min="#justify-modal [name='entrada-data']" required /></label>
                   <label class="pp-field"><span>Saída</span><input type="time" name="saida-hora" required /></label>
                 </div>
                 <label class="block">

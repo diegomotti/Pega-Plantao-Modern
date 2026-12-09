@@ -1,4 +1,4 @@
-/* Escala › Justificativas de horário (escala/justificativas.html).
+/* Escala › Justificativas de horário (escala/justificativas-de-horario.html).
 
    Igual à tela atual (alpha.pegaplantao.com.br/JustificativasDeHorario):
    o profissional pede para corrigir a entrada/saída registrada de um plantão
@@ -441,7 +441,7 @@ const decideButtons = modal.querySelectorAll("[data-justify-decide]");
 const field = (selector) => modal.querySelector(selector);
 let openId = null;
 
-/* Endereço /escala/justificativas/justificativa/<id>: abre direto. */
+/* Endereço /escala/justificativas-de-horario/justificativa/<id>: abre direto. */
 const ROUTE = /\/justificativa\/([^/]+)\/?$/;
 const basePath = location.pathname.replace(ROUTE, "").replace(/\.html$/, "");
 
