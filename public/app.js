@@ -173,9 +173,35 @@ function scheduleToastHide() {
   toastTimer = window.setTimeout(hideToast, TOAST_DURATION);
 }
 
-function showToast(message) {
+/* Ação opcional: showToast(texto, { action: { label: "Desfazer", onClick } })
+   mostra um botão no aviso; clicar roda a ação e fecha o aviso. */
+let toastActionButton = null;
+function setToastAction(action) {
+  if (!toast) return;
+  if (!toastActionButton) {
+    toastActionButton = document.createElement("button");
+    toastActionButton.type = "button";
+    toastActionButton.className =
+      "ml-1 shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-semibold text-green-800 underline underline-offset-2 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-green-700";
+    toastActionButton.dataset.toastAction = "";
+    toastText?.after(toastActionButton);
+  }
+  toastActionButton.hidden = !action;
+  toastActionButton.onclick = null;
+  if (!action) return;
+  toastActionButton.textContent = action.label;
+  toastActionButton.onclick = () => {
+    if (toast.contains(document.activeElement)) document.activeElement.blur();
+    hideToast();
+    /* Depois de fechar: a ação pode mostrar outro aviso. */
+    action.onClick();
+  };
+}
+
+function showToast(message, options = {}) {
   if (!toast) return;
   if (toastText) toastText.textContent = message;
+  setToastAction(options.action);
 
   window.clearTimeout(toastHideTimer);
   toast.hidden = false;

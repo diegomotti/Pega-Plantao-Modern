@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Financeiro | Fechamento | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Financeiro"},{"label":"Fechamento"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Fechamento (atual: alpha.pegaplantao.com.br/Fechamento/v/<id>):
+             os valores de um relatório guardados por profissional para o
+             pagamento do período. Criado em Painel › Relatórios (Criar
+             fechamento), abre em /financeiro/fechamento/<id>. Sem id (ou id
+             desconhecido), a página lista os fechamentos salvos.
+             Abas: Fechamento (profissionais, dados bancários, valores e
+             status; lançar como pago manualmente), Remessa (arquivos de
+             pagamento gerados) e Retorno (arquivos do banco enviados, que dão
+             baixa nos pagamentos); Download e Visualizar em cada arquivo.
+             Dados no navegador ("pp-fechamentos"). -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pb-8 lg:pr-7 lg:pl-7" aria-label="Fechamento" data-closure-scroll>
+          <!-- Lista de fechamentos (sem id): filtros (período, nome, status),
+               Upload de retorno e a tabela; clicar numa linha abre o fechamento. -->
+          <section class="flex flex-col pt-4" aria-labelledby="closure-list-title" data-closure-list hidden>
+            <div class="pp-search-bar">
+              <h1 id="closure-list-title" class="pp-search-title">Fechamentos<span class="pp-tabs__count ml-2" data-closure-list-count></span></h1>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-closure-upload>
+                <pp-icon type="tools" name="upload" class="size-5" aria-hidden="true"></pp-icon>Upload de retorno
+              </button>
+            </div>
+
+            <form class="pp-search-filters" aria-label="Filtros dos fechamentos" data-closure-filters novalidate>
+              <div class="pp-search-filters__row">
+                <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" /></label>
+                <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-closure-filters] [name='inicio']" /></label>
+                <label class="pp-field w-64"><span>Nome</span><input type="search" name="nome" placeholder="Nome do fechamento" autocomplete="off" /></label>
+                <div class="relative w-56">
+                  <label for="closure-filter-status" class="pp-select-label">Status</label>
+                  <select id="closure-filter-status" name="status" class="pp-select w-56">
+                    <option value="">Todos</option>
+                    <option value="sem">Sem pagamento</option>
+                    <option value="parcial">Pago parcialmente</option>
+                    <option value="integral">Pago integralmente</option>
+                    <option value="acima">Pago acima do esperado</option>
+                    <option value="erro">Erro no pagamento</option>
+                  </select>
+                </div>
+                <div class="pp-search-filters__actions">
+                  <button type="submit" class="pp-btn pp-btn--md">
+                    <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <p class="pp-search-summary mt-3" aria-live="polite" data-closure-list-summary></p>
+            <div class="pp-closure-card">
+              <table class="pp-search-table pp-closure-list">
+                <caption class="sr-only">Fechamentos salvos</caption>
+                <colgroup>
+                  <col />
+                  <col class="w-52" />
+                  <col class="w-28" />
+                  <col class="w-28" />
+                  <col class="w-36" />
+                  <col class="w-36" />
+                  <col class="w-24" />
+                  <col class="w-28" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Fechamento</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Início</th>
+                    <th scope="col">Fim</th>
+                    <th scope="col" class="text-right">Valor total</th>
+                    <th scope="col" class="text-right">Valor pago</th>
+                    <th scope="col" class="text-right">% pago</th>
+                    <th scope="col" class="text-right">Opções</th>
+                  </tr>
+                </thead>
+                <tbody data-closure-list-body></tbody>
+              </table>
+              <div class="pp-search-empty" data-closure-list-empty hidden>
+                <p data-closure-list-empty-text>Nenhum fechamento criado ainda.</p>
+                <p data-closure-list-empty-hint>Gere um relatório em <a class="pp-closure-link" href="/painel/relatorios">Painel › Relatórios</a> e use <strong>Criar fechamento</strong>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Um fechamento -->
+          <section class="flex flex-col pt-4" aria-labelledby="closure-title" data-closure-view hidden>
+            <!-- Cabeçalho: voltar para a lista, nome (status, renomear) e as
+                 ações do fechamento à direita. -->
+            <div class="pp-closure-head">
+              <div class="flex min-w-0 items-center gap-3">
+                <a class="pp-closure-back" href="/financeiro/fechamento" aria-label="Todos os fechamentos" title="Todos os fechamentos">
+                  <pp-icon type="tools" name="arrowSlimLeft" class="size-5" aria-hidden="true"></pp-icon>
+                </a>
+                <div class="min-w-0">
+                  <h1 id="closure-title" class="pp-closure-head__title">
+                    <span class="truncate" data-closure-name></span>
+                    <span class="pp-search-tag" data-closure-status></span>
+                    <button type="button" class="pp-topbar-icon" aria-label="Renomear fechamento" title="Renomear fechamento" data-closure-rename>
+                      <pp-icon type="tools" name="edit" class="size-4.5" aria-hidden="true"></pp-icon>
+                    </button>
+                  </h1>
+                  <p class="pp-closure-head__meta" data-closure-meta></p>
+                </div>
+              </div>
+              <div class="pp-report-actions pb-0">
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-closure-new-remessa>
+                  <pp-icon type="sidebarSettings" name="bankAccounts" class="size-5" aria-hidden="true"></pp-icon>Nova remessa
+                </button>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-closure-upload>
+                  <pp-icon type="tools" name="upload" class="size-5" aria-hidden="true"></pp-icon>Upload de retorno
+                </button>
+              </div>
+            </div>
+
+            <div class="pp-report-topbar">
+              <div class="pp-tabs pp-report-tabs" role="tablist" aria-label="Fechamento">
+                <button type="button" role="tab" id="closure-tab-fechamento" class="pp-tabs__tab" aria-controls="closure-panel-fechamento" aria-selected="true" data-closure-tab="fechamento">
+                  Fechamento<span class="pp-tabs__count" data-closure-count="fechamento"></span>
+                </button>
+                <button type="button" role="tab" id="closure-tab-remessa" class="pp-tabs__tab" aria-controls="closure-panel-remessa" aria-selected="false" tabindex="-1" data-closure-tab="remessa">
+                  Remessa<span class="pp-tabs__count" data-closure-count="remessa"></span>
+                </button>
+                <button type="button" role="tab" id="closure-tab-retorno" class="pp-tabs__tab" aria-controls="closure-panel-retorno" aria-selected="false" tabindex="-1" data-closure-tab="retorno">
+                  Retorno<span class="pp-tabs__count" data-closure-count="retorno"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fechamento: profissionais e valores -->
+            <div id="closure-panel-fechamento" role="tabpanel" aria-labelledby="closure-tab-fechamento" class="flex flex-col pt-3" data-closure-panel="fechamento">
+              <div class="pp-search-toolbar">
+                <p class="pp-search-summary" aria-live="polite" data-closure-summary></p>
+                <div class="pp-search-toolbar__actions">
+                  <div class="relative">
+                    <label for="closure-payment-type" class="pp-select-label">Tipo de pagamento</label>
+                    <select id="closure-payment-type" class="pp-select w-44" data-closure-payment-type>
+                      <option value="favorita">Conta favorita</option>
+                      <option value="cpf">CPF</option>
+                      <option value="cnpj">CNPJ</option>
+                    </select>
+                  </div>
+                  <button type="button" class="pp-btn pp-btn--md" data-closure-validate>
+                    <pp-icon type="sidebarProfessionals" name="professionalShield" tone="solid" color="white" class="size-5" aria-hidden="true"></pp-icon>Validar dados cadastrais
+                  </button>
+                </div>
+              </div>
+
+              <div class="pp-closure-card">
+                <table class="pp-search-table pp-closure-table">
+                  <caption class="sr-only">Profissionais do fechamento</caption>
+                  <colgroup>
+                    <col class="w-13" />
+                    <col class="w-60" />
+                    <col />
+                    <col class="w-24" />
+                    <col class="w-36" />
+                    <col class="w-36" />
+                    <col class="w-60" />
+                    <col class="w-20" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="pp-search-table__check">
+                        <label class="pp-check" title="Incluir todos na remessa">
+                          <input type="checkbox" class="sr-only" aria-label="Incluir todos os profissionais com dados bancários na remessa" data-closure-select-all />
+                          <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                        </label>
+                      </th>
+                      <th scope="col">Profissional</th>
+                      <th scope="col">Dados bancários</th>
+                      <th scope="col" class="text-right">Plantões</th>
+                      <th scope="col" class="text-right">Valor a receber</th>
+                      <th scope="col" class="text-right">Valor pago</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-right">Opções</th>
+                    </tr>
+                  </thead>
+                  <tbody data-closure-body></tbody>
+                </table>
+              </div>
+
+              <!-- Resumo do fechamento: os mesmos cartões do relatório. -->
+              <section class="pp-report-grand" aria-label="Resumo do fechamento">
+                <dl class="pp-report-kpis pp-closure-kpis" data-closure-kpis></dl>
+              </section>
+            </div>
+
+            <!-- Remessa: arquivos de pagamento gerados -->
+            <div id="closure-panel-remessa" role="tabpanel" aria-labelledby="closure-tab-remessa" class="flex flex-col pt-3" data-closure-panel="remessa" hidden>
+              <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
+                <table class="pp-search-table">
+                  <caption class="sr-only">Arquivos de remessa</caption>
+                  <colgroup>
+                    <col />
+                    <col class="w-40" />
+                    <col class="w-40" />
+                    <col class="w-32" />
+                    <col class="w-32" />
+                    <col class="w-16" />
+                    <col class="w-36" />
+                    <col class="w-32" />
+                    <col class="w-28" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Arquivo</th>
+                      <th scope="col">Gerado em</th>
+                      <th scope="col">Cód. do banco</th>
+                      <th scope="col">Agência · Conta</th>
+                      <th scope="col">Tipo</th>
+                      <th scope="col" class="text-right">%</th>
+                      <th scope="col" class="text-right">Valor total</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-right">Opções</th>
+                    </tr>
+                  </thead>
+                  <tbody data-closure-remessa-body></tbody>
+                </table>
+                <p class="pp-search-empty" data-closure-remessa-empty hidden>Nenhum arquivo de remessa. Use <strong>Nova remessa</strong> para gerar o arquivo de pagamento do banco.</p>
+              </div>
+            </div>
+
+            <!-- Retorno: arquivos do banco enviados -->
+            <div id="closure-panel-retorno" role="tabpanel" aria-labelledby="closure-tab-retorno" class="flex flex-col pt-3" data-closure-panel="retorno" hidden>
+              <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
+                <table class="pp-search-table">
+                  <caption class="sr-only">Arquivos de retorno</caption>
+                  <colgroup>
+                    <col />
+                    <col class="w-40" />
+                    <col />
+                    <col class="w-24" />
+                    <col class="w-24" />
+                    <col class="w-36" />
+                    <col class="w-28" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Arquivo</th>
+                      <th scope="col">Enviado em</th>
+                      <th scope="col">Remessa</th>
+                      <th scope="col" class="text-right">Pagos</th>
+                      <th scope="col" class="text-right">Com erro</th>
+                      <th scope="col" class="text-right">Valor baixado</th>
+                      <th scope="col" class="text-right">Opções</th>
+                    </tr>
+                  </thead>
+                  <tbody data-closure-retorno-body></tbody>
+                </table>
+                <p class="pp-search-empty" data-closure-retorno-empty hidden>Nenhum arquivo de retorno. Depois que o banco processar a remessa, use <strong>Upload de retorno</strong> para dar baixa nos pagamentos.</p>
+              </div>
+
+              <!-- Lançamentos manuais: quem lançou, quando, como; estornar. -->
+              <h2 class="pp-closure-section-title">Lançamentos manuais<span class="pp-tabs__count ml-2" data-closure-manual-count></span></h2>
+              <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
+                <table class="pp-search-table">
+                  <caption class="sr-only">Lançamentos manuais</caption>
+                  <colgroup>
+                    <col />
+                    <col class="w-36" />
+                    <col class="w-32" />
+                    <col class="w-28" />
+                    <col />
+                    <col class="w-44" />
+                    <col class="w-32" />
+                    <col class="w-20" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Profissional</th>
+                      <th scope="col" class="text-right">Valor</th>
+                      <th scope="col">Data do pgto.</th>
+                      <th scope="col">Forma</th>
+                      <th scope="col">Observação</th>
+                      <th scope="col">Lançado em</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-right">Opções</th>
+                    </tr>
+                  </thead>
+                  <tbody data-closure-manual-body></tbody>
+                </table>
+                <p class="pp-search-empty" data-closure-manual-empty hidden>Nenhum lançamento manual neste fechamento.</p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Lançar como pago manualmente (como no sistema atual): confirma o
+         valor e o profissional, com o aviso de preferir remessa e retorno. -->
+    <dialog id="closure-paid-modal" class="pp-modal pp-confirm-modal pp-closure-paid-modal" aria-labelledby="closure-paid-title" aria-describedby="closure-paid-desc">
+      <form method="dialog" class="pp-modal__layout" data-closure-paid-form novalidate>
+        <div class="pp-modal__header">
+          <h2 id="closure-paid-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebarSettings" name="setAsPaid" class="size-8" aria-hidden="true"></pp-icon><span>Lançar como pago manualmente</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-paid-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <!-- Uma coluna: o lançamento (valores do profissional) em linha inteira,
+             os campos (valor parcial permitido, data, forma e observação) e, no
+             fim, o aviso em cartão, com a remessa ainda sem retorno, se houver. -->
+        <div class="pp-closure-paid-body" id="closure-paid-desc">
+          <div class="pp-closure-paid">
+            <p class="pp-closure-paid__label">Confirmar lançamento manual</p>
+            <p>Para: <strong data-closure-paid-name></strong></p>
+            <dl class="pp-closure-paid__values">
+              <div><dt>Valor a receber</dt><dd data-closure-paid-total></dd></div>
+              <div><dt>Já pago</dt><dd data-closure-paid-done></dd></div>
+              <div><dt>Falta pagar</dt><dd data-closure-paid-owed></dd></div>
+            </dl>
+          </div>
+          <div class="pp-closure-paid-fields">
+            <label class="pp-field"><span>Valor pago (R$)</span><input type="text" name="valor" inputmode="decimal" autocomplete="off" required data-closure-paid-amount /></label>
+            <label class="pp-field"><span>Data do pagamento</span><input type="date" name="data" required /></label>
+            <div class="relative">
+              <label for="closure-paid-method" class="pp-select-label">Forma de pagamento</label>
+              <select id="closure-paid-method" name="forma" class="pp-select w-full">
+                <option value="Pix">Pix</option>
+                <option value="TED">TED</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <label class="pp-field"><span>Observação ou nº do comprovante (opcional)</span><input type="text" name="nota" maxlength="120" autocomplete="off" /></label>
+          </div>
+          <p class="pp-closure-modal__error" role="alert" data-closure-paid-error hidden></p>
+          <div class="pp-closure-paid-warning">
+            <p class="pp-closure-paid-warning__title">Atenção: alteração manual de valor</p>
+            <p>Recomendamos usar os arquivos de remessa e retorno para integrar os pagamentos. Lance como pago manualmente só se o pagamento já foi feito por outro meio e você precisa dar baixa no sistema.</p>
+            <p class="pp-closure-paid-pending" role="alert" data-closure-paid-pending hidden></p>
+          </div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-paid-cancel autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="sidebarSettings" name="setAsPaid" monochrome="true" class="size-5"></pp-icon>Lançar como pago
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Estornar lançamento manual: desfaz o valor lançado. -->
+    <dialog id="closure-reverse-modal" class="pp-modal pp-confirm-modal" aria-labelledby="closure-reverse-title" aria-describedby="closure-reverse-desc">
+      <form method="dialog" class="pp-modal__layout" data-closure-reverse-form>
+        <div class="pp-modal__header">
+          <h2 id="closure-reverse-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="cancel" class="size-8" aria-hidden="true"></pp-icon><span>Estornar lançamento manual</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-reverse-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="closure-reverse-desc">
+          <p class="pp-confirm-modal__heading" data-closure-reverse-heading></p>
+          <p>O valor sai do Valor pago do profissional, e o lançamento fica na lista como estornado.</p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-reverse-cancel autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn pp-btn--red">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Estornar lançamento
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Nova remessa: tipo de pagamento, banco, data e % a pagar; a conta
+         da empresa sai da tabela das contas cadastradas no banco. Paga os
+         profissionais marcados na aba Fechamento que têm dados bancários. -->
+    <dialog id="closure-remessa-modal" class="pp-modal pp-closure-modal" aria-labelledby="closure-remessa-title">
+      <form method="dialog" class="pp-modal__layout" data-closure-remessa-form novalidate>
+        <div class="pp-modal__header">
+          <h2 id="closure-remessa-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebarSettings" name="bankAccounts" class="size-8" aria-hidden="true"></pp-icon><span>Novo arquivo de remessa</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-remessa-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-closure-modal__body">
+          <!-- Fechamento e o total da remessa (como no sistema atual). -->
+          <div class="pp-closure-remessa-head">
+            <p class="pp-closure-remessa-head__name" data-closure-remessa-name></p>
+            <p class="pp-closure-remessa-head__total" aria-live="polite" data-closure-remessa-lead></p>
+          </div>
+          <div class="pp-closure-remessa-controls">
+            <div class="relative">
+              <label for="remessa-tipo" class="pp-select-label">Tipo de pagamento</label>
+              <select id="remessa-tipo" name="tipo" class="pp-select w-full">
+                <option value="favorita">Conta favorita</option>
+                <option value="cpf">CPF</option>
+                <option value="cnpj">CNPJ</option>
+              </select>
+            </div>
+            <div class="relative">
+              <label for="remessa-banco" class="pp-select-label">Cód. do banco</label>
+              <select id="remessa-banco" name="banco" class="pp-select w-full">
+                <option value="237">237 – Bradesco</option>
+                <option value="033">033 – Santander</option>
+                <option value="341">341 – Itaú Unibanco</option>
+                <option value="748">748 – Sicredi</option>
+                <option value="756">756 – Sicoob</option>
+                <option value="136">136 – Unicred</option>
+                <option value="208">208 – BTG Pactual</option>
+                <option value="422">422 – Safra</option>
+                <option value="001">001 – Banco do Brasil</option>
+                <option value="077">077 – Inter</option>
+              </select>
+            </div>
+            <label class="pp-field" title="Opcional: sem data, o banco usa a data do processamento"><span>Data do pagamento</span><input type="date" name="data" /></label>
+            <label class="pp-field"><span>Total a pagar (%)</span><input type="number" name="percentual" min="1" max="100" step="1" value="100" inputmode="numeric" required /></label>
+          </div>
+
+          <!-- Conta da empresa: as contas cadastradas no banco escolhido
+               (Configurações › Contas Bancárias); escolha uma. -->
+          <div class="pp-closure-accounts">
+            <table class="pp-search-table pp-closure-accounts__table">
+              <caption class="sr-only">Contas da empresa no banco escolhido</caption>
+              <colgroup>
+                <col class="w-12" />
+                <col class="w-24" />
+                <col class="w-28" />
+                <col class="w-36" />
+                <col />
+                <col class="w-44" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Usar esta conta</span></th>
+                  <th scope="col">Agência</th>
+                  <th scope="col">Nº da conta</th>
+                  <th scope="col">Cód. do convênio</th>
+                  <th scope="col">Razão social</th>
+                  <th scope="col" class="text-right">CNPJ</th>
+                </tr>
+              </thead>
+              <tbody data-closure-accounts></tbody>
+            </table>
+            <p class="pp-search-empty" data-closure-accounts-empty hidden>Nenhuma conta da empresa cadastrada neste banco. Cadastre em Configurações › Contas Bancárias.</p>
+          </div>
+
+          <div class="pp-closure-notice" data-closure-remessa-notice hidden>
+            <p><strong>O Sicoob aceita só contas TED na remessa.</strong> Profissionais com conta favorita Pix não entram no arquivo. Revise os dados bancários na aba Financeiro do perfil do profissional.</p>
+            <label class="pp-closure-ack">
+              <span class="pp-check"><input type="checkbox" class="sr-only" name="ciente" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+              <span>Estou ciente</span>
+            </label>
+          </div>
+          <p class="pp-closure-modal__error" role="alert" data-closure-remessa-error hidden></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-remessa-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Criar arquivo de remessa
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Upload de retorno: o arquivo que o banco devolve; dá baixa nos
+         pagamentos da remessa escolhida. -->
+    <dialog id="closure-upload-modal" class="pp-modal pp-confirm-modal" aria-labelledby="closure-upload-title">
+      <form method="dialog" class="pp-modal__layout" data-closure-upload-form novalidate>
+        <div class="pp-modal__header">
+          <h2 id="closure-upload-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="upload" class="size-8" aria-hidden="true"></pp-icon><span>Upload de arquivo de retorno</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-upload-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <div class="relative mt-2">
+            <label for="retorno-remessa" class="pp-select-label">Remessa aguardando retorno</label>
+            <select id="retorno-remessa" name="remessa" class="pp-select w-full" data-closure-upload-remessa></select>
+          </div>
+          <label class="pp-closure-file">
+            <input type="file" name="arquivo" accept=".ret,.txt,.rem,.csv" class="sr-only" required data-closure-upload-file />
+            <pp-icon type="tools" name="upload" class="size-6" aria-hidden="true"></pp-icon>
+            <span data-closure-upload-name>Escolher arquivo de retorno (.ret, .txt)</span>
+          </label>
+          <p class="pp-closure-modal__error" role="alert" data-closure-upload-error hidden></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-upload-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="tools" name="upload" monochrome="true" class="size-5"></pp-icon>Fazer upload
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Excluir fechamento (lista) -->
+    <dialog id="closure-delete-modal" class="pp-modal pp-confirm-modal" aria-labelledby="closure-delete-title" aria-describedby="closure-delete-desc">
+      <form method="dialog" class="pp-modal__layout" data-closure-delete-form>
+        <div class="pp-modal__header">
+          <h2 id="closure-delete-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="delete" class="size-8" aria-hidden="true"></pp-icon><span>Excluir fechamento</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-delete-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="closure-delete-desc">
+          <p class="pp-confirm-modal__heading" data-closure-delete-name></p>
+          <p data-closure-delete-text></p>
+          <p><strong>Não dá para desfazer.</strong></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-delete-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn pp-btn--red">
+            <pp-icon type="tools" name="delete" monochrome="true" class="size-5"></pp-icon>Excluir fechamento
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Renomear o fechamento -->
+    <dialog id="closure-rename-modal" class="pp-modal pp-confirm-modal" aria-labelledby="closure-rename-title">
+      <form method="dialog" class="pp-modal__layout" data-closure-rename-form novalidate>
+        <div class="pp-modal__header">
+          <h2 id="closure-rename-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="edit" class="size-8" aria-hidden="true"></pp-icon><span>Renomear fechamento</span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-closure-rename-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <label class="pp-field pp-confirm-modal__field"><span>Nome do fechamento</span><input type="text" name="nome" maxlength="80" required autocomplete="off" /></label>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-closure-rename-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/closure.js"></script>
+  </body>
+</html>

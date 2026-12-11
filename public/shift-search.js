@@ -104,6 +104,18 @@ typesSelect.replaceChildren(
     return option;
   })
 );
+/* Filtros pela URL (vindos da busca rápida do topbar):
+   ?profissional=Nome e/ou ?setor=Setor já chegam marcados. */
+{
+  const params = new URLSearchParams(location.search);
+  const preselect = (select, values) =>
+    values.forEach((value) => {
+      const option = Array.from(select.options).find((item) => item.value === value);
+      if (option) option.selected = true;
+    });
+  preselect(professionalsSelect, params.getAll("profissional"));
+  preselect(sectorsSelect, params.getAll("setor"));
+}
 [sectorsSelect, professionalsSelect, typesSelect].forEach((select) => select.dispatchEvent(new Event("change")));
 
 function setDefaultPeriod() {

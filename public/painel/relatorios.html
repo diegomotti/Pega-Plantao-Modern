@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Painel | Relatórios | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Painel"},{"label":"Relatórios"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Relatórios (atual: alpha.pegaplantao.com.br/Relatorios), por enquanto só
+             com o Financeiro unificado: filtros de período, setores, profissionais,
+             tipos e horário; colunas opcionais (entrada e saída, valor bruto,
+             bonificação, produtividade, pagamentos, dados bancários e de
+             faturamento, valor por hora); agrupamento e exibição. Gerar mostra o
+             relatório na tela; Exportar cria a planilha na aba Arquivos; Criar
+             fechamento registra o período.
+             O <main> é a única rolagem da página; "relative" faz dele a base dos
+             elementos posicionados (ex.: textos sr-only das tabelas), que senão
+             esticariam a página inteira e criariam uma segunda rolagem. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Relatórios" data-report-scroll>
+
+          <!-- Abas à esquerda, ações do relatório à direita. -->
+          <div class="pp-report-topbar">
+            <div class="pp-tabs pp-report-tabs" role="tablist" aria-label="Relatórios e arquivos" data-report-tabs>
+              <button type="button" role="tab" id="report-tab-gerar" class="pp-tabs__tab" aria-controls="report-panel-gerar" aria-selected="true" data-report-tab="gerar">Relatórios</button>
+              <button type="button" role="tab" id="report-tab-arquivos" class="pp-tabs__tab" aria-controls="report-panel-arquivos" aria-selected="false" tabindex="-1" data-report-tab="arquivos">
+                Arquivos<span class="pp-tabs__count" data-report-files-count></span>
+              </button>
+            </div>
+            <!-- Ações do relatório: ligadas ao formulário pelo atributo form; só
+                 aparecem na aba Relatórios. -->
+            <div class="pp-report-actions" data-report-actions>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-report-export>
+                <pp-icon type="tools" name="xlsx" class="size-5" aria-hidden="true"></pp-icon>Exportar planilha
+              </button>
+              <button type="submit" form="report-form" class="pp-btn pp-btn--md py-4.5 pp-report-generate" data-report-generate>
+                <pp-icon type="tools" name="generate" monochrome="true" class="size-5" aria-hidden="true"></pp-icon><span data-report-generate-label>Gerar relatório</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ============================================== Gerar relatório -->
+          <section id="report-panel-gerar" role="tabpanel" aria-labelledby="report-tab-gerar" data-report-panel="gerar">
+            <form id="report-form" class="pp-report-form" aria-label="Filtros e colunas do relatório" data-report-form novalidate>
+              <!-- Recolher/Expandir vale para o cartão inteiro; recolhido, mostra
+                   um resumo dos filtros e colunas. -->
+              <div class="pp-report-form__body" id="report-form-body">
+              <div class="pp-report-form__inner">
+              <!-- Relatório, período e filtros: sempre numa linha; em telas
+                   estreitas (1366 ou menos) a linha rola na horizontal. -->
+              <div class="pp-report-form__row" data-report-filters>
+                <div class="pp-report-kind relative w-70">
+                  <label for="report-tipo" class="pp-select-label">Relatório</label>
+                  <select id="report-tipo" name="relatorio" class="pp-select w-full">
+                    <option value="financeiro-unificado" selected>Financeiro unificado</option>
+                  </select>
+                  <span class="pp-report-new" aria-hidden="true">Novo</span>
+                </div>
+                <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
+                <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-report-form] [name='inicio']" required /></label>
+                <div class="relative w-50">
+                  <label for="report-setores" class="pp-select-label">Setor(es)</label>
+                  <select id="report-setores" name="setores" multiple data-multi-select data-placeholder="Todos os setores"></select>
+                </div>
+                <div class="relative w-50">
+                  <label for="report-profissionais" class="pp-select-label">Profissional(is)</label>
+                  <select id="report-profissionais" name="profissionais" multiple data-multi-select data-placeholder="Todos os profissionais"></select>
+                </div>
+                <div class="relative w-40">
+                  <label for="report-tipos" class="pp-select-label">Tipo(s)</label>
+                  <select id="report-tipos" name="tipos" multiple data-multi-select data-placeholder="Todos os tipos"></select>
+                </div>
+                <fieldset class="pp-report-hours">
+                  <legend class="sr-only">Horário de início do plantão</legend>
+                  <label class="pp-field w-28"><span>Início às</span><input type="time" name="hora-inicio" /></label>
+                  <label class="pp-field w-28"><span>Até às</span><input type="time" name="hora-fim" /></label>
+                </fieldset>
+              </div>
+
+              <!-- Colunas e opções -->
+              <fieldset class="pp-report-columns" data-report-columns>
+                <legend class="pp-report-columns__title">Inserir colunas</legend>
+                <div class="pp-report-columns__grid">
+                  <div class="relative">
+                    <label for="report-formato" class="pp-select-label">Tipo de relatório</label>
+                    <select id="report-formato" name="formato" class="pp-select w-full">
+                      <option value="detalhado" selected>Detalhado</option>
+                      <option value="consolidado">Consolidado</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-horas" class="pp-select-label">Tipo de horas</label>
+                    <select id="report-horas" name="horas" class="pp-select w-full">
+                      <option value="previsto" selected>Previsto</option>
+                      <option value="realizado">Realizado</option>
+                      <option value="tolerancia">Realizado com tolerância</option>
+                    </select>
+                  </div>
+                  <div class="relative" data-report-only-detailed>
+                    <label for="report-entrada-saida" class="pp-select-label">Dados de entrada e saída</label>
+                    <select id="report-entrada-saida" name="entradaSaida" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="horas">Sim, só as horas</option>
+                      <option value="detalhes">Sim, com detalhes</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-bruto" class="pp-select-label">Valor bruto</label>
+                    <select id="report-bruto" name="bruto" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="sim">Sim</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-bonificacao" class="pp-select-label">Bonificação</label>
+                    <select id="report-bonificacao" name="bonificacao" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="total">Sim, apenas o total</option>
+                      <option value="detalhes">Sim, com detalhes</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-produtividade" class="pp-select-label">Produtividade</label>
+                    <select id="report-produtividade" name="produtividade" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="total">Sim, apenas o total</option>
+                      <option value="detalhes">Sim, com detalhes</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-pagamentos" class="pp-select-label">Pagamentos</label>
+                    <select id="report-pagamentos" name="pagamentos" class="pp-select w-full">
+                      <option value="sim" selected>Sim</option>
+                      <option value="nao">Não</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-bancarios" class="pp-select-label">Dados bancários</label>
+                    <select id="report-bancarios" name="bancarios" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="sim">Sim</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-faturamento" class="pp-select-label">Dados de faturamento</label>
+                    <select id="report-faturamento" name="faturamento" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="sim">Sim</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-valor-hora" class="pp-select-label">Valor por hora</label>
+                    <select id="report-valor-hora" name="valorHora" class="pp-select w-full">
+                      <option value="nao" selected>Não</option>
+                      <option value="sim">Sim</option>
+                    </select>
+                  </div>
+                  <div class="relative">
+                    <label for="report-agrupamento" class="pp-select-label">Agrupamento</label>
+                    <select id="report-agrupamento" name="agrupamento" class="pp-select w-full">
+                      <option value="profissional" selected>Profissional</option>
+                      <option value="cnpj">CNPJ</option>
+                      <option value="profissional-cnpj">Profissional e CNPJ</option>
+                      <option value="profissional-cnpj-local">Profissional e CNPJ (local e setor)</option>
+                    </select>
+                  </div>
+                  <div class="relative" data-report-only-detailed>
+                    <label for="report-exibicao" class="pp-select-label">Exibição</label>
+                    <select id="report-exibicao" name="exibicao" class="pp-select w-full">
+                      <option value="padrao" selected>Padrão</option>
+                      <option value="por-pagina">Um profissional por página</option>
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+              <!-- <p class="pp-report-beta">
+                <pp-icon type="tools" name="info" class="size-4 shrink-0" aria-hidden="true"></pp-icon>
+                <span>Este relatório está em fase beta e pode mudar. Encontrou algo diferente ou tem uma sugestão?
+                  <button type="button" class="pp-report-link" data-help="suporte">Conte pra gente</button>.</span>
+              </p> -->
+              </div>
+              </div>
+              <div class="pp-report-form__footer">
+                <p class="pp-report-form__summary" data-report-form-summary aria-live="polite"></p>
+                <button type="button" class="pp-report-form__toggle" aria-expanded="true" aria-controls="report-form-body" data-report-form-toggle>
+                  <span data-report-form-toggle-label>Recolher</span>
+                  <pp-icon type="ui" name="chevronDown" class="size-4" aria-hidden="true"></pp-icon>
+                </button>
+              </div>
+            </form>
+
+            <!-- Relatório gerado -->
+            <article class="pp-report-doc" aria-labelledby="report-doc-title" data-report-doc hidden>
+              <header class="pp-report-doc__head">
+                <div>
+                  <h2 id="report-doc-title" class="pp-report-doc__title">Financeiro unificado</h2>
+                  <p class="pp-report-doc__period" data-report-period></p>
+                </div>
+                <!-- Quem gerou e quando; imprimir logo abaixo. -->
+                <div class="pp-report-doc__side">
+                  <p class="pp-report-doc__meta" data-report-generated></p>
+                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline px-3 py-1" data-report-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>Imprimir
+                  </button>
+                </div>
+              </header>
+              <!-- Tabelas; no fim, os indicadores com o total geral (reports.js). -->
+              <div data-report-body></div>
+            </article>
+            <p class="pp-report-empty" data-report-empty hidden></p>
+            <!-- Ações flutuantes, ao lado do botão do chat, enquanto há
+                 relatório: Criar fechamento e o atalho "Pular para o resumo"
+                 (perto do início) / "Ir para o início" (depois do título). O
+                 atalho some quando o resumo e o título estão à vista. -->
+            <div class="pp-report-jump" data-report-jump hidden>
+              <div class="pp-report-jump__group">
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-report-jump__btn" data-report-closure disabled title="Gere o relatório para criar o fechamento do período">
+                <pp-icon type="sidebarFinance" name="closure" class="size-5" aria-hidden="true"></pp-icon>Criar fechamento
+              </button>
+              <button type="button" class="pp-btn pp-btn--md pp-report-jump__btn" data-report-jump-btn>
+                <pp-icon type="tools" name="arrowDown" monochrome="true" class="size-4" aria-hidden="true" data-jump-icon="resumo"></pp-icon>
+                <pp-icon type="tools" name="arrowUp" monochrome="true" class="size-4" aria-hidden="true" data-jump-icon="inicio" hidden></pp-icon>
+                <span data-report-jump-label>Pular para o resumo</span>
+              </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===================================================== Arquivos -->
+          <section id="report-panel-arquivos" role="tabpanel" aria-labelledby="report-tab-arquivos" data-report-panel="arquivos" hidden>
+            <p class="mt-4 mb-3 text-sm">Planilhas exportadas ficam aqui para baixar de novo. Elas são geradas com os filtros e colunas escolhidos na hora da exportação.</p>
+            <div class="pp-search-panel scrollbar-slim">
+              <table class="pp-search-table pp-report-files">
+                <caption class="sr-only">Arquivos exportados</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Relatório</th>
+                    <th scope="col">Formato</th>
+                    <th scope="col">Período</th>
+                    <th scope="col">Solicitado em</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col"><span class="sr-only">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody data-report-files></tbody>
+              </table>
+              <p class="pp-search-empty" data-report-files-empty hidden>Nenhum arquivo exportado ainda. Use “Exportar planilha” na aba Gerar relatório.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <!-- Confirmação genérica: tirar pagamentos e criar fechamento. -->
+    <dialog id="report-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="report-confirm-title" aria-describedby="report-confirm-desc">
+      <form method="dialog" class="pp-modal__layout" data-report-confirm-form>
+        <div class="pp-modal__header">
+          <h2 id="report-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebarDashboard" name="report" class="size-8" aria-hidden="true"></pp-icon><span data-report-confirm-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-report-confirm-cancel>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" id="report-confirm-desc">
+          <p class="pp-confirm-modal__heading" data-report-confirm-heading></p>
+          <!-- Campo opcional (nome do fechamento); só aparece quando a ação pede. -->
+          <label class="pp-field pp-confirm-modal__field w-100" data-report-confirm-field hidden>
+            <span data-report-confirm-field-label></span>
+            <input type="text" maxlength="80" autocomplete="off" data-report-confirm-input />
+          </label>
+          <div class="flex flex-col gap-2" data-report-confirm-text></div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-report-confirm-cancel>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn pp-report-generate" data-report-confirm-submit>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-report-confirm-accept></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/reports.js"></script>
+  </body>
+</html>

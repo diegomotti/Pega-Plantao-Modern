@@ -15,7 +15,7 @@
      </div>
 
    - <pp-app-header>: logo, menu de Escalas (mobile), toast, tamanho do texto
-     (A− / A padrão / A+), busca,
+     (A− / A padrão / A+), busca rápida (Ctrl K, components/command-search.js),
      notificações e menu da conta (com Temas, que abre #temas-modal), seguido
      do divisor. O atributo breadcrumb
      (JSON) é opcional; itens com href viram links e o último é a página atual.
@@ -131,11 +131,17 @@
       <span class="sr-only" aria-live="polite" data-font-size-status></span>
     </div>
 
+    <!-- Busca rápida: abre o modal #command-search (também Ctrl K / ⌘ K ou
+         "/"). Comportamento em components/command-search.js. -->
     <button
       type="button"
       aria-label="Buscar"
       title="Buscar"
-      class="grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+      aria-haspopup="dialog"
+      aria-controls="command-search"
+      aria-expanded="false"
+      data-command-search-open
+      class="pp-topbar-icon"
     >
       <pp-icon type="topbar" name="search" class="size-5"></pp-icon>
     </button>
@@ -148,10 +154,10 @@
       aria-haspopup="dialog"
       aria-controls="alerts-drawer"
       data-alerts-open
-      class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+      class="pp-topbar-icon"
     >
       <pp-icon type="sidebarandtopbar" name="pendenciesOrAlerts" class="size-5"></pp-icon>
-      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500 ring-2 ring-primary-25" data-alerts-dot></span>
+      <span class="pp-topbar-icon__dot bg-red-500 ring-2 ring-primary-25" data-alerts-dot></span>
     </button>
 
     <!-- Notificações: o sino abre a barra lateral (#notifications-drawer).
@@ -162,10 +168,10 @@
       aria-haspopup="dialog"
       aria-controls="notifications-drawer"
       data-notifications-open
-      class="relative grid size-6 place-items-center rounded-md text-gray-700 transition-colors hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+      class="pp-topbar-icon"
     >
       <pp-icon type="sidebarandtopbar" name="notification" class="size-5"></pp-icon>
-      <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
+      <span class="pp-topbar-icon__dot bg-tertiary-500 ring-2 ring-primary-25" data-notifications-dot></span>
     </button>
 
     <div id="account-menu-container" class="relative shrink-0">
@@ -350,7 +356,7 @@
   </button>
   <div id="rail-painel" class="pp-sidebar-menu" aria-label="Painel" hidden>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="dashboard"></pp-icon>Resumo</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="report"></pp-icon>Relatórios</a>
+    <a href="/painel/relatorios" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="report"></pp-icon>Relatórios</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="finance"></pp-icon>Balanço</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="tickets"></pp-icon>Chamados</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="hours"></pp-icon>Carga horária</a>
@@ -399,7 +405,7 @@
     <pp-icon type="sidebar" name="finance" class="size-6"></pp-icon>
   </button>
   <div id="rail-financeiro" class="pp-sidebar-menu" aria-label="Financeiro" hidden>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="closure"></pp-icon>Fechamento</a>
+    <a href="/financeiro/fechamento" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="closure"></pp-icon>Fechamento</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="advance"></pp-icon>Adiantamento</a>
   </div>
   <button type="button" title="Credenciamento" aria-label="Credenciamento" aria-expanded="false" aria-controls="rail-credenciamento" data-rail-toggle class="pp-sidebar-link">
@@ -469,4 +475,12 @@
 
   customElements.define("pp-app-header", AppHeader);
   customElements.define("pp-app-sidebar", AppSidebar);
+
+  /* Busca rápida (Ctrl K): carregada aqui para valer em todas as páginas. */
+  if (!document.querySelector('script[src="/components/command-search.js"]')) {
+    const commandSearch = document.createElement("script");
+    commandSearch.src = "/components/command-search.js";
+    commandSearch.defer = true;
+    document.head.append(commandSearch);
+  }
 })();

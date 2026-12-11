@@ -123,7 +123,7 @@
   /* Semantic shortcuts */
   --color-line: var(--pp-palette-gray-300);
   --color-nav-line: var(--pp-palette-secondary-100);
-  --color-ink: var(--pp-palette-primary-800);
+  --color-ink: var(--pp-theme-accent);
   --color-muted: var(--pp-palette-gray-500);
   --color-nav: var(--pp-palette-secondary-500);
 }
@@ -144,6 +144,9 @@
      --pp-theme-accent-hover     botão preenchido no hover
      --pp-theme-accent-active    botão preenchido pressionado
      --pp-theme-accent-selected  módulo selecionado do rail no hover
+     --pp-theme-heading          títulos em destaque (cards de Preferências,
+                                 seções do modal de plantão): o accent dois
+                                 tons mais escuro
      --pp-theme-soft             fundo suave (hover do rail e dos menus)
      --pp-theme-soft-border      borda do rail no hover/aberto
      --pp-theme-divider          divisores do topbar, rail e menus
@@ -159,6 +162,7 @@
     --pp-theme-accent-hover: var(--pp-palette-primary-800);
     --pp-theme-accent-active: var(--pp-palette-primary-400);
     --pp-theme-accent-selected: var(--pp-palette-primary-600);
+    --pp-theme-heading: var(--pp-palette-primary-700);
     --pp-theme-soft: var(--pp-palette-primary-25);
     --pp-theme-soft-border: var(--pp-palette-primary-200);
     --pp-theme-divider: var(--pp-palette-primary-50);
@@ -171,26 +175,29 @@
       linear-gradient(160deg, #f3fafd 0%, #edf7fc 42%, #e7f4fa 100%);
   }
 
-  /* Cinza: paleta gray (cinza frio) e fundo neutro (secondary). */
+  /* Cinza: escala de cinza neutro (paleta secondary, sem tom azulado), do
+     50 ao 900. Accent 700 (#5e5e5e, contraste 6,6:1 no branco); títulos e
+     hover 900; fundos e bordas nos tons claros. */
   [data-pp-theme="cinza"] {
-    --pp-theme-accent: var(--pp-palette-gray-600);
-    --pp-theme-accent-hover: var(--pp-palette-gray-800);
-    --pp-theme-accent-active: var(--pp-palette-gray-500);
-    --pp-theme-accent-selected: var(--pp-palette-gray-700);
-    --pp-theme-soft: var(--pp-palette-gray-50);
-    --pp-theme-soft-border: var(--pp-palette-gray-200);
-    --pp-theme-divider: var(--pp-palette-gray-100);
+    --pp-theme-accent: var(--pp-palette-secondary-700);
+    --pp-theme-accent-hover: var(--pp-palette-secondary-900);
+    --pp-theme-accent-active: var(--pp-palette-secondary-600);
+    --pp-theme-accent-selected: var(--pp-palette-secondary-800);
+    --pp-theme-heading: var(--pp-palette-secondary-900);
+    --pp-theme-soft: var(--pp-palette-secondary-50);
+    --pp-theme-soft-border: var(--pp-palette-secondary-200);
+    --pp-theme-divider: var(--pp-palette-secondary-100);
     --pp-theme-border: var(--pp-palette-secondary-200);
-    --pp-theme-logo: var(--pp-palette-gray-700);
-    --pp-theme-icon: var(--pp-palette-gray-600);
-    --pp-theme-surface: var(--pp-palette-secondary-50);
+    --pp-theme-logo: var(--pp-palette-secondary-800);
+    --pp-theme-icon: var(--pp-palette-secondary-700);
+    --pp-theme-surface: color-mix(in srgb, var(--pp-palette-secondary-50) 60%, #ffffff);
     --pp-page-background:
       radial-gradient(70% 45% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
       linear-gradient(
         160deg,
-        color-mix(in srgb, var(--pp-palette-secondary-50) 60%, #ffffff) 0%,
-        var(--pp-palette-secondary-50) 42%,
-        color-mix(in srgb, var(--pp-palette-secondary-100) 60%, #ffffff) 100%
+        color-mix(in srgb, var(--pp-palette-secondary-50) 40%, #ffffff) 0%,
+        color-mix(in srgb, var(--pp-palette-secondary-50) 70%, #ffffff) 42%,
+        var(--pp-palette-secondary-50) 100%
       );
   }
 
@@ -200,6 +207,8 @@
     --pp-theme-accent-hover: var(--pp-palette-primary-800);
     --pp-theme-accent-active: var(--pp-palette-primary-700);
     --pp-theme-accent-selected: var(--pp-palette-primary-800);
+    /* O accent já é o tom mais escuro da paleta. */
+    --pp-theme-heading: var(--pp-palette-primary-900);
     --pp-theme-soft: var(--pp-palette-gray-50);
     --pp-theme-soft-border: var(--pp-palette-gray-200);
     --pp-theme-divider: var(--pp-palette-gray-100);
@@ -460,7 +469,7 @@
   }
 
   .pp-sidebar-menu__item {
-    @apply flex min-h-12 items-center gap-2.5 border-b px-2.5 py-2 text-sm leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px];
+    @apply flex min-h-12 items-center gap-2.5 border-b px-2.5 py-2 text-sm leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
     border-color: var(--pp-theme-divider);
     color: var(--pp-theme-accent);
     outline-color: var(--pp-theme-accent);
@@ -785,7 +794,7 @@
   /* Linha de ações da notificação: "Ver plantão" (alinhado ao texto) e
      "Marcar como lida" à direita. */
   .pp-notification__actions {
-    @apply flex items-center gap-3 pr-4 pb-2 pl-[52px];
+    @apply flex items-center gap-3 pr-4 pb-2 pl-13;
   }
 
   .pp-notification__actions .pp-notification__mark {
@@ -897,7 +906,7 @@
   }
 
   .pp-alert__toggle {
-    @apply ml-[52px] mb-2 inline-flex items-center gap-1 rounded px-1 text-xs font-medium transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply ml-13 mb-2 inline-flex items-center gap-1 rounded px-1 text-xs font-medium transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
     color: var(--pp-theme-accent);
   }
 
@@ -1413,7 +1422,7 @@
   @media print {
     pp-app-header,
     pp-app-sidebar,
-    header,
+    header:not(.pp-report-doc__head),
     .pp-search-filters,
     .pp-search-toolbar__actions,
     .pp-pagination,
@@ -1422,12 +1431,40 @@
       display: none !important;
     }
 
-    body:has(.pp-search-results) :is(main, [data-search-scroll]) {
+    /* A lista inteira no papel: sem rolagem nem altura presa à tela (senão
+       só as linhas visíveis saem), e a tabela na largura da folha. */
+    body:has(.pp-search-results) :is(main, .pp-search-results, .pp-search-panel, [data-search-scroll], [data-justify-scroll], [data-cancel-scroll]) {
       overflow: visible;
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      flex: none;
+    }
+
+    body:has(.pp-search-results) {
+      height: auto;
+    }
+
+    body:has(.pp-search-results) main {
+      @apply p-0;
+    }
+
+    .pp-search-table {
+      @apply min-w-0 table-auto text-xs;
+    }
+
+    .pp-search-table tr {
+      break-inside: avoid-page;
     }
 
     .pp-search-table th {
       position: static;
+    }
+
+    /* A coluna de seleção some; a primeira <col> (a largura dela) também,
+       senão as larguras das outras colunas ficam deslocadas uma posição. */
+    .pp-search-table:has(.pp-search-table__check) col:first-child {
+      display: none;
     }
   }
 
@@ -1592,6 +1629,22 @@
 
   .pp-justify-answer__row {
     @apply grid grid-cols-[minmax(0,1fr)_112px] gap-3;
+  }
+
+  /* Resposta já registrada (cancelamento Concluído, justificativa já
+     respondida): o script põe disabled no fieldset, e os campos ganham o
+     visual de bloqueado: fundo cinza, texto apagado, sem hover e cursor de
+     proibido. */
+  .pp-justify-answer:disabled :is(.pp-field input, .pp-select, .pp-textarea) {
+    @apply cursor-not-allowed border-line bg-gray-50 text-gray-500 placeholder:text-gray-400;
+  }
+
+  .pp-justify-answer:disabled [data-select-chevron] {
+    @apply text-gray-300;
+  }
+
+  .pp-justify-answer:disabled :is(.pp-field > span, .pp-select-label, .pp-justify-label) {
+    @apply text-gray-500;
   }
 
   .pp-justify-label {
@@ -1948,6 +2001,612 @@
     @apply hidden;
   }
 
+  /* ----------------------------------------------- relatórios (painel) */
+  /* painel/relatorios.html — Financeiro unificado: abas Gerar relatório /
+     Arquivos (pp-tabs), cartão de filtros com o bloco "Inserir colunas", e o
+     relatório gerado (indicadores, grupos por profissional/CNPJ, tabelas com
+     total por grupo e total geral). Impressão: só o relatório. */
+  /* Abas à esquerda e ações do relatório à direita, na mesma linha de base
+     (a borda de baixo é da barra; a aba ativa sobrepõe com -mb-px). */
+  .pp-report-topbar {
+    @apply mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-gray-100;
+  }
+
+  .pp-report-tabs {
+    @apply mb-0 border-b-0;
+  }
+
+  .pp-report-actions {
+    @apply flex flex-wrap items-center justify-end gap-2.5 pb-2;
+  }
+
+  .pp-report-actions[hidden] {
+    @apply hidden;
+  }
+
+  .pp-report-form {
+    @apply mt-4 flex flex-col rounded-2xl border border-gray-100 bg-white px-4 pt-6 pb-2;
+  }
+
+  /* O conteúdo é cortado pela animação; com a lista de um select aberta,
+     deixa passar da borda (o calendário é popover e não é cortado). O pt-6
+     do cartão vira padding aqui, para os rótulos flutuantes não serem
+     cortados. */
+  .pp-report-form__inner {
+    @apply -mt-6 flex min-h-0 min-w-0 flex-col gap-5 overflow-hidden pt-6;
+  }
+
+  .pp-report-form:not([data-collapsed]) .pp-report-form__inner:has(.pp-select-menu:not([hidden])) {
+    overflow: visible;
+  }
+
+  /* Recolher / expandir o cartão: mesma animação dos cartões de preferência
+     (pp-card__children), pela altura da linha do grid. */
+  .pp-report-form__body {
+    display: grid;
+    /* minmax(0, 1fr): a linha de filtros (que rola) não alarga o cartão. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 320ms cubic-bezier(0.2, 0, 0, 1), opacity 240ms ease-out 60ms, visibility 0s;
+  }
+
+  .pp-report-form[data-collapsed] .pp-report-form__body {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 240ms cubic-bezier(0.4, 0, 1, 1), opacity 160ms ease-in, visibility 0s 240ms;
+  }
+
+  .pp-report-form[data-collapsed] {
+    @apply pt-3;
+  }
+
+  /* Rodapé: resumo (só recolhido) e o botão centralizados. */
+  .pp-report-form__footer {
+    @apply mt-3 flex flex-col items-center gap-1 border-t border-gray-100 pt-2;
+  }
+
+  .pp-report-form[data-collapsed] .pp-report-form__footer {
+    @apply mt-0 border-t-0 pt-0;
+  }
+
+  .pp-report-form__summary {
+    @apply max-w-full min-w-0 truncate px-1 text-center text-xs text-ink;
+  }
+
+  .pp-report-form__summary:empty {
+    @apply hidden;
+  }
+
+  .pp-report-form__toggle {
+    @apply inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-report-form__toggle:hover {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 10%, transparent);
+  }
+
+  /* Seta para cima quando aberto (recolher); para baixo quando recolhido. */
+  .pp-report-form__toggle pp-icon {
+    @apply rotate-180 transition-transform duration-200;
+  }
+
+  .pp-report-form[data-collapsed] .pp-report-form__toggle pp-icon {
+    @apply rotate-0;
+  }
+
+  /* Filtros numa linha só; sem espaço (telas de 1366 ou menos), a linha
+     rola na horizontal. O padding de cima guarda os rótulos flutuantes, que
+     a rolagem cortaria; o de baixo, a barra de rolagem. Os campos não
+     encolhem. As listas dos selects abertas aqui ficam fixas na tela
+     (reports.js), para não serem cortadas pela rolagem. */
+  .pp-report-form__row {
+    @apply -mt-2.5 flex flex-nowrap items-end gap-3 overflow-x-auto pt-2.5 pb-2;
+    scrollbar-width: thin;
+  }
+
+  .pp-report-form__row > * {
+    @apply shrink-0;
+  }
+
+  .pp-report-kind .pp-select {
+    @apply w-full;
+  }
+
+  /* Selo "Novo" no campo do relatório. */
+  .pp-report-new {
+    @apply pointer-events-none absolute top-1/2 right-9 -translate-y-1/2 rounded-full bg-tertiary-100 px-2 py-0.5 text-xs font-semibold text-tertiary-800;
+  }
+
+  .pp-report-hours {
+    @apply m-0 flex items-end gap-2 border-0 p-0;
+  }
+
+  .pp-report-columns {
+    @apply m-0 rounded-xl border border-gray-100 bg-gray-50/60 px-4 pt-3 pb-4;
+  }
+
+  .pp-report-columns__title {
+    @apply px-1 text-xs font-semibold tracking-wide text-nav uppercase;
+  }
+
+  .pp-report-columns__grid {
+    @apply mt-4 grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-6 xl:grid-cols-6;
+  }
+
+  .pp-report-columns__grid .pp-select {
+    @apply w-full bg-white;
+  }
+
+  .pp-report-columns__grid > [hidden] {
+    @apply hidden;
+  }
+
+  .pp-report-beta {
+    @apply flex items-center gap-2 text-xs text-muted;
+  }
+
+  .pp-report-link {
+    @apply cursor-pointer font-semibold underline underline-offset-2;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Gerar relatório em andamento: ícone girando, cursor de espera. */
+  .pp-report-generate[aria-busy="true"] {
+    @apply cursor-progress;
+  }
+
+  .pp-report-generate[aria-busy="true"] pp-icon {
+    animation: pp-spin 800ms linear infinite;
+  }
+
+  .pp-report-doc--enter {
+    animation: pp-fade-in-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .pp-report-empty {
+    @apply mt-4 rounded-2xl border border-dashed border-gray-200 bg-white/60 px-6 py-10 text-center text-sm;
+  }
+
+  .pp-report-empty[hidden] {
+    @apply hidden;
+  }
+
+  /* Relatório gerado */
+  .pp-report-doc {
+    @apply mt-5 flex scroll-mt-4 flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-5 text-ink;
+  }
+
+  .pp-report-doc[hidden] {
+    @apply hidden;
+  }
+
+  .pp-report-doc__head {
+    @apply flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4;
+  }
+
+  .pp-report-doc__title {
+    @apply text-lg font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-report-doc__period {
+    @apply mt-0.5 text-sm font-medium text-ink;
+  }
+
+  .pp-report-doc__meta {
+    @apply text-xs text-muted;
+  }
+
+  /* "Gerado em …" com o botão Imprimir embaixo, à direita. */
+  .pp-report-doc__side {
+    @apply flex flex-col items-end gap-2;
+  }
+
+  /* Filtros mudaram depois de gerar. */
+  .pp-report-doc--stale .pp-report-doc__head::after {
+    @apply w-full rounded-lg bg-tertiary-50 px-3 py-2 text-xs font-medium text-tertiary-800;
+    content: "Os filtros ou as colunas mudaram. Gere o relatório de novo para atualizar.";
+  }
+
+  .pp-report-kpis {
+    @apply grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5;
+  }
+
+  .pp-report-kpi {
+    @apply flex flex-col gap-0.5 rounded-xl border border-gray-100 px-4 py-3;
+  }
+
+  .pp-report-kpi dt {
+    @apply text-xs font-medium text-muted;
+  }
+
+  .pp-report-kpi dd {
+    @apply text-lg font-semibold text-ink tabular-nums;
+  }
+
+  .pp-report-kpi span {
+    @apply text-xs text-muted;
+  }
+
+  .pp-report-group {
+    @apply flex flex-col gap-2;
+  }
+
+  .pp-report-group + .pp-report-group {
+    @apply mt-3;
+  }
+
+  .pp-report-group__head {
+    @apply flex flex-col gap-0.5;
+  }
+
+  .pp-report-group__name {
+    @apply text-sm font-semibold text-ink;
+  }
+
+  .pp-report-group__meta {
+    @apply flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted;
+  }
+
+  .pp-report-entity {
+    @apply flex items-baseline gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ink;
+  }
+
+  .pp-report-entity > span {
+    @apply text-xs font-medium text-muted;
+  }
+
+  .pp-report-entity-block {
+    @apply flex flex-col gap-4;
+  }
+
+  .pp-report-entity-block + .pp-report-entity-block,
+  /* Pular para o resumo / Ir para o início: pílula fixa ao lado do botão
+     do chat de suporte (fixed right-5 bottom-5, 40px), à esquerda dele e
+     com a mesma altura. O bloco em si fica no fluxo e reserva uma faixa no
+     fim do relatório, para a pílula e o chat não cobrirem os indicadores. */
+  .pp-report-jump {
+    @apply h-14;
+  }
+
+  .pp-report-jump[hidden] {
+    @apply hidden;
+  }
+
+  /* Grupo fixo à esquerda do chat: Criar fechamento e o atalho. */
+  .pp-report-jump__group {
+    @apply fixed right-18 bottom-5 z-20 flex items-center gap-2;
+  }
+
+  /* .pp-btn vem depois no arquivo e trocaria o raio; daí os dois seletores. */
+  .pp-btn.pp-report-jump__btn {
+    @apply h-10 rounded-full px-4 shadow-lg;
+    animation: pp-fade-in-up 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .pp-btn.pp-report-jump__btn[hidden] {
+    @apply hidden;
+  }
+
+  /* Flutuando sobre o relatório, o contorno precisa de fundo branco. */
+  .pp-btn.pp-btn--outline.pp-report-jump__btn:not(:hover, :disabled) {
+    @apply bg-white;
+  }
+
+  /* Fim do relatório: os indicadores, que são o total geral. */
+  .pp-report-grand {
+    @apply mt-4 border-t border-gray-100 pt-5;
+  }
+
+  .pp-report-grand .pp-report-kpis {
+    break-inside: avoid-page;
+  }
+
+  .pp-report-table-wrap {
+    @apply overflow-x-auto rounded-xl border border-gray-100;
+  }
+
+  .pp-report-table {
+    @apply w-full border-collapse text-xs text-gray-700;
+  }
+
+  .pp-report-table th,
+  .pp-report-table td {
+    @apply border-b border-gray-100 px-2.5 py-2 text-left align-top;
+  }
+
+  /* Cabeçalhos quebram em até duas linhas: menos rolagem lateral quando
+     há muitas colunas. */
+  .pp-report-table thead th {
+    @apply min-w-20 bg-gray-50 align-bottom leading-4 font-semibold text-nav;
+  }
+
+  .pp-report-table tbody tr:nth-child(even) td {
+    @apply bg-gray-50/50;
+  }
+
+  .pp-report-table tfoot th,
+  .pp-report-table tfoot td,
+  .pp-report-table--totals tbody th,
+  .pp-report-table--totals tbody td {
+    @apply border-b-0 bg-white font-semibold;
+    box-shadow: inset 0 1px 0 var(--color-gray-200);
+  }
+
+  .pp-report-num {
+    @apply text-right whitespace-nowrap tabular-nums;
+  }
+
+  /* A regra base (th, td → text-left) ganha de .pp-report-num por
+     especificidade; repete o alinhamento para cabeçalho, corpo e total. */
+  .pp-report-table :is(th, td).pp-report-num {
+    @apply text-right;
+  }
+
+  .pp-report-center {
+    @apply text-center whitespace-nowrap tabular-nums;
+  }
+
+  .pp-report-table :is(th, td).pp-report-center {
+    @apply text-center;
+  }
+
+  .pp-report-strong {
+    @apply font-semibold;
+  }
+
+  .pp-report-wide {
+    @apply min-w-56;
+  }
+
+  /* Plantão marcado como pago: total zerado, linha mais apagada. */
+  .pp-report-row--paid td {
+    @apply text-gray-500;
+  }
+
+  .pp-report-files {
+    @apply min-w-200;
+  }
+
+  @media print {
+    body:has(.pp-report-doc) :is(.pp-search-bar, .pp-report-topbar, .pp-report-form, .pp-report-jump, .pp-report-empty, [data-report-print]) {
+      display: none !important;
+    }
+
+    body:has(.pp-report-doc) main {
+      overflow: visible;
+    }
+
+    .pp-report-doc {
+      @apply mt-0 border-0 p-0;
+    }
+
+    .pp-report-doc--stale .pp-report-doc__head::after {
+      content: none;
+    }
+
+    .pp-report-table-wrap {
+      overflow: visible;
+    }
+
+    /* Mais compacta no papel, para todas as colunas caberem na largura da
+       folha (a página não tem rolagem lateral). */
+    body:has(.pp-report-doc) main {
+      @apply p-0;
+    }
+
+    .pp-report-table {
+      font-size: 9px;
+    }
+
+    /* Datas e horas podem quebrar em duas linhas no papel. */
+    .pp-report-table .pp-report-center {
+      white-space: normal;
+    }
+
+    .pp-report-table th,
+    .pp-report-table td {
+      @apply px-1 py-1;
+    }
+
+    .pp-report-table thead th {
+      @apply min-w-0 whitespace-normal;
+    }
+
+    .pp-report-wide {
+      @apply min-w-28;
+    }
+
+    /* Total só no fim da tabela, não repetido no pé de cada página. */
+    .pp-report-table tfoot {
+      display: table-row-group;
+    }
+
+    /* Linhas não se partem entre páginas, e o título do grupo fica junto
+       da tabela. O grupo inteiro pode quebrar: senão um grupo maior que a
+       página pularia para a próxima, deixando a anterior quase vazia. */
+    .pp-report-table tr {
+      break-inside: avoid-page;
+    }
+
+    .pp-report-group__head,
+    .pp-report-entity {
+      break-after: avoid-page;
+    }
+
+    /* Um profissional por página. */
+    .pp-report-group--page + .pp-report-group--page {
+      break-before: page;
+    }
+  }
+
+  /* ------------------------------------------------- ícones do topbar */
+  /* Busca, Alertas e Notificações: área de clique redonda de 32px com fundo
+     claro (cor de destaque do tema) no hover e enquanto o painel está
+     aberto. A margem negativa mantém o espaço de 24px que eles ocupavam. */
+  .pp-topbar-icon {
+    @apply relative -m-1 grid size-8 cursor-pointer place-items-center rounded-full text-gray-700 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-topbar-icon:hover,
+  .pp-topbar-icon[aria-expanded="true"] {
+    color: var(--pp-theme-accent);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 10%, transparent);
+  }
+
+  .pp-topbar-icon:active {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 16%, transparent);
+  }
+
+  /* Ponto de aviso (vermelho / amarelo) no canto do ícone. */
+  .pp-topbar-icon__dot {
+    @apply absolute top-0.5 right-0.5 size-2 rounded-full ring-2 ring-primary-25;
+  }
+
+  /* ------------------------------------------------- busca rápida (Ctrl K) */
+  /* components/command-search.js: modal aberto pelo ícone de busca do topbar,
+     Ctrl K / ⌘ K ou "/". Campo com texto sugerido em cinza, abas pp-tabs com
+     contagem, lista de resultados (avatar ou ícone, título, detalhe) e
+     rodapé com os atalhos. */
+  .pp-cmdk {
+    @apply m-auto mt-[10vh] max-h-[76vh] w-[min(640px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-gray-100 bg-white p-0 text-ink shadow-2xl;
+  }
+
+  .pp-cmdk[open] {
+    @apply flex flex-col;
+  }
+
+  .pp-cmdk::backdrop {
+    background: rgb(15 23 42 / 25%);
+  }
+
+  .pp-cmdk__bar {
+    @apply flex h-16 shrink-0 items-center gap-3 border-b border-gray-100 px-5 text-gray-500;
+  }
+
+  .pp-cmdk__field {
+    @apply relative min-w-0 flex-1;
+  }
+
+  .pp-cmdk__input,
+  .pp-cmdk__ghost {
+    @apply w-full bg-transparent text-base leading-6 font-medium;
+  }
+
+  .pp-cmdk__input {
+    @apply relative text-ink outline-none placeholder:font-normal placeholder:text-gray-400;
+  }
+
+  .pp-cmdk__ghost {
+    @apply pointer-events-none absolute inset-0 overflow-hidden whitespace-pre text-gray-400;
+  }
+
+  .pp-cmdk__ghost-typed {
+    @apply invisible;
+  }
+
+  .pp-cmdk__kbd {
+    @apply inline-grid h-6 min-w-6 shrink-0 place-items-center rounded-md border border-gray-200 bg-white px-1.5 font-sans text-xs font-semibold text-gray-500 shadow-[0_1px_0_var(--color-gray-200)];
+  }
+
+  .pp-cmdk__tabs {
+    @apply mx-5 mt-2 mb-0;
+  }
+
+  .pp-cmdk__tabs[hidden] {
+    @apply hidden;
+  }
+
+  .pp-cmdk__tabs .pp-tabs__tab {
+    @apply px-3 disabled:cursor-default disabled:opacity-40;
+  }
+
+  .pp-cmdk__list {
+    @apply min-h-0 flex-1 overflow-y-auto p-2;
+  }
+
+  .pp-cmdk__group {
+    @apply px-3 pt-3 pb-1.5 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-cmdk__option {
+    @apply flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5;
+  }
+
+  .pp-cmdk__option[aria-selected="true"] {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 7%, white);
+  }
+
+  .pp-cmdk__avatar,
+  .pp-cmdk__icon {
+    @apply relative grid size-10 shrink-0 place-items-center rounded-full;
+  }
+
+  .pp-cmdk__avatar {
+    @apply bg-cyan-100 text-sm font-semibold text-primary-700;
+  }
+
+  .pp-cmdk__icon {
+    @apply bg-cyan-50;
+  }
+
+  .pp-cmdk__online {
+    @apply absolute right-0 bottom-0 size-3 rounded-full bg-green-500 ring-2 ring-white;
+  }
+
+  .pp-cmdk__title {
+    @apply block truncate text-sm font-semibold text-ink;
+  }
+
+  .pp-cmdk__title mark {
+    @apply rounded-sm bg-transparent text-inherit underline decoration-2 underline-offset-2;
+    text-decoration-color: color-mix(in srgb, var(--pp-theme-accent) 55%, transparent);
+  }
+
+  .pp-cmdk__sub {
+    @apply block truncate text-xs leading-5 text-muted;
+  }
+
+  .pp-cmdk__kind {
+    @apply shrink-0 text-xs text-gray-400;
+  }
+
+  .pp-cmdk__enter {
+    @apply hidden shrink-0 text-xs font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-cmdk__option[aria-selected="true"] .pp-cmdk__kind {
+    @apply hidden;
+  }
+
+  .pp-cmdk__option[aria-selected="true"] .pp-cmdk__enter {
+    @apply block;
+  }
+
+  .pp-cmdk__empty {
+    @apply flex flex-col items-center gap-1 px-6 py-10 text-center text-sm text-muted;
+  }
+
+  .pp-cmdk__empty strong {
+    @apply font-semibold text-ink;
+  }
+
+  .pp-cmdk__footer {
+    @apply flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-100 bg-gray-50/60 px-5 py-2.5 text-xs text-muted;
+  }
+
+  .pp-cmdk__footer > span {
+    @apply flex items-center gap-1;
+  }
+
+  .pp-cmdk__footer .pp-cmdk__kbd {
+    @apply h-5 min-w-5 px-1;
+  }
+
   /* ------------------------------------------------------ weekly schedule */
   .pp-weekly-calendar {
     @apply min-w-262;
@@ -2000,7 +2659,7 @@
   /* Checkbox ao lado do nome do profissional (decorativo: o card é o
      controle, com role="checkbox" e aria-checked). */
   .pp-weekly-shift .pp-weekly-shift-check {
-    @apply size-4 rounded-[4px];
+    @apply size-4 rounded-sm;
   }
 
   .pp-weekly-shift .pp-weekly-shift-check > pp-icon {
@@ -2053,7 +2712,7 @@
   }
 
   .pp-shift-settings > .pp-mass-field {
-    @apply min-w-[220px] flex-1;
+    @apply min-w-55 flex-1;
   }
 
   /* Select bloqueado (ex.: Profissional de plantão com a situação Designado):
@@ -2100,7 +2759,7 @@
   }
 
   .pp-weekly-day {
-    @apply flex flex-col items-center justify-center text-lg leading-[20px] text-gray-800;
+    @apply flex flex-col items-center justify-center text-lg leading-5 text-gray-800;
   }
 
   .pp-weekly-day small {
@@ -2122,7 +2781,7 @@
   }
 
   .pp-weekly-sector {
-    @apply grid min-h-[204px] grid-cols-[220px_minmax(0,1fr)_32px] border-b border-cyan-200;
+    @apply grid min-h-51 grid-cols-[220px_minmax(0,1fr)_32px] border-b border-cyan-200;
   }
 
   .pp-weekly-sector-info {
@@ -2176,7 +2835,7 @@
   }
 
   .pp-weekly-outline-btn {
-    @apply inline-flex h-[30px] items-center gap-1 rounded border border-primary-500 bg-transparent px-2 text-sm text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply inline-flex h-7.5 items-center gap-1 rounded border border-primary-500 bg-transparent px-2 text-sm text-primary-500 hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
   /* Edição em massa: Replicar desabilitado. */
@@ -2264,7 +2923,7 @@
      ações viram só ícone (com title), para caber na metade direita. O <main>
      da página é o contêiner (@container). */
   .pp-monthly-toolbar {
-    @apply flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 py-2;
+    @apply flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 py-2;
     border-bottom: 1px solid var(--pp-theme-border);
   }
 
@@ -2426,7 +3085,7 @@
 
   /* Edição em massa: "marcar todos os plantões do dia", à esquerda do número. */
   .pp-monthly-day-check {
-    @apply col-start-1 row-start-1 size-4 justify-self-center rounded-[4px];
+    @apply col-start-1 row-start-1 size-4 justify-self-center rounded-sm;
   }
 
   .pp-monthly-day-check > pp-icon {
@@ -2482,7 +3141,7 @@
   }
 
   .pp-model-step {
-    @apply grid size-8 shrink-0 place-items-center rounded-md border border-primary-200 bg-white text-lg leading-none font-medium text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
+    @apply grid size-7 shrink-0 place-items-center rounded-full border border-primary-200 bg-white text-lg leading-none font-medium text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
   }
 
   .pp-model-panel {
@@ -2543,7 +3202,7 @@
   }
 
   .pp-model-week {
-    @apply min-h-[134px] border-b border-cyan-200;
+    @apply min-h-33 border-b border-cyan-200;
   }
 
   /* Semanas sem plantões ficam baixas (só o "+"), como no Figma. */
@@ -2557,7 +3216,7 @@
   }
 
   .pp-model-cell {
-    @apply min-w-0 border-l border-cyan-200 px-[5px] pt-2 pb-2;
+    @apply min-w-0 border-l border-cyan-200 px-1.5 pt-2 pb-2;
   }
 
   .pp-model-shift .pp-weekly-time {
@@ -2587,7 +3246,7 @@
 
   /* Diálogos (plantão do modelo e aplicar na escala): compactos, corpo branco. */
   .pp-modal.pp-model-modal {
-    @apply max-w-[560px];
+    @apply max-w-140;
   }
 
   .pp-model-modal__when {
@@ -2724,15 +3383,15 @@
   }
 
   .pp-nav-item--plain {
-    @apply min-h-[42px] border-b-0;
+    @apply min-h-10.5 border-b-0;
   }
 
   .pp-nav-sub-list {
-    @apply relative ml-[30px] overflow-hidden border-b border-nav-line pb-3;
+    @apply relative ml-7.5 overflow-hidden border-b border-nav-line pb-3;
   }
 
   .pp-nav-sub {
-    @apply relative flex h-[39px] items-center pr-4 pl-[50px] text-sm leading-none text-nav transition-colors hover:text-primary-500;
+    @apply relative flex h-9.75 items-center pr-4 pl-12.5 text-sm leading-none text-nav transition-colors hover:text-primary-500;
   }
 
   /* small "└" mark that links each child to its parent */
@@ -2748,16 +3407,20 @@
   }
 
   .pp-nav-sub--active {
-    @apply my-[0.5px] h-[38px] w-[calc(100%_+_30px)] rounded-full border border-secondary-200 bg-white font-medium text-primary-500 shadow-[0_1px_2px_rgba(33,79,141,0.04)];
+    @apply my-[0.5px] h-9.5 w-[calc(100%+30px)] rounded-full border border-secondary-200 bg-white font-medium shadow-[0_1px_2px_rgba(33,79,141,0.04)];
+    color: var(--pp-theme-accent-selected);
   }
 
   /* ---------------------------------------------------------------- card */
   .pp-card {
-    @apply flex items-center gap-5 rounded-[12px] border border-line bg-white px-5;
+    @apply flex items-center gap-5 rounded-xl border border-line bg-white px-5;
   }
 
+  /* Título do card (Preferências) no tom escuro do accent do tema, como os
+     títulos das seções do modal de plantão. */
   .pp-card__title {
-    @apply text-xl font-medium leading-6 tracking-[-0.005em] text-ink;
+    @apply text-xl font-medium leading-6 tracking-[-0.005em];
+    color: var(--pp-theme-heading);
   }
 
   .pp-card__desc {
@@ -2921,7 +3584,7 @@
 
   /* Dropdown list: cartão branco, divisórias ciano e linhas altas. */
   .pp-select-menu {
-    @apply absolute top-[calc(100%+1px)] left-0 z-50 flex w-full min-w-50 flex-col overflow-hidden rounded-lg bg-white;
+    @apply absolute top-[calc(100%+1px)] left-0 z-50 flex w-full min-w-65 flex-col overflow-hidden rounded-lg bg-white;
     box-shadow:
       0 12px 32px rgb(33 79 141 / 16%),
       0 3px 8px rgb(33 79 141 / 8%);
@@ -2955,7 +3618,7 @@
   }
 
   .pp-select-option {
-    @apply flex cursor-pointer items-center px-3 py-2.5 text-base leading-4.5 text-primary-900 outline-none select-none;
+    @apply flex cursor-pointer items-center px-3 py-2.5 text-sm leading-4.5 text-primary-900 outline-none select-none;
   }
 
   .pp-select-option + .pp-select-option {
@@ -3044,7 +3707,7 @@
   }
 
   .pp-tooltip--end .pp-tooltip__bubble {
-    @apply right-[-4px] left-auto translate-x-0;
+    @apply -right-1 left-auto translate-x-0;
   }
 
   .pp-tooltip--end .pp-tooltip__bubble::before {
@@ -3053,6 +3716,24 @@
 
   .pp-tooltip:hover .pp-tooltip__bubble,
   .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble {
+    @apply visible opacity-100;
+  }
+
+  /* À esquerda do gatilho (botões de Opções no fim das linhas): centrado
+     na vertical, seta à direita; abre também com o foco do teclado. */
+  .pp-tooltip--left .pp-tooltip__bubble {
+    @apply top-1/2 right-[calc(100%+10px)] left-auto -translate-x-0 -translate-y-1/2 whitespace-nowrap;
+  }
+
+  .pp-tooltip--left .pp-tooltip__bubble::before {
+    @apply top-1/2 -right-1 left-auto -translate-x-0 -translate-y-1/2;
+  }
+
+  .pp-tooltip--left .pp-tooltip__bubble::after {
+    @apply inset-y-0 top-0 -right-2.5 left-auto h-auto w-2.5;
+  }
+
+  .pp-tooltip--left:has(:focus-visible) .pp-tooltip__bubble {
     @apply visible opacity-100;
   }
 
@@ -3523,7 +4204,7 @@
   }
 
   .pp-tolerancia-form {
-    @apply mx-auto flex max-w-[640px] flex-col gap-5;
+    @apply mx-auto flex max-w-160 flex-col gap-5;
   }
 
   .pp-tolerancia-form__row {
@@ -3607,10 +4288,337 @@
     color: var(--pp-theme-accent);
   }
 
+  /* Campo dentro de uma confirmação (ex.: nome do fechamento): centralizado
+     no corpo, como o texto, com espaço para o rótulo flutuante. */
+  .pp-confirm-modal__field {
+    @apply mx-auto mt-2 w-full max-w-120;
+  }
+
+  .pp-confirm-modal__field input {
+    @apply text-center;
+  }
+
+  .pp-confirm-modal__field[hidden] {
+    @apply hidden;
+  }
+
+  /* ------------------------------------------- Financeiro › Fechamento
+     (financeiro/fechamento.html, closure.js) */
+  .pp-closure-head {
+    @apply flex min-h-14 shrink-0 items-center justify-between gap-4 py-2;
+  }
+
+  /* Voltar para Todos os fechamentos: botão redondo à esquerda do título. */
+  .pp-closure-back {
+    @apply grid size-9 shrink-0 place-items-center rounded-full border border-gray-200 bg-white text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-closure-back:hover {
+    color: var(--pp-theme-accent);
+    border-color: var(--pp-theme-accent);
+  }
+
+  .pp-closure-head__title {
+    @apply flex min-w-0 items-center gap-2 text-lg font-medium;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-closure-head__meta {
+    @apply mt-0.5 text-xs text-muted;
+  }
+
+  /* Cartão branco das tabelas; overflow-clip (não rola) para o cabeçalho
+     da tabela continuar preso ao topo da área rolável da página. */
+  .pp-closure-card {
+    @apply mt-3 overflow-clip rounded-2xl border border-gray-100 bg-white;
+  }
+
+  /* Resumo do fechamento: quatro cartões. */
+  .pp-report-kpis.pp-closure-kpis {
+    @apply md:grid-cols-2 xl:grid-cols-4;
+  }
+
+  /* Remessa e Retorno: tabelas largas rolam na horizontal dentro do cartão
+     (o cabeçalho delas não precisa ficar preso). */
+  .pp-closure-card--scroll {
+    @apply overflow-x-auto;
+  }
+
+  .pp-closure-card--scroll .pp-search-table th {
+    @apply static;
+  }
+
+  /* Dados bancários: o texto cortado abre um tooltip (hover ou foco) com o
+     texto inteiro, selecionável, e um botão de copiar. */
+  .pp-tooltip.pp-closure-bank-tip {
+    @apply flex max-w-full;
+  }
+
+  .pp-closure-bank {
+    @apply block min-w-0 cursor-default truncate rounded text-left text-ink focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-closure-bank-tip__bubble {
+    @apply flex max-w-96 items-start gap-3 text-sm leading-5 whitespace-normal select-text;
+  }
+
+  .pp-closure-bank-tip:focus-within .pp-tooltip__bubble {
+    @apply visible opacity-100;
+  }
+
+  .pp-closure-copy {
+    @apply -my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white;
+  }
+
+  .pp-closure-copy--done {
+    @apply bg-green-600;
+  }
+
+  /* Tooltip para cima (últimas linhas da tabela). */
+  .pp-tooltip--up .pp-tooltip__bubble {
+    @apply top-auto bottom-[calc(100%+8px)];
+  }
+
+  .pp-tooltip--up .pp-tooltip__bubble::before {
+    @apply top-auto -bottom-1;
+  }
+
+  .pp-tooltip--up .pp-tooltip__bubble::after {
+    @apply top-auto -bottom-2.5;
+  }
+
+  .pp-closure-missing {
+    @apply font-medium text-red-600;
+  }
+
+  /* Validar dados cadastrais: linhas sem conta para o tipo de pagamento. */
+  .pp-closure-table tr.pp-closure-row--alert td {
+    @apply bg-red-50;
+  }
+
+  .pp-closure-pay {
+    @apply ml-auto;
+  }
+
+  .pp-closure-pay:disabled {
+    @apply cursor-not-allowed opacity-35 hover:bg-transparent;
+  }
+
+  .pp-closure-link {
+    @apply font-medium underline underline-offset-2;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Lançar como pago: o quadro amarelo do sistema atual. */
+  /* Lançar como pago: duas colunas (o quadro do lançamento e o aviso),
+     uma só em telas estreitas. */
+  .pp-modal.pp-closure-paid-modal {
+    @apply max-w-170;
+  }
+
+  .pp-closure-paid-body {
+    @apply flex flex-col gap-5 bg-white px-6 py-6 text-xs leading-3.5 text-muted;
+  }
+
+  /* Aviso no fim do conteúdo, em cartão de alerta. */
+  .pp-closure-paid-warning {
+    @apply flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50 px-5 py-4 text-left;
+  }
+
+  .pp-closure-paid-warning__title {
+    @apply text-sm font-semibold uppercase;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-closure-paid {
+    @apply flex flex-col gap-1 rounded-xl border border-tertiary-200 bg-tertiary-50 px-5 py-4 text-left text-ink;
+  }
+
+  /* Valor a receber, já pago e falta pagar, lado a lado no quadro. */
+  .pp-closure-paid__values {
+    @apply mt-2 grid grid-cols-3 gap-2 border-t border-tertiary-200 pt-2;
+  }
+
+  .pp-closure-paid__values dt {
+    @apply text-[11px] text-muted;
+  }
+
+  .pp-closure-paid__values dd {
+    @apply text-sm font-semibold tabular-nums;
+  }
+
+  /* Remessa sem retorno: risco de pagar em dobro. */
+  .pp-closure-paid-pending {
+    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700;
+  }
+
+  .pp-closure-paid-pending[hidden],
+  .pp-closure-paid-body .pp-closure-modal__error[hidden] {
+    @apply hidden;
+  }
+
+  /* Valor, data, forma e observação: linha inteira, em duas colunas. */
+  .pp-closure-paid-fields {
+    @apply mt-2 grid grid-cols-1 gap-x-3 gap-y-6 text-sm sm:grid-cols-2;
+  }
+
+  .pp-closure-paid-fields .relative > .pp-select {
+    @apply w-full;
+  }
+
+  /* "manual" no Valor pago de quem tem lançamento manual. */
+  .pp-closure-manual-tag {
+    @apply mr-1.5 rounded-full bg-tertiary-50 px-1.5 py-px text-[10px] font-semibold text-tertiary-800 uppercase;
+  }
+
+  .pp-closure-section-title {
+    @apply mt-8 flex items-center text-base font-semibold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-closure-table tr.pp-closure-row--muted td,
+  tr.pp-closure-row--muted td {
+    @apply text-muted opacity-70;
+  }
+
+  .pp-closure-paid__label {
+    @apply text-sm font-semibold tracking-wide uppercase;
+    color: var(--pp-theme-heading);
+  }
+
+  /* Nova remessa: nome do fechamento e total, controles numa linha e a
+     tabela das contas da empresa no banco escolhido. */
+  .pp-modal.pp-closure-modal {
+    @apply max-w-210;
+    height: fit-content;
+  }
+
+  .pp-closure-modal__body {
+    @apply flex flex-col gap-4 bg-white px-6 pt-5 pb-6 text-sm leading-5 text-muted;
+  }
+
+  .pp-closure-remessa-head {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .pp-closure-remessa-head__name {
+    @apply min-w-0 truncate text-xl font-semibold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-closure-remessa-head__total {
+    @apply rounded-lg border border-tertiary-200 bg-tertiary-50 px-4 py-2 font-medium text-ink;
+  }
+
+  .pp-closure-remessa-controls {
+    @apply mt-4 grid grid-cols-2 items-end gap-x-3 gap-y-6 md:grid-cols-4;
+  }
+
+  /* Selects ocupam a coluna inteira (a base do select é w-40). */
+  :is(.pp-closure-remessa-controls, .pp-confirm-modal__body) .relative > .pp-select {
+    @apply w-full;
+  }
+
+  /* Contas da empresa: tabela com escolha de uma conta (rádio). */
+  .pp-closure-accounts {
+    @apply max-h-60 min-h-32 overflow-auto rounded-xl border border-gray-100 bg-white;
+  }
+
+  .pp-search-table.pp-closure-accounts__table {
+    @apply min-w-0;
+  }
+
+  .pp-closure-accounts__table tbody tr {
+    @apply cursor-pointer transition-colors hover:bg-gray-50;
+  }
+
+  .pp-closure-accounts__table tbody tr:has(input:checked) {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 6%, transparent);
+  }
+
+  .pp-closure-notice {
+    @apply flex flex-col gap-1 rounded-xl border border-tertiary-200 bg-tertiary-50 px-4 py-3 text-ink;
+  }
+
+  .pp-closure-notice[hidden],
+  .pp-closure-modal__error[hidden] {
+    @apply hidden;
+  }
+
+  .pp-closure-ack {
+    @apply flex cursor-pointer items-start gap-3 text-ink;
+  }
+
+  .pp-closure-modal__error {
+    @apply text-sm font-medium text-red-600;
+  }
+
+  /* Selects dos filtros da lista na largura do campo (a base é w-40). */
+  [data-closure-filters] .relative > .pp-select {
+    @apply w-full;
+  }
+
+  /* Ícones de Opções lado a lado, à direita da célula. */
+  .pp-closure-options {
+    @apply inline-flex items-center justify-end gap-3;
+  }
+
+  /* Lista de fechamentos: a linha inteira abre o fechamento. */
+  .pp-closure-list__row {
+    @apply cursor-pointer transition-colors hover:bg-gray-50;
+  }
+
+  /* Visualizar arquivo (remessa/retorno): prévia aberta abaixo da linha. */
+  .pp-closure-preview-row > td {
+    @apply bg-gray-50 px-4 py-4;
+  }
+
+  .pp-closure-preview {
+    @apply flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 text-sm text-ink;
+  }
+
+  .pp-closure-preview__bar {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .pp-closure-preview__title {
+    @apply mt-1 text-xs font-semibold tracking-wide uppercase;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-closure-preview__grid {
+    @apply grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-4;
+  }
+
+  .pp-closure-preview__grid dt {
+    @apply text-xs text-muted;
+  }
+
+  .pp-closure-preview__grid dd {
+    @apply font-medium break-words;
+  }
+
+  .pp-closure-preview__table {
+    @apply w-full text-xs;
+  }
+
+  .pp-closure-preview__table th {
+    @apply border-b border-gray-100 px-2 py-1.5 text-left font-semibold text-nav;
+  }
+
+  .pp-closure-preview__table td {
+    @apply border-b border-line/25 px-2 py-1.5;
+  }
+
+  /* Upload de retorno: área do arquivo. */
+  .pp-closure-file {
+    @apply flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-gray-300 px-4 py-6 text-ink transition-colors hover:bg-gray-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-500;
+  }
+
   /* Cancelar agenda (shift-modal.js): diálogo pequeno com o resumo do
      plantão, motivo e mensagem. */
   .pp-modal.pp-cancel-modal {
-    @apply max-w-[480px];
+    @apply max-w-120;
   }
 
   .pp-cancel-modal__body {
@@ -3803,7 +4811,7 @@
   }
 
   .pp-timeline::before {
-    @apply absolute top-2 bottom-2 left-[9px] w-0.5 rounded-full bg-gray-200;
+    @apply absolute top-2 bottom-2 left-2 w-0.5 rounded-full bg-gray-200;
     content: "";
   }
 
@@ -4028,9 +5036,11 @@
     @apply mb-4;
   }
 
+  /* Títulos das seções do modal de plantão no tom escuro do accent do tema. */
   .pp-shift-section h3,
   #shift-other-title {
-    @apply mb-2 text-base font-semibold text-ink;
+    @apply mb-2 text-base font-semibold;
+    color: var(--pp-theme-heading);
   }
 
   .pp-shift-box {
@@ -4097,15 +5107,15 @@
   }
 
   .pp-shift-settings .pp-field {
-    @apply min-w-[180px] flex-1;
+    @apply min-w-45 flex-1;
   }
 
   .pp-shift-duration > .pp-field {
-    @apply w-[130px];
+    @apply w-32;
   }
 
   .pp-shift-duration > .pp-field:last-of-type {
-    @apply w-[155px];
+    @apply w-38;
   }
 
   .pp-shift-section-heading {
@@ -4117,7 +5127,7 @@
   }
 
   .pp-shift-repeat .pp-field {
-    @apply w-[150px];
+    @apply w-38;
   }
 
   /* Desligado (Repetir desmarcado): só o conteúdo fica apagado, a borda não. */
@@ -4228,7 +5238,7 @@
   }
 
   .pp-shift-professional-row > .pp-field:first-child {
-    @apply w-[350px] max-w-full;
+    @apply w-87.5 max-w-full;
   }
 
   /* Botões Informações e Habilidades ao lado do select do profissional. */
@@ -4237,7 +5247,7 @@
   }
 
   .pp-professional-field > .pp-field {
-    @apply w-[350px] max-w-full;
+    @apply w-87.5 max-w-full;
   }
 
   .pp-professional-actions {
@@ -4245,7 +5255,7 @@
   }
 
   .pp-shift-situation {
-    @apply ml-auto w-[200px];
+    @apply ml-auto w-50;
   }
 
   .pp-shift-notice {
@@ -4284,7 +5294,7 @@
   }
 
   .pp-textarea {
-    @apply block min-h-28 w-full resize-y rounded border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply block min-h-28 w-full resize-y rounded border border-line bg-white px-3 py-2 text-sm text-gray-700 outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-shift-hint {
@@ -4308,7 +5318,7 @@
   }
 
   .pp-shift-qty {
-    @apply ml-auto w-[140px];
+    @apply ml-auto w-35;
   }
 
   .pp-shift-table {
@@ -4573,16 +5583,20 @@
   }
 
   .pp-locais-table {
-    @apply w-full min-w-[650px] border-collapse text-left text-sm text-nav;
+    @apply w-full min-w-162.5 border-collapse text-left text-sm text-nav;
   }
 
+  /* Uma só linha clara entre as linhas do corpo, igual em todas as colunas
+     (antes as colunas de checkbox tinham a borda escura e a do nome, clara).
+     O cabeçalho mantém a linha forte para separar do corpo. */
   .pp-locais-table th,
   .pp-locais-table td {
-    @apply border-b border-line px-3 py-2;
+    @apply border-b border-line/25 px-3 py-2;
   }
 
   .pp-locais-table thead th {
-    @apply font-medium text-primary-500;
+    @apply border-line align-bottom font-medium;
+    color: var(--pp-theme-heading);
   }
 
   .pp-locais-table th:not(:first-child),
@@ -4610,6 +5624,12 @@
     @apply border-r border-line/25;
   }
 
+  /* Nome do local na linha de grupo: tom escuro do accent do tema, como os
+     títulos das colunas. */
+  .pp-locais-table__group > :first-child {
+    color: var(--pp-theme-heading);
+  }
+
   .pp-locais-table__sector:nth-child(odd) {
     background-color: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
@@ -4630,11 +5650,16 @@
     border-bottom: 1px solid var(--pp-palette-gray-500);
   }
 
-  .pp-locais-preferencia--cancelamento .pp-locais-table__sector th:first-child {
+  /* Sem o "└" quando a linha não é um subitem: escolha por setor
+     (Cancelamento, Divisões) e listas só de locais (Bloqueio, Período,
+     Limite mensal). */
+  .pp-locais-preferencia--cancelamento .pp-locais-table__sector th:first-child,
+  .pp-locais-table__local th:first-child {
     padding-left: 12px;
   }
 
-  .pp-locais-preferencia--cancelamento .pp-locais-table__sector th:first-child::before {
+  .pp-locais-preferencia--cancelamento .pp-locais-table__sector th:first-child::before,
+  .pp-locais-table__local th:first-child::before {
     content: none;
   }
 
@@ -4670,11 +5695,13 @@
   }
 
   /* ------------------------------------------------ entrada dos overlays */
-  .pp-modal[open] {
+  .pp-modal[open],
+  .pp-cmdk[open] {
     animation: pp-fade-in-up 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .pp-modal[open]::backdrop {
+  .pp-modal[open]::backdrop,
+  .pp-cmdk[open]::backdrop {
     animation: pp-fade-in 200ms ease-out both;
   }
 
@@ -4698,6 +5725,12 @@
   }
 }
 
+@keyframes pp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes pp-fade-in {
   from {
     opacity: 0;
@@ -4707,9 +5740,60 @@
   }
 }
 
+/* Imprimir arquivo (Fechamento › Visualizar): só a prévia escolhida. */
+@media print {
+  body:has(.pp-closure-preview--print) * {
+    visibility: hidden;
+  }
+
+  body:has(.pp-closure-preview--print) .pp-closure-preview--print,
+  body:has(.pp-closure-preview--print) .pp-closure-preview--print * {
+    visibility: visible;
+  }
+
+  .pp-closure-preview--print {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 0;
+  }
+
+  .pp-closure-preview--print [data-closure-preview-print] {
+    display: none;
+  }
+}
+
+/* Impressão de tabelas (relatório gerado e as listas de Busca,
+   Justificativas e Cancelamentos): página em paisagem por padrão, para as
+   colunas caberem. O nome da página fica no <body> inteiro, só nessas
+   telas: as outras continuam em retrato, e não há quebra de página antes
+   da tabela. A pessoa ainda pode trocar a orientação no diálogo. */
+@page pp-landscape {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body:has(.pp-report-doc:not([hidden]), .pp-search-results) {
+    page: pp-landscape;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .pp-report-form__body,
+  .pp-report-form__toggle pp-icon {
+    transition: none;
+  }
+
+  .pp-report-generate[aria-busy="true"] pp-icon,
+  .pp-report-doc--enter,
+  .pp-report-jump__btn {
+    animation: none;
+  }
+
   .pp-modal[open],
   .pp-modal[open]::backdrop,
+  .pp-cmdk[open],
+  .pp-cmdk[open]::backdrop,
   .pp-nav-sub-list:not([hidden]),
   .pp-sidebar-menu:not([hidden]),
   .pp-dialog-menu:not([hidden]) {
