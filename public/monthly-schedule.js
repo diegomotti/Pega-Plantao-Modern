@@ -423,6 +423,12 @@ shiftModalHooks.save = (place, data) => {
   renderMonthlySchedule();
   return saved;
 };
+/* Apagar plantão (menu do botão direito ou botão do modal). */
+shiftModalHooks.remove = (place) => {
+  ShiftData.remove(place);
+  monthlyMassSelection.delete(monthlyShiftKey(place.sector, place.key, place.ref));
+  renderMonthlySchedule();
+};
 shiftModalHooks.cardFor = ({ sector, key, ref }) =>
   monthlyGrid.querySelector(
     `[data-monthly-shift="${key}"][data-monthly-sector="${CSS.escape(sector)}"][data-monthly-ref="${ref}"]`
@@ -442,6 +448,16 @@ shiftModalHooks.findShift = ({ sector, key, ref }) => {
   renderMonthlySchedule();
   return shift;
 };
+
+/* Botão direito no card: menu Anunciar / Cancelar agenda / Apagar plantão
+   (shift-modal.js). Na edição em massa fica o menu normal do navegador. */
+document.querySelector("main").addEventListener("contextmenu", (event) => {
+  if (!(event.target instanceof Element) || monthlyMassEdit) return;
+  const card = event.target.closest("[data-monthly-shift]");
+  if (!(card instanceof HTMLElement)) return;
+  const { monthlyShift: key, monthlySector: sector, monthlyRef: ref } = card.dataset;
+  openShiftMenu(event, monthlyShiftAt(sector, key, ref), { sector, key, ref }, card);
+});
 
 document.querySelector("main").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
@@ -472,7 +488,7 @@ document.querySelector("main").addEventListener("click", (event) => {
     return;
   }
   const action = event.target.closest("[data-monthly-placeholder]");
-  if (action) showToast(`${action.dataset.monthlyPlaceholder} — em construção.`);
+  if (action) showToast(`${action.dataset.monthlyPlaceholder} — em construção.`, { tone: "info" });
 });
 
 fillMonthlyFilter();

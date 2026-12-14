@@ -198,9 +198,42 @@ function setToastAction(action) {
   };
 }
 
+/* Tom do aviso: showToast(texto, { tone }) com "success" (padrão, verde),
+   "error" (vermelho: algo deu errado ou falta corrigir), "warning" (âmbar:
+   deu certo em parte ou precisa de atenção) ou "info" (azul: neutro, ex.:
+   "em construção"). Cores em src/input.css (#toast[data-tone]). */
+const TOAST_ICONS = {
+  success: ["ui", "circleCheck"],
+  error: ["appbar", "recuse"],
+  warning: ["sidebarandtopbar", "pendenciesOrAlerts"],
+  info: ["tools", "info"],
+};
+function setToastTone(tone) {
+  const key = TOAST_ICONS[tone] ? tone : "success";
+  toast.dataset.tone = key;
+  /* Erro interrompe o leitor de tela; os demais esperam a vez. */
+  toast.setAttribute("role", key === "error" ? "alert" : "status");
+  toast.setAttribute("aria-live", key === "error" ? "assertive" : "polite");
+  const icon = toast.querySelector(":scope > pp-icon");
+  if (icon) {
+    const [type, name] = TOAST_ICONS[key];
+    icon.setAttribute("type", type);
+    icon.setAttribute("name", name);
+    /* Ícones dos outros tons: uma cor só, a do tom (--pp-icon-color no CSS). */
+    if (key === "success") {
+      icon.removeAttribute("tone");
+      icon.removeAttribute("color");
+    } else {
+      icon.setAttribute("tone", "solid");
+      icon.setAttribute("color", "custom");
+    }
+  }
+}
+
 function showToast(message, options = {}) {
   if (!toast) return;
   if (toastText) toastText.textContent = message;
+  setToastTone(options.tone);
   setToastAction(options.action);
 
   window.clearTimeout(toastHideTimer);
@@ -243,7 +276,7 @@ accountMenu?.addEventListener("click", (event) => {
   if (!action) return;
   closeAccountMenu();
   accountToggle?.focus();
-  showToast(`${action.dataset.accountAction} — em construção.`);
+  showToast(`${action.dataset.accountAction} — em construção.`, { tone: "info" });
 });
 
 document.addEventListener("click", (event) => {
@@ -1299,7 +1332,7 @@ rail?.addEventListener("click", (event) => {
     const expanded = rail.querySelector('[data-rail-toggle][aria-expanded="true"]');
     closeRailMenus();
     expanded?.focus();
-    showToast("Página em construção.");
+    showToast("Página em construção.", { tone: "info" });
   }
 });
 
@@ -2056,7 +2089,7 @@ document.querySelectorAll("#prefs-form, [data-preference-tab]").forEach((panel) 
       showToast("Preferências salvas com sucesso.");
     } catch (error) {
       console.error("Não foi possível salvar as preferências.", error);
-      showToast("Não foi possível salvar as preferências.");
+      showToast("Não foi possível salvar as preferências.", { tone: "error" });
     }
   });
 });
@@ -2373,12 +2406,12 @@ document.querySelectorAll("[data-locais-preferencia]").forEach((button) => {
   });
 });
 document.querySelectorAll("[data-locais-pendente]").forEach((button) => {
-  button.addEventListener("click", () => showToast("Configuração de locais e setores — em construção."));
+  button.addEventListener("click", () => showToast("Configuração de locais e setores — em construção.", { tone: "info" }));
 });
 
 /* ------------------------------------------------- prototype affordances */
 document.querySelectorAll("[data-help]").forEach((button) => {
-  button.addEventListener("click", () => showToast("Suporte — em construção."));
+  button.addEventListener("click", () => showToast("Suporte — em construção.", { tone: "info" }));
 });
 
 /* ------------------------------------------- live reload (npm run dev) */

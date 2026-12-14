@@ -360,7 +360,7 @@
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="finance"></pp-icon>Balanço</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="tickets"></pp-icon>Chamados</a>
     <a href="/painel/carga-horaria" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="hours"></pp-icon>Carga horária</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="anualHours"></pp-icon>Carga horária anual</a>
+    <a href="/painel/carga-horaria-anual" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="anualHours"></pp-icon>Carga horária anual</a>
   </div>
   <button type="button" title="Escalas" aria-label="Escalas" aria-expanded="false" aria-controls="rail-escalas" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="workscale" class="size-6"></pp-icon>
@@ -406,7 +406,7 @@
   </button>
   <div id="rail-financeiro" class="pp-sidebar-menu" aria-label="Financeiro" hidden>
     <a href="/financeiro/fechamento" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="closure"></pp-icon>Fechamento</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="advance"></pp-icon>Adiantamento</a>
+    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="advance"></pp-icon>Pagamentos à vista</a>
   </div>
   <button type="button" title="Credenciamento" aria-label="Credenciamento" aria-expanded="false" aria-controls="rail-credenciamento" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="documents" class="size-6"></pp-icon>

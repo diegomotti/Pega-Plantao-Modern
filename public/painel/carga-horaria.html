@@ -29,7 +29,8 @@
              profissional. Lógica em /payload.js. -->
         <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Carga horária">
 
-          <!-- Barra: local à esquerda; período, meia-noite e ações à direita. -->
+          <!-- Barra: local à esquerda; período e ações à direita (a divisão à
+               meia-noite fica só no Configurar). -->
           <div class="pp-payload-bar" data-payload-bar>
             <div class="min-w-0">
               <h1 class="pp-weekly-place-title truncate" data-payload-place-title>HMPP - Hospital e Maternidade Pega Plantão</h1>
@@ -41,11 +42,6 @@
                 <label for="payload-place" class="pp-select-label">Local</label>
                 <select id="payload-place" name="place" class="pp-select w-80" data-payload-place></select>
               </div>
-
-              <label class="pp-check-field pp-payload-split" title="Plantões que passam da meia-noite contam as horas em cada dia em que acontecem">
-                <span class="pp-check"><input type="checkbox" class="sr-only" data-payload-split /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                Dividir à meia-noite (0:00h)
-              </label>
 
               <button type="button" class="pp-btn pp-btn--md pp-btn--outline" aria-haspopup="dialog" aria-controls="payload-config-modal" data-payload-config-open>
                 <pp-icon type="documents" name="settings" class="size-5" aria-hidden="true"></pp-icon>Configurar
@@ -66,11 +62,10 @@
               <button type="button" class="pp-weekly-arrow" aria-label="Próxima semana" title="Próxima semana" data-payload-next>
                 <pp-icon type="ui" name="chevronRight" class="size-5" aria-hidden="true"></pp-icon>
               </button>
-              <button type="button" class="pp-btn pp-btn--text py-1.5" data-payload-today>Hoje</button>
 
               <!-- Legenda das cores -->
               <ul class="pp-payload-legend" aria-label="Legenda">
-                <li><span class="pp-payload-swatch pp-payload-swatch--low" aria-hidden="true"></span>Horas a preencher (mais escuro = mais horas faltando)</li>
+                <li><span class="pp-payload-swatch pp-payload-swatch--low" aria-hidden="true"></span>Horas a preencher</li>
                 <li><span class="pp-payload-swatch pp-payload-swatch--full" aria-hidden="true"></span>Carga completa</li>
                 <li><span class="pp-payload-swatch pp-payload-swatch--over" aria-hidden="true"></span>Acima da carga máxima</li>
               </ul>
@@ -83,6 +78,8 @@
                   <tr data-payload-head></tr>
                 </thead>
                 <tbody data-payload-body></tbody>
+                <!-- Total do local no rodapé (fixo embaixo ao rolar). -->
+                <tfoot data-payload-foot></tfoot>
               </table>
             </div>
             <p class="pp-payload-empty" data-payload-empty hidden>Nenhum setor neste local.</p>
@@ -109,12 +106,13 @@
           <div class="pp-payload-modal__intro">
             <p id="payload-config-desc">
               Carga máxima, em horas, de cada setor de <strong class="text-ink" data-payload-config-place></strong> em cada dia da semana.
-              Deixe em branco para não ter limite.
             </p>
+            <hr class="border-gray-100" />
             <label class="pp-check-field">
               <span class="pp-check"><input type="checkbox" name="split" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
               Dividir a carga horária à meia-noite (0:00h)
             </label>
+            <hr class="border-gray-100" />
           </div>
 
           <table class="pp-payload-config">

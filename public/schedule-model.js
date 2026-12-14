@@ -350,7 +350,7 @@ function setWeeks(value) {
   const blocked = draft.shifts.filter((shift) => shift.week > next);
   if (blocked.length) {
     const week = Math.max(...blocked.map((shift) => shift.week));
-    showToast(`Remova os plantões da ${week}ª semana antes de diminuir o modelo.`);
+    showToast(`Remova os plantões da ${week}ª semana antes de diminuir o modelo.`, { tone: "warning" });
     modelWeeks.value = draft.weeks;
     return;
   }
@@ -413,7 +413,7 @@ document.querySelector("[data-model-duplicate]").addEventListener("click", () =>
 modelSave.addEventListener("click", () => {
   if (!draft) return;
   if (!draft.name.trim()) {
-    showToast("Dê um nome ao modelo antes de salvar.");
+    showToast("Dê um nome ao modelo antes de salvar.", { tone: "error" });
     modelName.focus();
     return;
   }
@@ -428,7 +428,7 @@ modelSave.addEventListener("click", () => {
 
 document.querySelector("[data-model-clear]").addEventListener("click", () => {
   if (!draft?.shifts.length) {
-    showToast("O modelo já está sem plantões.");
+    showToast("O modelo já está sem plantões.", { tone: "warning" });
     return;
   }
   askConfirm({

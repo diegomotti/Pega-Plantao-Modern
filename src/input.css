@@ -570,6 +570,59 @@
     @apply flex flex-col gap-2;
   }
 
+  /* Menu do botão direito nos cards de plantão (shift-modal.js): mesmo
+     cartão do pp-dialog-menu, fixo no ponteiro. */
+  .pp-dialog-menu.pp-shift-menu {
+    @apply fixed z-60 w-60 py-1 outline-none;
+  }
+
+  .pp-shift-menu::before {
+    @apply hidden;
+  }
+
+  .pp-shift-menu__head {
+    @apply mb-1 flex flex-col border-b border-gray-100 px-3 pt-1.5 pb-2;
+  }
+
+  .pp-shift-menu__title {
+    @apply truncate text-sm font-semibold text-gray-900;
+  }
+
+  .pp-shift-menu__sub {
+    @apply text-xs text-muted tabular-nums;
+  }
+
+  .pp-shift-menu__item {
+    @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-sm leading-4 transition-colors outline-none;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-shift-menu__item[hidden] {
+    @apply hidden;
+  }
+
+  .pp-shift-menu__item:is(:hover, :focus-visible, :focus) {
+    background-color: var(--pp-theme-soft);
+  }
+
+  .pp-shift-menu__item pp-icon {
+    @apply size-5 shrink-0;
+  }
+
+  .pp-shift-menu__item--danger {
+    @apply mt-1 border-t border-gray-100 text-red-600;
+  }
+
+  .pp-shift-menu__item--danger:is(:hover, :focus-visible, :focus) {
+    @apply bg-red-50;
+  }
+
+  /* Card com o menu aberto. */
+  .pp-weekly-shift[data-menu-open] {
+    @apply outline-2 outline-offset-1;
+    outline-color: var(--pp-theme-accent);
+  }
+
   /* -------------------------------------------------------- notificações */
   /* Item de notificação (lista da barra lateral .pp-drawer, mais abaixo):
      ícone, data/hora, título e texto (2 linhas; aberto mostra tudo). */
@@ -3452,12 +3505,8 @@
     @apply w-80;
   }
 
-  .pp-payload-split {
-    @apply h-9 rounded-lg border border-gray-100 bg-white px-3 text-sm text-ink;
-  }
-
   .pp-payload-panel {
-    @apply mt-3 flex min-h-0 flex-col rounded-2xl border border-gray-100 bg-white p-3 text-ink;
+    @apply mt-3 flex min-h-0 flex-col rounded-2xl bg-white p-3 text-ink;
   }
 
   .pp-payload-week {
@@ -3482,8 +3531,7 @@
   }
 
   .pp-payload-swatch--low {
-    @apply border-tertiary-300;
-    background-image: linear-gradient(90deg, var(--pp-palette-tertiary-50), var(--pp-palette-tertiary-300));
+    @apply border-gray-300 bg-gray-100;
   }
 
   .pp-payload-swatch--full {
@@ -3504,7 +3552,7 @@
 
   /* Cabeçalho preso no topo; coluna do setor presa à esquerda. */
   .pp-payload-table thead th {
-    @apply sticky top-0 z-2 border-b border-gray-100 bg-white px-2 py-2.5 font-normal;
+    @apply sticky top-0 z-2 border-b border-r border-gray-100 border-l-0 bg-white px-2 py-2.5 font-normal;
   }
 
   .pp-payload-table th[scope="row"],
@@ -3520,8 +3568,9 @@
     @apply text-center;
   }
 
+  /* Dias em gray-500; hoje na cor de destaque do tema. */
   .pp-payload-day__number {
-    @apply block text-lg leading-5 text-gray-800;
+    @apply block text-lg leading-5 text-gray-500;
   }
 
   .pp-payload-day small {
@@ -3533,11 +3582,11 @@
   }
 
   .pp-payload-day--week .pp-payload-day__number {
-    @apply text-sm leading-5 font-medium;
+    @apply text-sm leading-5 font-medium text-gray-800;
   }
 
   .pp-payload-day--today :is(.pp-payload-day__number, small) {
-    @apply text-primary-500;
+    color: var(--pp-theme-accent);
   }
 
   .pp-payload-row > * {
@@ -3556,18 +3605,31 @@
     @apply mr-1.5 text-muted tabular-nums;
   }
 
-  /* Total do local: destacado e separado dos setores. */
+  /* Total do local: no rodapé, destacado e separado dos setores, fixo
+     embaixo enquanto a tabela rola. */
   .pp-payload-row--total > * {
-    @apply border-b-2 border-b-primary-100 font-semibold;
+    @apply sticky bottom-0 z-2 border-t-3 border-b-0 border-t-white bg-white font-semibold;
   }
 
   .pp-payload-row--total th {
-    @apply bg-cyan-50;
+    @apply z-3 bg-cyan-50;
   }
+
+  .pp-payload-row--total > .pp-payload-cell--low-1 { @apply bg-gray-50; }
+  .pp-payload-row--total > .pp-payload-cell--low-2 { @apply bg-gray-100; }
+  .pp-payload-row--total > .pp-payload-cell--low-3 { @apply bg-gray-200; }
+  .pp-payload-row--total > .pp-payload-cell--low-4 { @apply bg-gray-300; }
+  .pp-payload-row--total > .pp-payload-cell--full { @apply bg-green-50; }
+  .pp-payload-row--total > .pp-payload-cell--over { @apply bg-red-50; }
 
   /* Célula: horas / máximo e uma barra de preenchimento embaixo. */
   .pp-payload-cell {
-    @apply relative h-13 min-w-24 px-2 text-center whitespace-nowrap tabular-nums;
+    @apply relative h-13 border-b border-r border-gray-200 min-w-24 px-2 text-center whitespace-nowrap tabular-nums;
+  }
+
+  /* O rodapé (total) fica preso embaixo: vence o relative da célula. */
+  .pp-payload-row--total > .pp-payload-cell {
+    @apply sticky;
   }
 
   .pp-payload-cell__value {
@@ -3594,19 +3656,19 @@
   }
 
   .pp-payload-cell--low-1 {
-    @apply bg-tertiary-50 text-tertiary-900;
+    @apply bg-gray-50/50 text-primary-900;
   }
 
   .pp-payload-cell--low-2 {
-    @apply bg-tertiary-100 text-tertiary-900;
+    @apply bg-gray-100/50 text-primary-900;
   }
 
   .pp-payload-cell--low-3 {
-    @apply bg-tertiary-200 text-tertiary-900;
+    @apply bg-gray-200/50 text-primary-900;
   }
 
   .pp-payload-cell--low-4 {
-    @apply bg-tertiary-300 text-tertiary-900;
+    @apply bg-gray-300/50 text-primary-900;
   }
 
   .pp-payload-cell--full {
@@ -3615,7 +3677,6 @@
 
   .pp-payload-cell--over {
     @apply bg-red-50 text-red-700;
-    box-shadow: inset 0 0 0 1px var(--pp-palette-red-300);
   }
 
   :is(.pp-payload-cell--low-1, .pp-payload-cell--low-2, .pp-payload-cell--low-3, .pp-payload-cell--low-4, .pp-payload-cell--full, .pp-payload-cell--over) .pp-payload-cell__max {
@@ -3623,20 +3684,12 @@
     opacity: 0.8;
   }
 
-  /* Coluna da semana: separada dos dias. */
-  .pp-payload-row > td:last-child {
-    @apply border-l border-l-gray-100;
+  .pp-payload-table thead th:last-child {
+    @apply border-r-0;
   }
 
-  /* Hoje: contorno cyan-300 na coluna inteira (como na Escala Semanal). */
-  .pp-payload-cell--today {
-    box-shadow:
-      inset 1px 0 0 var(--pp-palette-cyan-300),
-      inset -1px 0 0 var(--pp-palette-cyan-300);
-  }
-
-  .pp-payload-cell--today.pp-payload-cell--over {
-    box-shadow: inset 0 0 0 1px var(--pp-palette-red-300);
+  .pp-payload-cell:last-child {
+    @apply border-r-0;
   }
 
   .pp-payload-empty {
@@ -3691,7 +3744,7 @@
   }
 
   @media print {
-    body:has(.pp-payload-panel) :is(.pp-payload-controls, .pp-payload-week .pp-weekly-arrow, [data-payload-today]) {
+    body:has(.pp-payload-panel) :is(.pp-payload-controls, .pp-payload-week .pp-weekly-arrow) {
       display: none !important;
     }
 
@@ -3709,6 +3762,200 @@
       @apply min-w-0;
       print-color-adjust: exact;
       -webkit-print-color-adjust: exact;
+    }
+
+    /* Rodapé só no fim da tabela (não repete a cada página). */
+    .pp-payload-table tfoot {
+      display: table-row-group;
+    }
+
+    .pp-payload-row--total > * {
+      position: static;
+    }
+  }
+
+  /* ------------------------------------ Painel › Carga horária anual */
+  /* painel/carga-horaria-anual.html + payload-year.js. Reaproveita a tabela,
+     as cores e a legenda da Carga horária (pp-payload-*): aqui as linhas são
+     os meses e as colunas os dias 1–31 de UM setor. */
+  .pp-annual-year {
+    @apply min-w-16 text-center text-lg font-medium;
+  }
+
+  /* Opções em uso (mudam no Configurar). */
+  .pp-annual-options {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 border-l border-gray-100 pl-3 text-xs text-muted;
+  }
+
+  .pp-annual-options strong {
+    @apply font-medium text-ink;
+  }
+
+  .pp-annual-options__on strong {
+    @apply text-red-700;
+  }
+
+  .pp-annual-furo-dot {
+    @apply inline-block size-2 shrink-0 rounded-full bg-red-500;
+  }
+
+  .pp-payload-legend li[hidden] {
+    @apply hidden;
+  }
+
+  .pp-payload-table.pp-annual-table {
+    @apply min-w-0;
+  }
+
+  .pp-annual-table .pp-annual-month {
+    @apply w-16 max-w-16 min-w-16 px-3;
+  }
+
+  .pp-annual-table tbody .pp-annual-month,
+  .pp-annual-table tfoot .pp-annual-month {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .pp-annual-month small {
+    @apply block text-pp-2xs leading-3 font-normal text-muted;
+  }
+
+  .pp-annual-table thead .pp-annual-day {
+    @apply min-w-8 px-0 text-center text-xs font-medium text-gray-500 tabular-nums;
+  }
+
+  /* Dia: letra do dia da semana, horas e máximo, empilhados. */
+  .pp-annual-cell {
+    @apply relative h-13 min-w-8 border-r border-b border-gray-100 px-0.5 text-center leading-none tabular-nums;
+  }
+
+  .pp-annual-row:last-child > .pp-annual-cell {
+    @apply border-b-0;
+  }
+
+  .pp-annual-cell__weekday {
+    @apply mb-1 block text-[9px] text-muted uppercase;
+  }
+
+  .pp-annual-cell--weekend .pp-annual-cell__weekday {
+    @apply font-semibold text-primary-700;
+  }
+
+  .pp-annual-cell__value {
+    @apply block text-xs font-medium;
+  }
+
+  .pp-annual-cell__max {
+    @apply mt-0.5 block text-[10px] opacity-75;
+  }
+
+  .pp-annual-cell__furo {
+    @apply absolute top-1 right-1 size-1.5;
+  }
+
+  /* Dias que o mês não tem (29–31). */
+  .pp-annual-cell--void {
+    @apply bg-gray-50;
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--pp-palette-gray-200) 60%, transparent) 5px 6px);
+  }
+
+  .pp-annual-cell--today {
+    box-shadow: inset 0 0 0 2px var(--pp-palette-cyan-300);
+  }
+
+  .pp-payload-cell.pp-annual-total {
+    @apply border-l border-l-gray-100;
+  }
+
+  /* Rodapé: resumo do ano no lugar dos dias. */
+  .pp-payload-row--total > .pp-annual-summary {
+    @apply px-3 text-left text-xs font-normal whitespace-normal text-muted;
+  }
+
+  .pp-annual-summary strong {
+    @apply font-semibold text-ink;
+  }
+
+  .pp-annual-summary > span[aria-hidden] {
+    @apply mx-2;
+  }
+
+  .pp-annual-summary__over strong,
+  .pp-annual-summary__furo strong {
+    @apply text-red-700;
+  }
+
+  /* Configurar: o ano inteiro (12 × 31 campos), opções e preenchimento rápido. */
+  .pp-modal.pp-payload-modal.pp-annual-modal {
+    @apply max-w-350;
+  }
+
+  .pp-annual-modal__options {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .pp-annual-modal__group {
+    @apply flex flex-col gap-2.5 rounded-xl border border-gray-100 px-4 pt-2 pb-4 text-ink;
+  }
+
+  .pp-annual-modal__group legend {
+    @apply px-1 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-annual-modal__group legend span {
+    @apply font-normal normal-case;
+  }
+
+  .pp-annual-modal__hint {
+    @apply -mt-1 pl-7 text-xs text-muted;
+  }
+
+  .pp-annual-config-scroll {
+    @apply overflow-x-auto;
+  }
+
+  .pp-annual-config {
+    @apply border-separate border-spacing-0.5 text-xs text-ink;
+  }
+
+  .pp-annual-config thead th {
+    @apply px-0 pb-1 text-center text-[10px] font-medium text-muted tabular-nums;
+  }
+
+  .pp-annual-config th[scope="row"],
+  .pp-annual-config thead th:first-child {
+    @apply sticky left-0 z-1 bg-white pr-2 text-left text-xs font-medium;
+  }
+
+  .pp-annual-config thead th:first-child {
+    @apply text-muted;
+  }
+
+  .pp-number.pp-annual-config__input {
+    @apply h-8 w-9 px-0.5 text-center text-xs tabular-nums;
+    appearance: textfield;
+  }
+
+  .pp-annual-config__input::-webkit-inner-spin-button,
+  .pp-annual-config__input::-webkit-outer-spin-button {
+    @apply m-0 appearance-none;
+  }
+
+  .pp-number.pp-annual-config__input--weekend {
+    @apply bg-gray-50;
+  }
+
+  .pp-number.pp-annual-config__input[aria-invalid] {
+    @apply border-red-500;
+  }
+
+  .pp-annual-modal__csv {
+    @apply mr-auto flex flex-wrap gap-2;
+  }
+
+  @media print {
+    body:has(.pp-annual-table) :is(.pp-annual-cell__furo) {
+      display: none !important;
     }
   }
 
@@ -4596,8 +4843,12 @@
     background: rgb(0 0 0 / 30%);
   }
 
+  /* max-height: nos diálogos com altura do conteúdo (height: fit-content),
+     o h-full não limita o layout; sem ele o corpo não rola e o rodapé fica
+     cortado em telas baixas. Mesmo limite do .pp-modal, menos a borda. */
   .pp-modal__layout {
     @apply flex h-full min-h-0 flex-col;
+    max-height: calc(100dvh / var(--pp-font-scale) - 32px);
   }
 
   /* O <dialog> é transparente (como no Figma): cabeçalho e rodapé em ciano
@@ -6120,7 +6371,7 @@
 }
 
 @media print {
-  body:has(.pp-report-doc:not([hidden]), .pp-search-results) {
+  body:has(.pp-report-doc:not([hidden]), .pp-search-results, .pp-annual-table) {
     page: pp-landscape;
   }
 }
@@ -6159,4 +6410,44 @@
 .pp-page-scroll > div > pp-app-sidebar > div[aria-hidden="true"] {
   position: fixed;
   top: var(--pp-header-height);
+}
+
+/* Aviso (toast) por tom: showToast(texto, { tone }) em app.js. Fora de
+   @layer para vencer as classes verdes (sucesso) do markup em app-shell.js.
+   Erro: vermelho; atenção: âmbar (tertiary); informação: azul (primary). */
+#toast[data-tone="error"] {
+  border-color: var(--color-red-200);
+  background-color: var(--color-red-50);
+  color: var(--color-red-800);
+  --pp-icon-color: var(--color-red-600);
+  --pp-toast-hover: var(--color-red-100);
+}
+
+#toast[data-tone="warning"] {
+  border-color: var(--color-tertiary-300);
+  background-color: var(--color-tertiary-50);
+  color: var(--color-tertiary-900);
+  --pp-icon-color: var(--color-tertiary-700);
+  --pp-toast-hover: var(--color-tertiary-100);
+}
+
+#toast[data-tone="info"] {
+  border-color: var(--color-primary-200);
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-800);
+  --pp-icon-color: var(--color-primary-500);
+  --pp-toast-hover: var(--color-primary-100);
+}
+
+#toast:is([data-tone="error"], [data-tone="warning"], [data-tone="info"]) > pp-icon {
+  color: var(--pp-icon-color);
+}
+
+#toast:is([data-tone="error"], [data-tone="warning"], [data-tone="info"]) :is([data-toast-close], [data-toast-action]) {
+  color: inherit;
+  outline-color: currentColor;
+}
+
+#toast:is([data-tone="error"], [data-tone="warning"], [data-tone="info"]) :is([data-toast-close], [data-toast-action]):hover {
+  background-color: var(--pp-toast-hover);
 }

@@ -93,6 +93,53 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
   </form>
 </dialog>
 
+<!-- Apagar plantão: confirmação (menu do botão direito no card ou botão
+     "Apagar plantão" do "Alterar Plantão"). -->
+<dialog id="delete-shift-modal" class="pp-modal pp-confirm-modal" aria-labelledby="delete-shift-title" aria-describedby="delete-shift-desc">
+  <form method="dialog" class="pp-modal__layout" data-delete-shift-form>
+    <div class="pp-modal__header">
+      <h2 id="delete-shift-title" class="pp-confirm-modal__title">
+        <pp-icon type="tools" name="delete" class="size-7" aria-hidden="true"></pp-icon>Apagar plantão
+      </h2>
+      <button type="button" class="pp-modal__close" aria-label="Fechar" data-delete-shift-close>
+        <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+      </button>
+    </div>
+    <div class="pp-confirm-modal__body" id="delete-shift-desc">
+      <p class="pp-confirm-modal__heading">Apagar o plantão <span data-delete-shift-who></span>?</p>
+      <p data-delete-shift-when></p>
+      <p>O plantão sai da escala e não pode ser recuperado.</p>
+    </div>
+    <div class="pp-modal__footer gap-2.5">
+      <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-delete-shift-close autofocus>
+        <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+      </button>
+      <button type="submit" class="pp-btn pp-btn--red" value="apagar">
+        <pp-icon type="tools" name="delete" monochrome="true" class="size-5"></pp-icon>Apagar plantão
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Menu do botão direito nos cards de plantão (Escala Semanal e Mensal):
+     Anunciar, Cancelar agenda (se ativo nas Preferências) e Apagar plantão.
+     Posição fixa no ponteiro (ou abaixo do card, pelo teclado). -->
+<div class="pp-dialog-menu pp-shift-menu" role="menu" aria-labelledby="shift-menu-title" tabindex="-1" hidden data-shift-menu>
+  <div class="pp-shift-menu__head">
+    <span id="shift-menu-title" class="pp-shift-menu__title" data-shift-menu-title></span>
+    <span class="pp-shift-menu__sub" data-shift-menu-sub></span>
+  </div>
+  <button type="button" role="menuitem" class="pp-shift-menu__item" data-shift-menu-action="anunciar">
+    <pp-icon type="sidebar" name="announce" aria-hidden="true"></pp-icon>Anunciar
+  </button>
+  <button type="button" role="menuitem" class="pp-shift-menu__item" data-shift-menu-action="cancelar">
+    <pp-icon type="services" name="exit" aria-hidden="true"></pp-icon>Cancelar agenda
+  </button>
+  <button type="button" role="menuitem" class="pp-shift-menu__item pp-shift-menu__item--danger" data-shift-menu-action="apagar">
+    <pp-icon type="tools" name="delete" tone="solid" color="currentColor" aria-hidden="true"></pp-icon>Apagar plantão
+  </button>
+</div>
+
 <dialog id="create-shift-modal" class="pp-modal pp-shift-modal" aria-labelledby="create-shift-title">
   <form id="create-shift-form" class="pp-modal__layout">
     <div class="pp-modal__header pp-shift-header">
@@ -129,7 +176,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
         <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" title="Limpar campos" aria-label="Limpar campos" data-shift-reset data-create-only>
           <pp-icon type="tools" name="clear" class="size-5" tone="solid" color="secondary"></pp-icon><span>Limpar campos</span>
         </button>
-        <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Excluir plantão" aria-label="Excluir plantão" data-shift-delete data-edit-only hidden>
+        <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Apagar plantão" aria-label="Apagar plantão" data-shift-delete data-edit-only hidden>
           <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
         </button>
         <button type="submit" class="pp-btn">
@@ -541,6 +588,8 @@ const shiftModalHooks = {
   },
   routeFor: null,
   parseRoute: null,
+  /* remove(place): apaga o plantão e redesenha (Apagar plantão). */
+  remove: null,
 };
 
 const shiftModal = document.querySelector("#create-shift-modal");
@@ -1156,7 +1205,7 @@ function renderShiftHistory(shift, key, sector) {
    ({ name, start, end, situation, type?, value?, checkin?, checkout?,
    status?, comment?, paid?, payments?, form? }); place: { sector, key
    (AAAA-MM-DD), ref } identifica o card para shiftModalHooks. */
-function openShiftEdit(shift, place) {
+function openShiftEdit(shift, place, options = {}) {
   if (!shift) return;
   const { sector, key } = place;
   prepareShiftForm("edit");
@@ -1193,7 +1242,8 @@ function openShiftEdit(shift, place) {
   syncSelects(shiftForm);
   syncPaymentValues();
   editingShift.snapshot = describeShiftForm();
-  selectShiftSection(shiftRouteSection);
+  /* options.section: abre numa aba (ex.: "anunciar", pelo menu do card). */
+  selectShiftSection(options.section || shiftRouteSection);
   shiftModal.showModal();
   syncShiftRoute("push");
 }
@@ -1232,8 +1282,52 @@ copyTimesButton.addEventListener("click", () => {
     shiftDate.value && end && start && end <= start ? addDays(shiftDate.value, 1) : shiftDate.value;
   document.querySelector("#shift-checkout-time").value = end;
 });
+/* ----------------------------------------------------- Apagar plantão */
+const deleteShiftModal = document.querySelector("#delete-shift-modal");
+let deleteShiftTarget = null;
+
+const shortShiftDate = (key) => (key ? key.split("-").reverse().join("/") : "");
+
+/* Confirma e apaga (shiftModalHooks.remove). fromModal: veio do "Alterar
+   Plantão", que fecha junto. */
+function openShiftDelete(shift, place, { fromModal = false } = {}) {
+  if (!shift || !place) return;
+  deleteShiftTarget = { shift, place, fromModal };
+  deleteShiftModal.returnValue = "";
+  deleteShiftModal.querySelector("[data-delete-shift-who]").textContent = shift.name ? `de ${shift.name}` : "sem profissional (furo)";
+  deleteShiftModal.querySelector("[data-delete-shift-when]").textContent =
+    `${shortShiftDate(place.key)} · ${shift.start} às ${shift.end} · ${place.sector}`;
+  deleteShiftModal.showModal();
+}
+
+deleteShiftModal.querySelectorAll("[data-delete-shift-close]").forEach((button) =>
+  button.addEventListener("click", () => deleteShiftModal.close())
+);
+deleteShiftModal.addEventListener("click", (event) => {
+  if (event.target === deleteShiftModal) deleteShiftModal.close();
+});
+deleteShiftModal.addEventListener("close", () => {
+  const target = deleteShiftTarget;
+  deleteShiftTarget = null;
+  if (!target || deleteShiftModal.returnValue !== "apagar") return;
+  deleteShiftModal.returnValue = "";
+  if (typeof shiftModalHooks.remove !== "function") {
+    showToast("Não foi possível apagar o plantão nesta página.", { tone: "error" });
+    return;
+  }
+  if (target.fromModal && shiftModal.open) shiftModal.close();
+  shiftModalHooks.remove(target.place);
+  showToast(
+    target.shift.name
+      ? `Plantão de ${target.shift.name} (${shortShiftDate(target.place.key)}) apagado.`
+      : `Plantão sem profissional (${shortShiftDate(target.place.key)}) apagado.`
+  );
+});
+
 shiftModal.querySelector("[data-shift-delete]").addEventListener("click", () => {
-  showShiftNotice("A exclusão de plantões ainda não está disponível. Nenhum dado foi alterado.");
+  if (!editingShift) return;
+  const { shift, sector, key, ref } = editingShift;
+  openShiftDelete(shift, { sector, key, ref }, { fromModal: true });
 });
 /* ---------------------------------------------------- Cancelar agenda */
 /* Diálogo pequeno por cima do "Alterar Plantão": mostra data/hora e
@@ -1256,22 +1350,34 @@ function showCancelError(show) {
   else trigger.removeAttribute("aria-invalid");
 }
 
-shiftModal.querySelector("[data-shift-cancel-schedule]").addEventListener("click", () => {
-  const name = document.querySelector("#shift-professional").value;
+/* Abre o "Cancelar agenda" para { name, key, start, end, sector, place? }
+   (do "Alterar Plantão" ou do menu do card). */
+let cancelTarget = null;
+function openCancelSchedule(target) {
+  cancelTarget = target;
+  const { name, start, end, sector } = target;
   cancelModal.querySelector("[data-cancel-schedule-of]").hidden = !name;
-  cancelModal.querySelector("[data-cancel-schedule-name]").textContent = name;
-  const start = document.querySelector("#shift-start-time").value;
-  const end = document.querySelector("#shift-end-time").value;
-  const date = shiftDate.value ? shiftDate.value.split("-").reverse().join("/") : "";
+  cancelModal.querySelector("[data-cancel-schedule-name]").textContent = name || "";
+  const date = shortShiftDate(target.key);
   cancelModal.querySelector("[data-cancel-schedule-when]").textContent =
     [date, start && end ? `${start} às ${end}` : start || end].filter(Boolean).join(" · ") || "—";
   cancelModal.querySelector("[data-cancel-schedule-place]").textContent =
-    [CANCEL_PLACE, shiftSector.value].filter(Boolean).join(" – ");
+    [target.place || CANCEL_PLACE, sector].filter(Boolean).join(" – ");
   cancelForm.reset();
   syncSelects(cancelForm);
   showCancelError(false);
   cancelModal.showModal();
   cancelReasonTrigger().focus();
+}
+
+shiftModal.querySelector("[data-shift-cancel-schedule]").addEventListener("click", () => {
+  openCancelSchedule({
+    name: document.querySelector("#shift-professional").value,
+    key: shiftDate.value,
+    start: document.querySelector("#shift-start-time").value,
+    end: document.querySelector("#shift-end-time").value,
+    sector: shiftSector.value,
+  });
 });
 cancelModal.querySelectorAll("[data-cancel-schedule-close]").forEach((button) =>
   button.addEventListener("click", () => cancelModal.close())
@@ -1286,7 +1392,7 @@ cancelForm.addEventListener("submit", (event) => {
     cancelReasonTrigger().focus();
     return;
   }
-  const name = document.querySelector("#shift-professional").value;
+  const name = cancelTarget?.name;
   cancelModal.close();
   showToast(name ? `Solicitação de cancelamento criada para ${name}.` : "Solicitação de cancelamento criada.");
 });
@@ -1644,7 +1750,7 @@ paymentsBody.addEventListener("keydown", (event) => {
 });
 paymentsBody.addEventListener("input", syncPaymentValues);
 shiftModal.querySelector("[data-shift-placeholder]").addEventListener("click", (event) => {
-  showToast(`${event.currentTarget.dataset.shiftPlaceholder} — em construção.`);
+  showToast(`${event.currentTarget.dataset.shiftPlaceholder} — em construção.`, { tone: "info" });
 });
 
 function resetShiftTabs() {
@@ -1773,7 +1879,7 @@ function applyShiftRoute() {
       /* Caminho abaixo da página que não é um modal válido: volta à página. */
       if (location.pathname.replace(/\.html$/, "").startsWith(`${shiftPageBase}/`)) {
         history.replaceState(null, "", shiftPageBase + location.search);
-        showToast("Plantão não encontrado.");
+        showToast("Plantão não encontrado.", { tone: "error" });
       }
       return;
     }
@@ -1783,7 +1889,7 @@ function applyShiftRoute() {
       const shift = shiftModalHooks.findShift(place);
       if (!shift) {
         history.replaceState(null, "", shiftPageBase + location.search);
-        showToast("Plantão não encontrado.");
+        showToast("Plantão não encontrado.", { tone: "error" });
         return;
       }
       if (shiftModal.open) shiftModal.close();
@@ -1807,3 +1913,94 @@ window.addEventListener("popstate", () => {
 /* Endereço com modal ao carregar: depois dos scripts da página (dados e
    ganchos prontos). */
 window.addEventListener("load", applyShiftRoute);
+
+/* ------------------------------------------- menu do botão direito (card)
+   As páginas chamam openShiftMenu(evento, plantão, { sector, key, ref },
+   card) no "contextmenu" dos cards. Opções:
+   - Anunciar: abre o "Alterar Plantão" na aba Anunciar;
+   - Cancelar agenda: só com "Cancelamento de agenda" ativo nas Preferências
+     (localStorage "pp-preferencias".cancelamentoAtivo) e com profissional;
+   - Apagar plantão: confirma e apaga (shiftModalHooks.remove).
+   Teclado: setas/Home/End movem, Enter abre, Esc ou Tab fecham. */
+const shiftMenu = document.querySelector("[data-shift-menu]");
+const shiftMenuItems = () => [...shiftMenu.querySelectorAll("[role='menuitem']:not([hidden])")];
+let shiftMenuTarget = null;
+
+function scheduleCancelEnabled() {
+  try {
+    return JSON.parse(localStorage.getItem("pp-preferencias") || "{}")?.cancelamentoAtivo === true;
+  } catch {
+    return false;
+  }
+}
+
+function closeShiftMenu({ restoreFocus = false } = {}) {
+  if (shiftMenu.hidden) return;
+  shiftMenu.hidden = true;
+  const card = shiftMenuTarget?.card;
+  card?.removeAttribute("data-menu-open");
+  if (restoreFocus && card?.isConnected) card.focus();
+}
+
+function openShiftMenu(event, shift, place, card) {
+  if (!shift || !place) return;
+  event?.preventDefault();
+  shiftMenuTarget = { shift, place, card };
+  shiftMenu.querySelector("[data-shift-menu-title]").textContent = shift.name || "Furo (sem profissional)";
+  shiftMenu.querySelector("[data-shift-menu-sub]").textContent = `${shortShiftDate(place.key)} · ${shift.start} às ${shift.end}`;
+  shiftMenu.querySelector("[data-shift-menu-action='cancelar']").hidden = !scheduleCancelEnabled() || !shift.name;
+
+  shiftMenuTarget.card?.setAttribute("data-menu-open", "");
+  shiftMenu.hidden = false;
+  /* Pelo mouse: no ponteiro. Pelo teclado (tecla Menu / Shift+F10): abaixo do card. */
+  const byPointer = event && (event.clientX || event.clientY);
+  const rect = card?.getBoundingClientRect();
+  let x = byPointer ? event.clientX : rect ? rect.left : 0;
+  let y = byPointer ? event.clientY : rect ? rect.bottom + 4 : 0;
+  const { width, height } = shiftMenu.getBoundingClientRect();
+  x = Math.max(8, Math.min(x, window.innerWidth - width - 8));
+  if (y + height > window.innerHeight - 8) y = Math.max(8, (byPointer ? y : rect ? rect.top - 4 : y) - height);
+  shiftMenu.style.left = `${x}px`;
+  shiftMenu.style.top = `${y}px`;
+  shiftMenuItems()[0]?.focus();
+}
+
+shiftMenu.addEventListener("click", (event) => {
+  const item = event.target.closest("[data-shift-menu-action]");
+  if (!item || !shiftMenuTarget) return;
+  const { shift, place } = shiftMenuTarget;
+  closeShiftMenu();
+  if (item.dataset.shiftMenuAction === "anunciar") openShiftEdit(shift, place, { section: "anunciar" });
+  else if (item.dataset.shiftMenuAction === "cancelar")
+    openCancelSchedule({ name: shift.name, key: place.key, start: shift.start, end: shift.end, sector: place.sector, place: shift.place });
+  else if (item.dataset.shiftMenuAction === "apagar") openShiftDelete(shift, place);
+});
+
+shiftMenu.addEventListener("keydown", (event) => {
+  const items = shiftMenuItems();
+  const index = items.indexOf(document.activeElement);
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    items[(index + step + items.length) % items.length]?.focus();
+  } else if (event.key === "Home" || event.key === "End") {
+    event.preventDefault();
+    (event.key === "Home" ? items[0] : items.at(-1))?.focus();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    closeShiftMenu({ restoreFocus: true });
+  } else if (event.key === "Tab") {
+    closeShiftMenu({ restoreFocus: true });
+  }
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!shiftMenu.hidden && !shiftMenu.contains(event.target)) closeShiftMenu();
+});
+/* Outro botão direito fora de um card fecha o menu (o do card reabre). */
+document.addEventListener("contextmenu", (event) => {
+  if (!shiftMenu.hidden && !shiftMenu.contains(event.target) && !event.defaultPrevented) closeShiftMenu();
+});
+window.addEventListener("resize", () => closeShiftMenu());
+document.addEventListener("scroll", () => closeShiftMenu(), true);
+window.addEventListener("blur", () => closeShiftMenu());

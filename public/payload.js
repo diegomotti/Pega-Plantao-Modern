@@ -5,7 +5,7 @@
    /CargaHoraria do sistema atual):
 
    - Só contam plantões com profissional (vagas abertas não somam horas).
-   - "Dividir à meia-noite": um plantão 19:00 → 07:00 soma 5 h no dia em que
+   - "Dividir à meia-noite" (só no diálogo Configurar): um plantão 19:00 → 07:00 soma 5 h no dia em que
      começa e 7 h no seguinte. Desligado, as 12 h ficam no dia do início.
    - Cor da célula: tons de âmbar (tertiary) para horas que faltam, mais
      escuro quanto mais falta; verde-claro quando a carga está completa;
@@ -26,10 +26,10 @@
   const $ = (selector) => document.querySelector(selector);
   const placeSelect = $("[data-payload-place]");
   const placeTitle = $("[data-payload-place-title]");
-  const splitToggle = $("[data-payload-split]");
   const period = $("[data-payload-period]");
   const head = $("[data-payload-head]");
   const body = $("[data-payload-body]");
+  const foot = $("[data-payload-foot]");
   const caption = $("[data-payload-caption]");
   const empty = $("[data-payload-empty]");
   const table = $("[data-payload-table]");
@@ -68,7 +68,7 @@
     return value >>> 0;
   }
 
-  /* ------------------------------------------------------ configuração */
+  /* ------------------------------------------------------ configuração Carga Horária */
   function loadAll() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
@@ -194,7 +194,6 @@
     const end = days[6];
 
     placeTitle.textContent = place;
-    splitToggle.checked = config.split;
     const sameMonth = weekStart.getMonth() === end.getMonth();
     period.textContent = sameMonth
       ? `${weekStart.getDate()} a ${end.getDate()} de ${MONTHS[end.getMonth()]} de ${end.getFullYear()}`
@@ -229,6 +228,7 @@
 
 
     body.replaceChildren();
+    foot.replaceChildren();
     empty.hidden = sectors.length > 0;
     table.hidden = sectors.length === 0;
     if (!sectors.length) return;
@@ -236,7 +236,7 @@
     const hours = hoursByDay(sectors, weekStart, config.split);
     const dayLabel = (index) => `${WEEKDAYS_LONG[index]}, ${days[index].getDate()}/${String(days[index].getMonth() + 1).padStart(2, "0")}`;
 
-    /* Total do local (soma dos setores; máximo = soma dos máximos definidos). */
+    /* Total do local, no rodapé (soma dos setores; máximo = soma dos máximos definidos). */
     const totalRow = document.createElement("tr");
     totalRow.className = "pp-payload-row pp-payload-row--total";
     const totalHead = document.createElement("th");
@@ -254,7 +254,7 @@
         true
       )
     );
-    body.append(totalRow);
+    foot.append(totalRow);
 
     sectors.forEach((sector, position) => {
       const row = document.createElement("tr");
@@ -297,22 +297,12 @@
     render();
   });
 
-  splitToggle.addEventListener("change", () => {
-    const config = configOf(place);
-    storeConfig(place, { ...config, split: splitToggle.checked });
-    render();
-  });
-
   $("[data-payload-prev]").addEventListener("click", () => {
     weekStart = addDays(weekStart, -7);
     render();
   });
   $("[data-payload-next]").addEventListener("click", () => {
     weekStart = addDays(weekStart, 7);
-    render();
-  });
-  $("[data-payload-today]").addEventListener("click", () => {
-    weekStart = startOfWeek(new Date());
     render();
   });
   $("[data-payload-print]").addEventListener("click", () => window.print());

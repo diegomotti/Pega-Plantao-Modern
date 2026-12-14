@@ -22,11 +22,11 @@
    fechamento (/financeiro/fechamento/<id>); Imprimir.
 
    Total do plantão = valor (previsto ou considerado) + bonificação +
-   produtividade + pagamentos (adiantamentos, negativos); plantão marcado
+   produtividade + pagamentos (pagamentos à vista, negativos); plantão marcado
    como pago fica com total zero.
 
    Dados de exemplo: plantões de shift-data.js; bonificação, produtividade,
-   adiantamentos, dados bancários e de faturamento são gerados de forma fixa
+   pagamentos à vista, dados bancários e de faturamento são gerados de forma fixa
    por plantão/profissional. Arquivos e fechamentos ficam no navegador
    (localStorage "pp-relatorios-arquivos" e "pp-fechamentos"). */
 
@@ -605,18 +605,18 @@ function readOptions() {
 
 function validPeriod(options) {
   if (!options.from || !options.to) {
-    showToast("Informe o início e o fim do período.");
+    showToast("Informe o início e o fim do período.", { tone: "error" });
     (options.from ? field("fim") : field("inicio")).focus();
     return false;
   }
   if (options.to < options.from) {
-    showToast("O fim do período não pode ser antes do início.");
+    showToast("O fim do período não pode ser antes do início.", { tone: "error" });
     field("fim").focus();
     return false;
   }
   const days = (dateFromKey(options.to) - dateFromKey(options.from)) / 86400000;
   if (days > MAX_DAYS) {
-    showToast("Escolha um período de até 6 meses.");
+    showToast("Escolha um período de até 6 meses.", { tone: "error" });
     field("fim").focus();
     return false;
   }
@@ -636,7 +636,7 @@ function generate() {
   closureButton.title = rows.length ? "Criar o fechamento do período gerado" : "Gere o relatório para criar o fechamento do período";
   if (!rows.length) {
     emptyState.textContent = "Nenhum plantão encontrado com esses filtros.";
-    showToast("Nenhum plantão encontrado com esses filtros.");
+    showToast("Nenhum plantão encontrado com esses filtros.", { tone: "warning" });
     return;
   }
   doc.classList.remove("pp-report-doc--stale");

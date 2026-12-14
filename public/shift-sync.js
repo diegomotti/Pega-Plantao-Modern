@@ -411,17 +411,17 @@ filtersForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const { inicio, fim } = filtersForm.elements;
   if (!sectorSelect.value) {
-    showToast("Selecione o setor da cópia.");
+    showToast("Selecione o setor da cópia.", { tone: "error" });
     filtersForm.querySelector("[data-select-trigger]")?.focus();
     return;
   }
   if (!inicio.value || !fim.value) {
-    showToast("Informe o início e o fim do período.");
+    showToast("Informe o início e o fim do período.", { tone: "error" });
     (inicio.value ? fim : inicio).focus();
     return;
   }
   if (fim.value < inicio.value) {
-    showToast("O fim do período não pode ser antes do início.");
+    showToast("O fim do período não pode ser antes do início.", { tone: "error" });
     fim.focus();
     return;
   }
@@ -437,7 +437,7 @@ filtersForm.addEventListener("submit", (event) => {
   phase = PHASE.found;
   renderReport();
   render();
-  showToast(rows.length ? "Plantões encontrados." : "Nenhum plantão encontrado no período selecionado.");
+  showToast(rows.length ? "Plantões encontrados." : "Nenhum plantão encontrado no período selecionado.", { tone: rows.length ? "success" : "warning" });
 });
 
 /* Trocar o setor depois de buscar: o resultado era de outro par, limpa. */
@@ -463,7 +463,7 @@ validateButton.addEventListener("click", async () => {
   phase = PHASE.validated;
   render();
   const errors = errorRows().length;
-  showToast(errors ? `Validação concluída: ${errors} ${errors === 1 ? "plantão com erro" : "plantões com erro"}.` : "Todos os plantões têm dados válidos.");
+  showToast(errors ? `Validação concluída: ${errors} ${errors === 1 ? "plantão com erro" : "plantões com erro"}.` : "Todos os plantões têm dados válidos.", { tone: errors ? "error" : "success" });
 });
 
 /* Confirmação */

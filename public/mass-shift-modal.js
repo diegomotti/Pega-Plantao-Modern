@@ -578,7 +578,7 @@ massForm.addEventListener("submit", (event) => {
     .filter((input) => controlState(input) !== input.dataset.initial)
     .map((input) => [input.value, input.checked]);
   if (!Object.keys(changes).length && !Object.keys(formChanges).length && !groupChanges.length) {
-    showToast("Nenhum campo foi alterado.");
+    showToast("Nenhum campo foi alterado.", { tone: "warning" });
     return;
   }
   const groupValues = massGroupInputs().map((input) => input.value);

@@ -86,6 +86,12 @@ shiftModalHooks.save = (place, data) => {
   renderWeeklySchedule();
   return saved;
 };
+/* Apagar plantão (menu do botão direito ou botão do modal). */
+shiftModalHooks.remove = (place) => {
+  ShiftData.remove(place);
+  massSelection.delete(shiftKey(place.sector, place.key, place.ref));
+  renderWeeklySchedule();
+};
 shiftModalHooks.cardFor = ({ sector, key, ref }) =>
   weeklySectors.querySelector(
     `[data-shift-edit="${ref}"][data-shift-edit-date="${key}"][data-shift-edit-sector="${CSS.escape(sector)}"]`
@@ -593,7 +599,21 @@ document.querySelector("main").addEventListener("click", (event) => {
     return;
   }
   const button = event.target.closest("[data-weekly-placeholder]");
-  if (button) showToast(`${button.dataset.weeklyPlaceholder} — em construção.`);
+  if (button) showToast(`${button.dataset.weeklyPlaceholder} — em construção.`, { tone: "info" });
+});
+
+/* Botão direito no card: menu Anunciar / Cancelar agenda / Apagar plantão
+   (shift-modal.js). Na edição em massa fica o menu normal do navegador. */
+document.querySelector("main").addEventListener("contextmenu", (event) => {
+  if (!(event.target instanceof Element) || massEdit) return;
+  const card = event.target.closest("[data-shift-edit]");
+  if (!(card instanceof HTMLElement)) return;
+  hideShiftPreview();
+  openShiftMenu(event, shiftForCard(card), {
+    sector: card.dataset.shiftEditSector,
+    key: card.dataset.shiftEditDate,
+    ref: card.dataset.shiftEdit,
+  }, card);
 });
 
 /* Setores e profissionais das listas: os mesmos da mensal e da busca

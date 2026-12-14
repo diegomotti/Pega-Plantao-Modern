@@ -369,12 +369,12 @@ filtersForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const { inicio, fim } = filtersForm.elements;
   if (!inicio.value || !fim.value) {
-    showToast("Informe o início e o fim do período.");
+    showToast("Informe o início e o fim do período.", { tone: "error" });
     (inicio.value ? fim : inicio).focus();
     return;
   }
   if (fim.value < inicio.value) {
-    showToast("O fim do período não pode ser antes do início.");
+    showToast("O fim do período não pode ser antes do início.", { tone: "error" });
     fim.focus();
     return;
   }
@@ -421,7 +421,7 @@ pagination.addEventListener("keydown", (event) => {
   event.preventDefault();
   const number = Number(input.value);
   if (Number.isInteger(number) && number >= 1 && number <= pageCount()) goToPage(number);
-  else showToast(`Digite uma página de 1 a ${pageCount()}.`);
+  else showToast(`Digite uma página de 1 a ${pageCount()}.`, { tone: "error" });
 });
 
 function goToPage(number) {
@@ -505,7 +505,7 @@ function fillModal(item) {
 function openJustification(id, { push = true } = {}) {
   const item = itemById(id);
   if (!item) {
-    showToast("Justificativa não encontrada.");
+    showToast("Justificativa não encontrada.", { tone: "error" });
     return;
   }
   openId = id;
@@ -553,7 +553,7 @@ decideButtons.forEach((button) =>
       const fields = ["entrada-data", "entrada-hora", "saida-data", "saida-hora"].map((name) => form[name]);
       const missing = fields.find((input) => !input.value);
       if (missing) {
-        showToast("Informe a data e o horário de entrada e de saída.");
+        showToast("Informe a data e o horário de entrada e de saída.", { tone: "error" });
         missing.focus();
         return;
       }
@@ -562,7 +562,7 @@ decideButtons.forEach((button) =>
         out: { date: form["saida-data"].value, time: form["saida-hora"].value },
       };
       if (momentKey(approved.out) <= momentKey(approved.in)) {
-        showToast("A saída precisa ser depois da entrada.");
+        showToast("A saída precisa ser depois da entrada.", { tone: "error" });
         form["saida-hora"].focus();
         return;
       }

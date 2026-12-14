@@ -77,7 +77,7 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(closures));
     } catch {
-      toast("Não foi possível salvar o fechamento neste navegador.");
+      toast("Não foi possível salvar o fechamento neste navegador.", { tone: "error" });
     }
   };
   closures.forEach((item) => {
@@ -145,7 +145,7 @@
   function openUpload(scope) {
     const pending = scope.flatMap((item) => item.remessas.filter((remessa) => remessa.status === "novo").map((remessa) => ({ item, remessa })));
     if (!pending.length) {
-      toast("Não há remessa aguardando retorno. Crie uma remessa no fechamento antes de enviar o retorno do banco.");
+      toast("Não há remessa aguardando retorno. Crie uma remessa no fechamento antes de enviar o retorno do banco.", { tone: "warning" });
       return;
     }
     uploadForm.reset();
@@ -213,7 +213,8 @@
     const retorno = applyRetorno(item, remessa, file.name);
     toast(
       `Retorno processado: ${money(retorno.total)} baixado para ${retorno.paidCount} ${retorno.paidCount === 1 ? "profissional" : "profissionais"}` +
-        (retorno.errorCount ? `; ${retorno.errorCount} com erro no pagamento.` : ".")
+        (retorno.errorCount ? `; ${retorno.errorCount} com erro no pagamento.` : "."),
+      { tone: retorno.errorCount ? "warning" : "success" }
     );
     afterUpload(item);
   });
@@ -302,7 +303,7 @@
   if (!closure) {
     listSection.hidden = false;
     document.title = "Financeiro | Fechamentos | Pega Plantão";
-    if (id) toast("Fechamento não encontrado neste navegador.");
+    if (id) toast("Fechamento não encontrado neste navegador.", { tone: "error" });
     const filters = document.querySelector("[data-closure-filters]");
     const body = document.querySelector("[data-closure-list-body]");
     const empty = document.querySelector("[data-closure-list-empty]");
@@ -561,7 +562,7 @@
       .slice(0, 3)
       .map((person) => person.name)
       .join(", ");
-    toast(`${missing.length} ${missing.length === 1 ? "profissional sem conta" : "profissionais sem conta"} para pagamento: ${names}${missing.length > 3 ? "…" : ""}`);
+    toast(`${missing.length} ${missing.length === 1 ? "profissional sem conta" : "profissionais sem conta"} para pagamento: ${names}${missing.length > 3 ? "…" : ""}`, { tone: "error" });
     body.querySelector(".pp-closure-row--alert")?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
@@ -587,7 +588,7 @@
     const text = accountOf(person);
     if (!text) return;
     const ok = await copyText(text);
-    toast(ok ? `Dados bancários de ${person.name} copiados.` : "Não foi possível copiar. Selecione o texto no tooltip.");
+    toast(ok ? `Dados bancários de ${person.name} copiados.` : "Não foi possível copiar. Selecione o texto no tooltip.", { tone: ok ? "success" : "error" });
     if (ok) {
       button.classList.add("pp-closure-copy--done");
       window.setTimeout(() => button.classList.remove("pp-closure-copy--done"), 1500);

@@ -430,12 +430,12 @@ filtersForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const { inicio, fim } = filtersForm.elements;
   if (!inicio.value || !fim.value) {
-    showToast("Informe o início e o fim do período.");
+    showToast("Informe o início e o fim do período.", { tone: "error" });
     (inicio.value ? fim : inicio).focus();
     return;
   }
   if (fim.value < inicio.value) {
-    showToast("O fim do período não pode ser antes do início.");
+    showToast("O fim do período não pode ser antes do início.", { tone: "error" });
     fim.focus();
     return;
   }
@@ -482,7 +482,7 @@ pagination.addEventListener("keydown", (event) => {
   event.preventDefault();
   const number = Number(input.value);
   if (Number.isInteger(number) && number >= 1 && number <= pageCount()) goToPage(number);
-  else showToast(`Digite uma página de 1 a ${pageCount()}.`);
+  else showToast(`Digite uma página de 1 a ${pageCount()}.`, { tone: "error" });
 });
 
 function goToPage(number) {
@@ -543,7 +543,7 @@ function fillModal(item) {
 function openCancellation(id, { push = true } = {}) {
   const item = itemById(id);
   if (!item) {
-    showToast("Cancelamento não encontrado.");
+    showToast("Cancelamento não encontrado.", { tone: "error" });
     return;
   }
   openId = id;
@@ -591,12 +591,12 @@ field("[data-cancel-complete]").addEventListener("click", () => {
   const slots = count(form.slots);
   const patients = count(form.pacientes);
   if (slots === null || patients === null) {
-    showToast("Use números inteiros a partir de 0.");
+    showToast("Use números inteiros a partir de 0.", { tone: "error" });
     (slots === null ? form.slots : form.pacientes).focus();
     return;
   }
   if (!form.reposicao.value) {
-    showToast("Informe se o plantão precisa de reposição.");
+    showToast("Informe se o plantão precisa de reposição.", { tone: "error" });
     form.reposicao.focus();
     return;
   }

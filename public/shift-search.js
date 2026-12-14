@@ -304,12 +304,12 @@ filtersForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const { inicio, fim } = filtersForm.elements;
   if (!inicio.value || !fim.value) {
-    showToast("Informe o início e o fim do período.");
+    showToast("Informe o início e o fim do período.", { tone: "error" });
     (inicio.value ? fim : inicio).focus();
     return;
   }
   if (fim.value < inicio.value) {
-    showToast("O fim do período não pode ser antes do início.");
+    showToast("O fim do período não pode ser antes do início.", { tone: "error" });
     fim.focus();
     return;
   }
@@ -389,7 +389,7 @@ pagination.addEventListener("keydown", (event) => {
   event.preventDefault();
   const number = Number(input.value);
   if (Number.isInteger(number) && number >= 1 && number <= pageCount()) goToPage(number);
-  else showToast(`Digite uma página de 1 a ${pageCount()}.`);
+  else showToast(`Digite uma página de 1 a ${pageCount()}.`, { tone: "error" });
 });
 
 function goToPage(number) {
@@ -425,6 +425,16 @@ shiftModalHooks.save = ({ ref }, data) => {
   return { sector: saved.sector, key: saved.key, ref: searchId(saved) };
 };
 
+/* Apagar plantão (botão do "Alterar Plantão"). */
+shiftModalHooks.remove = ({ ref }) => {
+  const shift = shiftById(ref);
+  if (!shift) return;
+  ShiftData.remove(dataPlace(shift));
+  results = results.filter((item) => item.id !== shift.id);
+  selection.delete(shift.id);
+  loadShifts();
+  refresh();
+};
 shiftModalHooks.cardFor = ({ ref }) => tableBody.querySelector(`[data-search-open="${CSS.escape(ref)}"]`);
 /* Endereço /escala/busca/plantao/<id>. */
 shiftModalHooks.routeFor = ({ ref }) => ["plantao", ref];
@@ -503,7 +513,8 @@ confirmModal.querySelector("[data-search-confirm-form]").addEventListener("submi
     const skipped = items.length - payable.length;
     showToast(
       `${payable.length} ${payable.length === 1 ? "plantão marcado" : "plantões marcados"} como pago${payable.length === 1 ? "" : "s"}.` +
-        (skipped ? ` ${skipped} sem profissional ficaram de fora.` : "")
+        (skipped ? ` ${skipped} sem profissional ficaram de fora.` : ""),
+      { tone: skipped ? "warning" : "success" }
     );
   } else if (confirmAction === "delete") {
     items.forEach((shift) => ShiftData.remove(dataPlace(shift)));
