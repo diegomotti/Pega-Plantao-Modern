@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Painel | Carga horária | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Painel"},{"label":"Carga horária"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Carga horária (atual: alpha.pegaplantao.com.br/CargaHoraria): horas
+             escaladas por setor e dia da semana, comparadas com a carga máxima
+             configurada para cada setor × dia. Os plantões vêm de shift-data.js
+             (os mesmos da Semanal, Mensal e Busca); só contam plantões com
+             profissional. Lógica em /payload.js. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Carga horária">
+
+          <!-- Barra: local à esquerda; período, meia-noite e ações à direita. -->
+          <div class="pp-payload-bar" data-payload-bar>
+            <div class="min-w-0">
+              <h1 class="pp-weekly-place-title truncate" data-payload-place-title>HMPP - Hospital e Maternidade Pega Plantão</h1>
+              <p class="text-xs text-muted">Horas escaladas por setor, comparadas com a carga máxima de cada dia.</p>
+            </div>
+
+            <div class="pp-payload-controls">
+              <div class="relative">
+                <label for="payload-place" class="pp-select-label">Local</label>
+                <select id="payload-place" name="place" class="pp-select w-80" data-payload-place></select>
+              </div>
+
+              <label class="pp-check-field pp-payload-split" title="Plantões que passam da meia-noite contam as horas em cada dia em que acontecem">
+                <span class="pp-check"><input type="checkbox" class="sr-only" data-payload-split /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                Dividir à meia-noite (0:00h)
+              </label>
+
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" aria-haspopup="dialog" aria-controls="payload-config-modal" data-payload-config-open>
+                <pp-icon type="documents" name="settings" class="size-5" aria-hidden="true"></pp-icon>Configurar
+              </button>
+              <button type="button" class="pp-btn pp-btn--outline pp-btn--icon" aria-label="Imprimir" title="Imprimir" data-payload-print>
+                <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5" aria-hidden="true"></pp-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel: semana + mapa de calor (setores × dias). -->
+          <section class="pp-payload-panel" aria-labelledby="payload-period">
+            <div class="pp-payload-week">
+              <button type="button" class="pp-weekly-arrow" aria-label="Semana anterior" title="Semana anterior" data-payload-prev>
+                <pp-icon type="ui" name="chevronRight" class="size-5 rotate-180" aria-hidden="true"></pp-icon>
+              </button>
+              <h2 id="payload-period" class="pp-payload-week__title" aria-live="polite" data-payload-period></h2>
+              <button type="button" class="pp-weekly-arrow" aria-label="Próxima semana" title="Próxima semana" data-payload-next>
+                <pp-icon type="ui" name="chevronRight" class="size-5" aria-hidden="true"></pp-icon>
+              </button>
+              <button type="button" class="pp-btn pp-btn--text py-1.5" data-payload-today>Hoje</button>
+
+              <!-- Legenda das cores -->
+              <ul class="pp-payload-legend" aria-label="Legenda">
+                <li><span class="pp-payload-swatch pp-payload-swatch--low" aria-hidden="true"></span>Horas a preencher (mais escuro = mais horas faltando)</li>
+                <li><span class="pp-payload-swatch pp-payload-swatch--full" aria-hidden="true"></span>Carga completa</li>
+                <li><span class="pp-payload-swatch pp-payload-swatch--over" aria-hidden="true"></span>Acima da carga máxima</li>
+              </ul>
+            </div>
+
+            <div class="pp-payload-scroll scrollbar-slim" tabindex="0" aria-label="Carga horária da semana, role para ver todos os dias">
+              <table class="pp-payload-table" data-payload-table>
+                <caption class="sr-only" data-payload-caption></caption>
+                <thead>
+                  <tr data-payload-head></tr>
+                </thead>
+                <tbody data-payload-body></tbody>
+              </table>
+            </div>
+            <p class="pp-payload-empty" data-payload-empty hidden>Nenhum setor neste local.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Configurar carga horária: carga máxima (horas) por setor × dia e a
+         divisão à meia-noite. Em branco = sem limite. Salvo por local no
+         navegador (localStorage "pp-carga-horaria"). -->
+    <dialog id="payload-config-modal" class="pp-modal pp-payload-modal" aria-labelledby="payload-config-title" aria-describedby="payload-config-desc">
+      <form class="pp-modal__layout" novalidate data-payload-config-form>
+        <div class="pp-modal__header">
+          <h2 id="payload-config-title" class="pp-confirm-modal__title font-red-hat-display">
+            <pp-icon type="sidebarDashboard" name="hours" class="size-8" aria-hidden="true"></pp-icon>Configurar carga horária
+          </h2>
+          <button type="button" class="pp-modal__close focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500" aria-label="Fechar" data-payload-config-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-payload-modal__body scrollbar-slim">
+          <div class="pp-payload-modal__intro">
+            <p id="payload-config-desc">
+              Carga máxima, em horas, de cada setor de <strong class="text-ink" data-payload-config-place></strong> em cada dia da semana.
+              Deixe em branco para não ter limite.
+            </p>
+            <label class="pp-check-field">
+              <span class="pp-check"><input type="checkbox" name="split" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+              Dividir a carga horária à meia-noite (0:00h)
+            </label>
+          </div>
+
+          <table class="pp-payload-config">
+            <thead>
+              <tr data-payload-config-head></tr>
+            </thead>
+            <tbody data-payload-config-body></tbody>
+          </table>
+        </div>
+
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-payload-config-close>Cancelar</button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-5"></pp-icon>Salvar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/payload.js"></script>
+  </body>
+</html>

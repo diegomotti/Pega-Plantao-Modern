@@ -3433,6 +3433,285 @@
     }
   }
 
+  /* ------------------------------------------ Painel › Carga horária */
+  /* painel/carga-horaria.html + payload.js. Padrão novo (sem componente no
+     Lumen): mapa de calor setor × dia. Cores da paleta: âmbar (tertiary)
+     para horas a preencher, verde para carga completa, vermelho acima do
+     máximo; texto escuro de cada família (contraste ≥ 4.5:1). */
+  .pp-payload-bar {
+    @apply relative z-10 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-3 py-2;
+  }
+
+  .pp-payload-controls {
+    @apply flex flex-wrap items-center gap-2.5;
+  }
+
+  /* O seletor aprimorado (app.js) cria o botão com a largura padrão (w-40):
+     o nome do local precisa de mais espaço. */
+  .pp-payload-controls [data-select] .pp-select {
+    @apply w-80;
+  }
+
+  .pp-payload-split {
+    @apply h-9 rounded-lg border border-gray-100 bg-white px-3 text-sm text-ink;
+  }
+
+  .pp-payload-panel {
+    @apply mt-3 flex min-h-0 flex-col rounded-2xl border border-gray-100 bg-white p-3 text-ink;
+  }
+
+  .pp-payload-week {
+    @apply flex flex-wrap items-center gap-2 px-2 pb-3;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-payload-week__title {
+    @apply min-w-60 text-center text-base font-medium;
+  }
+
+  .pp-payload-legend {
+    @apply ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted;
+  }
+
+  .pp-payload-legend li {
+    @apply flex items-center gap-1.5;
+  }
+
+  .pp-payload-swatch {
+    @apply inline-block size-3.5 rounded-sm border;
+  }
+
+  .pp-payload-swatch--low {
+    @apply border-tertiary-300;
+    background-image: linear-gradient(90deg, var(--pp-palette-tertiary-50), var(--pp-palette-tertiary-300));
+  }
+
+  .pp-payload-swatch--full {
+    @apply border-green-300 bg-green-50;
+  }
+
+  .pp-payload-swatch--over {
+    @apply border-red-300 bg-red-50;
+  }
+
+  .pp-payload-scroll {
+    @apply min-h-0 overflow-auto rounded-xl border border-gray-100;
+  }
+
+  .pp-payload-table {
+    @apply w-full min-w-225 border-separate border-spacing-0 text-sm text-ink;
+  }
+
+  /* Cabeçalho preso no topo; coluna do setor presa à esquerda. */
+  .pp-payload-table thead th {
+    @apply sticky top-0 z-2 border-b border-gray-100 bg-white px-2 py-2.5 font-normal;
+  }
+
+  .pp-payload-table th[scope="row"],
+  .pp-payload-table__sector {
+    @apply sticky left-0 z-1 w-64 max-w-64 truncate border-r border-gray-100 bg-white px-4 text-left font-medium;
+  }
+
+  .pp-payload-table thead .pp-payload-table__sector {
+    @apply z-3 text-xs tracking-wide text-muted uppercase;
+  }
+
+  .pp-payload-day {
+    @apply text-center;
+  }
+
+  .pp-payload-day__number {
+    @apply block text-lg leading-5 text-gray-800;
+  }
+
+  .pp-payload-day small {
+    @apply text-pp-2xs leading-2.75 text-gray-500 uppercase;
+  }
+
+  .pp-payload-day--week {
+    @apply border-l border-gray-100;
+  }
+
+  .pp-payload-day--week .pp-payload-day__number {
+    @apply text-sm leading-5 font-medium;
+  }
+
+  .pp-payload-day--today :is(.pp-payload-day__number, small) {
+    @apply text-primary-500;
+  }
+
+  .pp-payload-row > * {
+    @apply border-b border-gray-100;
+  }
+
+  .pp-payload-row:last-child > * {
+    @apply border-b-0;
+  }
+
+  .pp-payload-row th {
+    @apply h-13;
+  }
+
+  .pp-payload-row__index {
+    @apply mr-1.5 text-muted tabular-nums;
+  }
+
+  /* Total do local: destacado e separado dos setores. */
+  .pp-payload-row--total > * {
+    @apply border-b-2 border-b-primary-100 font-semibold;
+  }
+
+  .pp-payload-row--total th {
+    @apply bg-cyan-50;
+  }
+
+  /* Célula: horas / máximo e uma barra de preenchimento embaixo. */
+  .pp-payload-cell {
+    @apply relative h-13 min-w-24 px-2 text-center whitespace-nowrap tabular-nums;
+  }
+
+  .pp-payload-cell__value {
+    @apply text-base;
+  }
+
+  .pp-payload-cell__max {
+    @apply ml-1 text-xs text-muted;
+  }
+
+  .pp-payload-cell__bar {
+    @apply absolute inset-x-3 bottom-1.5 h-1 overflow-hidden rounded-full bg-black/5;
+  }
+
+  .pp-payload-cell__bar::after {
+    @apply absolute inset-y-0 left-0 rounded-full content-[''];
+    width: var(--pp-payload-fill, 0%);
+    background-color: currentColor;
+    opacity: 0.55;
+  }
+
+  .pp-payload-cell--none {
+    @apply text-gray-700;
+  }
+
+  .pp-payload-cell--low-1 {
+    @apply bg-tertiary-50 text-tertiary-900;
+  }
+
+  .pp-payload-cell--low-2 {
+    @apply bg-tertiary-100 text-tertiary-900;
+  }
+
+  .pp-payload-cell--low-3 {
+    @apply bg-tertiary-200 text-tertiary-900;
+  }
+
+  .pp-payload-cell--low-4 {
+    @apply bg-tertiary-300 text-tertiary-900;
+  }
+
+  .pp-payload-cell--full {
+    @apply bg-green-50 text-green-800;
+  }
+
+  .pp-payload-cell--over {
+    @apply bg-red-50 text-red-700;
+    box-shadow: inset 0 0 0 1px var(--pp-palette-red-300);
+  }
+
+  :is(.pp-payload-cell--low-1, .pp-payload-cell--low-2, .pp-payload-cell--low-3, .pp-payload-cell--low-4, .pp-payload-cell--full, .pp-payload-cell--over) .pp-payload-cell__max {
+    color: inherit;
+    opacity: 0.8;
+  }
+
+  /* Coluna da semana: separada dos dias. */
+  .pp-payload-row > td:last-child {
+    @apply border-l border-l-gray-100;
+  }
+
+  /* Hoje: contorno cyan-300 na coluna inteira (como na Escala Semanal). */
+  .pp-payload-cell--today {
+    box-shadow:
+      inset 1px 0 0 var(--pp-palette-cyan-300),
+      inset -1px 0 0 var(--pp-palette-cyan-300);
+  }
+
+  .pp-payload-cell--today.pp-payload-cell--over {
+    box-shadow: inset 0 0 0 1px var(--pp-palette-red-300);
+  }
+
+  .pp-payload-empty {
+    @apply px-2 py-6 text-sm;
+  }
+
+  /* Configurar: tabela setor × dia com campos numéricos. */
+  /* fit-content: com height auto o <dialog> (fixo, inset 0) ocupa a tela. */
+  .pp-modal.pp-payload-modal {
+    @apply max-w-220;
+    height: fit-content;
+  }
+
+  .pp-payload-modal__body {
+    @apply flex min-h-0 flex-1 flex-col gap-5 overflow-auto bg-white px-6 py-6 text-sm text-muted;
+  }
+
+  .pp-payload-modal__intro {
+    @apply flex flex-col gap-3 leading-5;
+  }
+
+  .pp-payload-config {
+    @apply w-full border-separate border-spacing-y-1 text-sm text-ink;
+  }
+
+  .pp-payload-config thead th {
+    @apply px-1 pb-1 text-center text-xs font-medium tracking-wide text-muted uppercase;
+  }
+
+  .pp-payload-config thead th:first-child {
+    @apply text-left;
+  }
+
+  .pp-payload-config th[scope="row"] {
+    @apply max-w-48 truncate pr-3 text-left font-medium;
+  }
+
+  .pp-payload-config td {
+    @apply px-1;
+  }
+
+  .pp-payload-config__input {
+    @apply w-16 px-2 text-center tabular-nums;
+  }
+
+  .pp-payload-config__input[aria-invalid] {
+    @apply border-red-500;
+  }
+
+  .pp-payload-config__fill {
+    @apply h-9 px-2 text-xs whitespace-nowrap;
+  }
+
+  @media print {
+    body:has(.pp-payload-panel) :is(.pp-payload-controls, .pp-payload-week .pp-weekly-arrow, [data-payload-today]) {
+      display: none !important;
+    }
+
+    body:has(.pp-payload-panel) :is(main, .pp-payload-panel, .pp-payload-scroll) {
+      overflow: visible;
+      height: auto;
+      max-height: none;
+    }
+
+    body:has(.pp-payload-panel) .pp-payload-panel {
+      @apply border-0 p-0;
+    }
+
+    .pp-payload-table {
+      @apply min-w-0;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
     @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-base leading-5 text-nav transition-colors hover:text-primary-500;
