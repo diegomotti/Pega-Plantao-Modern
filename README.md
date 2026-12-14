@@ -220,6 +220,37 @@ Semanal, Mensal e Busca usam os mesmos dados de exemplo, de
   e continuam depois de recarregar. Para voltar aos dados originais, rode
   `ShiftData.reset()` no console do navegador.
 
+### Painel › Carga horária
+
+`public/painel/carga-horaria.html` + `public/payload.js` recriam a tela de
+carga horária atual (`/CargaHoraria`): horas escaladas por setor e dia,
+comparadas com a carga máxima de cada setor em cada dia da semana.
+
+- **Barra**: nome do local, seletor **Local** (lembrado em `localStorage`,
+  `pp-carga-horaria-local`), **Dividir à meia-noite (0:00h)**, **Configurar**
+  e **Imprimir**.
+- **Semana** de segunda a domingo (como a Escala Semanal deste projeto; o
+  sistema atual vai de domingo a sábado), com setas, **Hoje** e as setas ←/→
+  do teclado. A coluna de hoje tem o contorno `cyan-300` da semanal.
+- **Mapa de calor**: linha **Total do local** e uma linha por setor, cada
+  dia com "horas / máximo" e uma barra de preenchimento; a coluna **Semana**
+  soma os dias. Só contam plantões com profissional, lidos de
+  `shift-data.js` (os mesmos da Semanal, Mensal e Busca; alterações feitas
+  lá aparecem aqui). Com **Dividir à meia-noite**, um 19:00 → 07:00 soma 5 h
+  num dia e 7 h no seguinte (inclusive o domingo da semana anterior).
+- **Cores** (no lugar da transparência do sistema atual): quatro tons de
+  âmbar (`tertiary-50` → `tertiary-300`) para horas a preencher, mais escuro
+  quanto mais falta; `green-50` para carga completa; `red-50` com contorno
+  `red-300` acima do máximo; sem máximo, a célula fica neutra. Legenda no
+  topo do painel; cada célula explica o valor no `title` e para leitores de
+  tela.
+- **Configurar** (`#payload-config-modal`): tabela setor × dia com a carga
+  máxima em horas (em branco = sem limite), **Repetir segunda** por setor e a
+  opção de dividir à meia-noite. Salvo por local em `localStorage`
+  (`pp-carga-horaria`); na primeira visita os máximos são de exemplo.
+
+Padrão novo (sem componente no Lumen): mapa de calor (`.pp-payload-*`).
+
 ### Escala › Busca
 
 `public/escala/busca.html` + `public/shift-search.js` recriam a busca de
