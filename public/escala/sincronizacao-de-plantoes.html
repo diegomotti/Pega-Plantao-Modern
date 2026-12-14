@@ -28,13 +28,13 @@
              (Novo / Atualizado / Excluído / Sem alteração), valida e sincroniza
              os válidos. Mesma estrutura da Busca e das Justificativas: filtros em
              cima, lista embaixo; aqui os passos Buscar → Validar → Sincronizar. -->
-        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Sincronização de plantões">
-          <div class="pp-search-bar">
+        <main class="pp-search-scroller flex min-h-0 min-w-0 flex-1 flex-col px-4 lg:pr-7 lg:pl-7" aria-label="Sincronização de plantões" data-sync-scroller>
+          <!-- <div class="pp-search-bar">
             <h1 class="pp-search-title">Sincronização de plantões</h1>
             <a class="pp-sync-help" href="https://ajuda.pegaplantao.com.br/nao-publicados/importacao-de-plantoes?preview=true" target="_blank" rel="noopener">
               <pp-icon type="topbar" name="helpDesk" class="size-5" aria-hidden="true"></pp-icon>Central de ajuda<span class="sr-only"> (abre em nova aba)</span>
             </a>
-          </div>
+          </div> -->
 
           <!-- Filtros: setor da cópia (cada um já está ligado ao seu original) e período. -->
           <form class="pp-search-filters" aria-label="Setor e período da sincronização" data-sync-filters novalidate>
@@ -68,7 +68,9 @@
           </section>
 
           <!-- Resultado da busca -->
-          <section class="pp-search-results" aria-labelledby="sync-result-title" data-sync-result hidden>
+          <!-- A página rola inteira (como no Fechamento): a tabela não tem rolagem
+               própria e o cabeçalho dela fica fixo no topo ao rolar. -->
+          <section class="pp-search-results pp-search-results--page" aria-labelledby="sync-result-title" data-sync-result hidden>
             <!-- Original → Cópia, passos e ações. -->
             <div class="pp-sync-head">
               <div class="pp-sync-pair" aria-label="Setores da sincronização">

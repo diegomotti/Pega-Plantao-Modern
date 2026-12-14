@@ -28,10 +28,9 @@
              como concluído. Mesma estrutura das Justificativas de horário, com
              as abas Pendentes / Concluídos. Clicar numa linha abre o cancelamento. -->
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Cancelamentos de agenda">
-          <div class="pp-search-bar">
+          <!-- <div class="pp-search-bar">
             <h1 class="pp-search-title">Cancelamentos de agenda</h1>
-            <nav class="pp-pagination" aria-label="Páginas do resultado" data-cancel-pagination></nav>
-          </div>
+          </div> -->
 
           <!-- Filtros: período (data do plantão), setores, profissionais e motivo. -->
           <form class="pp-search-filters" aria-label="Filtros dos cancelamentos" data-cancel-filters novalidate>
@@ -70,15 +69,23 @@
             </div>
 
             <div id="cancel-panel" role="tabpanel" aria-labelledby="cancel-tab-pendente" class="flex min-h-0 flex-1 flex-col" data-cancel-panel>
+              <!-- À esquerda o resumo e a ação em massa; à direita a paginação e imprimir. -->
               <div class="pp-search-toolbar">
-                <p class="pp-search-summary" aria-live="polite" data-cancel-summary></p>
-                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os cancelamentos selecionados">
-                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-cancel-complete-selected disabled>
-                    <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Marcar como concluído
-                  </button>
-                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-cancel-print>
-                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
-                  </button>
+                <div class="pp-search-toolbar__lead">
+                  <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os cancelamentos selecionados">
+                    <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-cancel-complete-selected disabled>
+                      <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Marcar como concluído
+                    </button>
+                  </div>
+                  <p class="pp-search-summary" aria-live="polite" data-cancel-summary></p>
+                </div>
+                <div class="pp-search-toolbar__end">
+                  <nav class="pp-pagination" aria-label="Páginas do resultado" data-cancel-pagination></nav>
+                  <div class="pp-search-toolbar__actions">
+                    <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-cancel-print>
+                      <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                    </button>
+                  </div>
                 </div>
               </div>
 

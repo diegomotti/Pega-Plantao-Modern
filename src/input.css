@@ -129,6 +129,12 @@
 }
 
 @layer base {
+  /* Barra de rolagem fina em todas as páginas. */
+  html,
+  * {
+    scrollbar-width: thin;
+  }
+
   /* -------------------------------------------------------------- Temas
      Menu da conta › Temas (public/components/app-shell.js + app.js). O tema
      é o atributo data-pp-theme do <html>; sem atributo vale o Padrão. Também
@@ -1169,7 +1175,7 @@
   /* Filtros e barra do resultado ficam fixos; só a lista
      ([data-search-scroll]) rola, com o cabeçalho da tabela preso no topo. */
   .pp-search-filters {
-    @apply mt-4 flex shrink-0 flex-col gap-5 rounded-2xl border border-gray-100 bg-white px-4 pt-6 pb-4;
+    @apply mt-3 flex shrink-0 flex-col gap-5 rounded-2xl border border-gray-100 bg-white px-4 pt-6 pb-4;
   }
 
   .pp-search-filters__row {
@@ -1219,12 +1225,70 @@
     @apply mt-5 mb-6 flex min-h-0 flex-1 flex-col;
   }
 
+  /* Página que rola inteira (Sincronização de plantões, como o Fechamento):
+     o resultado tem a altura do conteúdo, a tabela não rola sozinha e o
+     cabeçalho dela (th sticky) fica fixo no topo da página ao rolar. */
+  .pp-search-scroller {
+    @apply overflow-y-auto;
+  }
+
+  .pp-search-results.pp-search-results--page {
+    @apply flex-none;
+  }
+
+  .pp-search-results--page .pp-search-panel {
+    @apply overflow-clip;
+  }
+
   .pp-search-toolbar {
     @apply mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-3;
   }
 
   .pp-search-toolbar__actions {
     @apply flex flex-wrap items-center gap-2;
+  }
+
+  /* Resumo + ações em massa (esquerda) e paginação + imprimir (direita). */
+  /* A partir de lg tudo numa linha: se faltar espaço, é o texto do resumo
+     que quebra em duas linhas (botões e paginação não encolhem). */
+  .pp-search-toolbar:has(> .pp-search-toolbar__lead) {
+    @apply lg:flex-nowrap;
+  }
+
+  .pp-search-toolbar__lead {
+    @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap;
+  }
+
+  .pp-search-toolbar__lead > .pp-search-summary {
+    @apply min-w-0;
+  }
+
+  /* Ao quebrar, "1 selecionado" e "Limpar seleção" não se partem. */
+  .pp-search-summary__selected,
+  .pp-search-summary__clear {
+    @apply whitespace-nowrap;
+  }
+
+  .pp-search-toolbar__lead > .pp-search-toolbar__actions {
+    @apply shrink-0 lg:flex-nowrap;
+  }
+
+  .pp-search-toolbar__end {
+    @apply ml-auto flex shrink-0 flex-wrap items-center justify-end gap-3 lg:flex-nowrap;
+  }
+
+  /* Na barra, Anterior/Próximo só com a seta (o nome fica no aria-label),
+     para caber numa linha em 1366. */
+  .pp-search-toolbar__end .pp-pagination__nav {
+    @apply gap-0 px-1.5 text-[0px];
+  }
+
+  .pp-search-toolbar__end .pp-pagination__jump {
+    @apply ml-1.5;
+  }
+
+  .pp-pagination__jump[hidden] {
+    @apply hidden;
   }
 
   .pp-search-summary {
@@ -1800,12 +1864,16 @@
   }
 
   /* Original → Cópia */
+  /* Duas colunas a partir de xl: setores à esquerda, etapas à direita.
+     Abaixo disso, as etapas descem para uma linha própria. */
   .pp-sync-head {
-    @apply mb-4 flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-100 bg-white px-4 py-3;
+    @apply mb-4 grid shrink-0 items-center gap-x-6 gap-y-3 rounded-xl border border-gray-100 bg-white px-4 py-3 xl:grid-cols-[minmax(0,1fr)_auto];
   }
 
+  /* Original e Cópia dividem a coluna ao meio; nomes longos quebram em
+     até duas linhas (o nome inteiro fica no title). */
   .pp-sync-pair {
-    @apply flex min-w-0 flex-wrap items-center gap-3;
+    @apply grid min-w-0 max-w-190 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3;
   }
 
   .pp-sync-pair__item {
@@ -1817,7 +1885,7 @@
   }
 
   .pp-sync-pair__name {
-    @apply block truncate text-sm font-semibold text-ink;
+    @apply line-clamp-2 text-sm leading-4.5 font-semibold text-ink;
   }
 
   .pp-sync-badge {
@@ -3722,11 +3790,11 @@
   /* À esquerda do gatilho (botões de Opções no fim das linhas): centrado
      na vertical, seta à direita; abre também com o foco do teclado. */
   .pp-tooltip--left .pp-tooltip__bubble {
-    @apply top-1/2 right-[calc(100%+10px)] left-auto -translate-x-0 -translate-y-1/2 whitespace-nowrap;
+    @apply top-1/2 right-[calc(100%+10px)] left-auto translate-x-0 -translate-y-1/2 whitespace-nowrap;
   }
 
   .pp-tooltip--left .pp-tooltip__bubble::before {
-    @apply top-1/2 -right-1 left-auto -translate-x-0 -translate-y-1/2;
+    @apply top-1/2 -right-1 left-auto translate-x-0 -translate-y-1/2;
   }
 
   .pp-tooltip--left .pp-tooltip__bubble::after {
@@ -4595,7 +4663,7 @@
   }
 
   .pp-closure-preview__grid dd {
-    @apply font-medium break-words;
+    @apply font-medium wrap-break-word;
   }
 
   .pp-closure-preview__table {
@@ -4612,7 +4680,7 @@
 
   /* Upload de retorno: área do arquivo. */
   .pp-closure-file {
-    @apply flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-gray-300 px-4 py-6 text-ink transition-colors hover:bg-gray-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-500;
+    @apply flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-gray-300 px-4 py-6 text-ink transition-colors hover:bg-gray-50 has-focus-visible:outline-2 has-focus-visible:outline-primary-500;
   }
 
   /* Cancelar agenda (shift-modal.js): diálogo pequeno com o resumo do

@@ -357,7 +357,8 @@ function rowMarkup(item) {
 
 function paginationMarkup() {
   const total = pageCount();
-  if (results.length <= PAGE_SIZE) return "";
+  /* Sempre visível quando há resultado, mesmo com uma página só. */
+  if (!results.length) return "";
   const pages = [...new Set([1, total, page - 1, page, page + 1].filter((number) => number >= 1 && number <= total))].sort((a, b) => a - b);
   const buttons = [];
   pages.forEach((number, index) => {
@@ -367,14 +368,14 @@ function paginationMarkup() {
     );
   });
   return `
-    <button type="button" class="pp-pagination__nav" data-page="${page - 1}" ${page === 1 ? "disabled" : ""}>
+    <button type="button" class="pp-pagination__nav" data-page="${page - 1}" aria-label="Página anterior" title="Página anterior" ${page === 1 ? "disabled" : ""}>
       <pp-icon type="ui" name="chevronRight" class="size-4 rotate-180" aria-hidden="true"></pp-icon>Anterior
     </button>
     <span class="pp-pagination__pages">${buttons.join("")}</span>
-    <button type="button" class="pp-pagination__nav" data-page="${page + 1}" ${page === total ? "disabled" : ""}>
+    <button type="button" class="pp-pagination__nav" data-page="${page + 1}" aria-label="Próxima página" title="Próxima página" ${page === total ? "disabled" : ""}>
       Próximo<pp-icon type="ui" name="chevronRight" class="size-4" aria-hidden="true"></pp-icon>
     </button>
-    <label class="pp-pagination__jump">Ir para
+    <label class="pp-pagination__jump"${total === 1 ? " hidden" : ""}>Ir para
       <input type="number" min="1" max="${total}" inputmode="numeric" class="pp-input" data-page-jump aria-label="Ir para a página (1 a ${total})" />
     </label>`;
 }

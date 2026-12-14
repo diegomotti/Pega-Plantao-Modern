@@ -426,8 +426,10 @@ filtersForm.addEventListener("submit", (event) => {
     return;
   }
   pair = currentPair();
-  document.querySelector("[data-sync-original]").textContent = `${pair.original.place} – ${pair.original.sector}`;
-  document.querySelector("[data-sync-copy]").textContent = `${pair.copy.place} – ${pair.copy.sector}`;
+  const originalName = document.querySelector("[data-sync-original]");
+  const copyName = document.querySelector("[data-sync-copy]");
+  originalName.textContent = originalName.title = `${pair.original.place} – ${pair.original.sector}`;
+  copyName.textContent = copyName.title = `${pair.copy.place} – ${pair.copy.sector}`;
   rows = compare(pair, inicio.value, fim.value);
   report = null;
   chip = "todos";
@@ -553,6 +555,9 @@ tableBody.addEventListener("focusin", (event) => {
 });
 tableBody.addEventListener("focusout", hideTip);
 document.querySelector("[data-sync-scroll]").addEventListener("scroll", hideTip, { passive: true });
+
+/* A página rola inteira: o balão de diferença some ao rolar. */
+document.querySelector("[data-sync-scroller]").addEventListener("scroll", hideTip, { passive: true });
 document.addEventListener("keydown", (event) => event.key === "Escape" && hideTip());
 
 /* Sair no meio da sincronização: avisa. */
