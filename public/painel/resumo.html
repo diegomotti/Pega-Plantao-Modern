@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Painel | Resumo | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Painel"},{"label":"Resumo"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Resumo (dashboard do gestor): números da escala, ações prioritárias
+             (furos sem anúncio, cancelamentos, trocas e passagens, justificativas,
+             candidaturas, check-ins, fechamentos) e gráficos. Os dados vêm dos
+             mesmos exemplos das outras telas (shift-data.js e o que fica salvo no
+             navegador); trocas, passagens e candidaturas são de exemplo
+             (determinísticos). Lógica em /dashboard.js. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Resumo">
+
+          <!-- Barra: saudação à esquerda; local e período à direita. -->
+          <div class="pp-payload-bar">
+            <div class="min-w-0">
+              <h1 class="pp-weekly-place-title" data-dash-greeting>Resumo</h1>
+              <p class="text-xs text-muted" data-dash-date></p>
+            </div>
+            <div class="pp-payload-controls">
+              <div class="relative">
+                <label for="dash-place" class="pp-select-label">Local</label>
+                <select id="dash-place" name="place" class="pp-select w-80" data-dash-place>
+                  <option value="">Todos os locais</option>
+                </select>
+              </div>
+              <div class="relative">
+                <label for="dash-period" class="pp-select-label">Período</label>
+                <select id="dash-period" name="period" class="pp-select w-44" data-dash-period>
+                  <option value="7">Próximos 7 dias</option>
+                  <option value="14" selected>Próximos 14 dias</option>
+                  <option value="30">Próximos 30 dias</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Números da escala no período -->
+          <dl class="pp-dash-kpis" aria-label="Números da escala no período" data-dash-kpis></dl>
+
+          <div class="pp-dash-grid">
+            <!-- Ações prioritárias: o que precisa do gestor, mais urgente primeiro. -->
+            <section class="pp-dash-card pp-dash-card--wide" aria-labelledby="dash-actions-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-actions-title" class="pp-dash-card__title">Ações prioritárias</h2>
+                <p class="pp-dash-card__note" data-dash-actions-note></p>
+              </header>
+              <ul class="pp-dash-actions" data-dash-actions></ul>
+            </section>
+
+            <!-- Próximos furos -->
+            <section class="pp-dash-card" aria-labelledby="dash-furos-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-furos-title" class="pp-dash-card__title">Próximos furos</h2>
+                <a href="/escala/semanal" class="pp-dash-card__link">Ver escala</a>
+              </header>
+              <ul class="pp-dash-list" data-dash-furos></ul>
+            </section>
+
+            <!-- Plantões por dia (barras empilhadas) -->
+            <section class="pp-dash-card pp-dash-card--wide" aria-labelledby="dash-days-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-days-title" class="pp-dash-card__title">Plantões por dia</h2>
+                <ul class="pp-dash-legend" aria-label="Legenda">
+                  <li><span class="pp-dash-swatch pp-dash-swatch--filled" aria-hidden="true"></span>Preenchido</li>
+                  <li><span class="pp-dash-swatch pp-dash-swatch--cover" aria-hidden="true"></span>Cobertura (troca)</li>
+                  <li><span class="pp-dash-swatch pp-dash-swatch--furo" aria-hidden="true"></span>Furo</li>
+                </ul>
+              </header>
+              <div class="pp-dash-chart" data-dash-days></div>
+              <details class="pp-dash-table">
+                <summary>Ver dados em tabela</summary>
+                <div data-dash-days-table></div>
+              </details>
+            </section>
+
+            <!-- Check-in nos últimos 14 dias -->
+            <section class="pp-dash-card" aria-labelledby="dash-checkin-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-checkin-title" class="pp-dash-card__title">Check-in nos últimos 14 dias</h2>
+              </header>
+              <div data-dash-checkin></div>
+            </section>
+
+            <!-- Furos por setor -->
+            <section class="pp-dash-card pp-dash-card--wide" aria-labelledby="dash-sectors-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-sectors-title" class="pp-dash-card__title">Furos por setor</h2>
+                <p class="pp-dash-card__note">No período escolhido</p>
+              </header>
+              <div class="pp-dash-chart" data-dash-sectors></div>
+              <details class="pp-dash-table">
+                <summary>Ver dados em tabela</summary>
+                <div data-dash-sectors-table></div>
+              </details>
+            </section>
+
+            <!-- Financeiro: fechamentos -->
+            <section class="pp-dash-card" aria-labelledby="dash-closure-title">
+              <header class="pp-dash-card__head">
+                <h2 id="dash-closure-title" class="pp-dash-card__title">Fechamentos</h2>
+                <a href="/financeiro/fechamento" class="pp-dash-card__link">Ver todos</a>
+              </header>
+              <div data-dash-closures></div>
+            </section>
+          </div>
+
+          <!-- Balão das barras (hover/foco) -->
+          <div class="pp-dash-tip" role="tooltip" hidden data-dash-tip></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/dashboard.js"></script>
+  </body>
+</html>

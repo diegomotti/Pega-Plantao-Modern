@@ -3959,6 +3959,344 @@
     }
   }
 
+  /* ----------------------------------------------- Painel › Resumo */
+  /* painel/resumo.html + dashboard.js. Padrão novo (sem componente no
+     Lumen): cartões brancos (rounded-2xl, borda gray-100) numa grade de 3
+     colunas; ações prioritárias com tom por severidade; gráficos em SVG com
+     as séries primary-500 / tertiary-600 / red-600 (validadas). */
+  .pp-dash-kpis {
+    @apply mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5;
+  }
+
+  .pp-report-kpi.pp-dash-kpi {
+    @apply bg-white;
+  }
+
+  .pp-dash-kpi--bad dd {
+    @apply text-red-700;
+  }
+
+  .pp-dash-kpi--warn dd {
+    @apply text-tertiary-800;
+  }
+
+  .pp-dash-kpi--ok dd {
+    @apply text-green-800;
+  }
+
+  .pp-dash-grid {
+    @apply mt-3 grid gap-3 lg:grid-cols-3;
+  }
+
+  .pp-dash-card {
+    @apply flex min-w-0 flex-col rounded-2xl border border-gray-100 bg-white p-4 text-ink;
+  }
+
+  .pp-dash-card--wide {
+    @apply lg:col-span-2;
+  }
+
+  .pp-dash-card__head {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1;
+  }
+
+  .pp-dash-card__title {
+    @apply text-base font-semibold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-dash-card__note {
+    @apply text-xs text-muted;
+  }
+
+  .pp-dash-card__link {
+    @apply text-sm font-medium underline-offset-2 hover:underline;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Ações prioritárias */
+  .pp-dash-actions {
+    @apply flex flex-col gap-2;
+  }
+
+  .pp-dash-action {
+    @apply grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-l-4 border-gray-100 py-2.5 pr-3 pl-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto];
+  }
+
+  .pp-dash-action--red {
+    @apply border-l-red-500 bg-red-50/40;
+  }
+
+  .pp-dash-action--yellow {
+    @apply border-l-tertiary-500 bg-tertiary-50/40;
+  }
+
+  .pp-dash-action--blue {
+    @apply border-l-primary-500;
+  }
+
+  .pp-dash-action--green {
+    @apply border-l-green-500 opacity-80;
+  }
+
+  .pp-dash-action__icon {
+    @apply grid size-10 place-items-center rounded-full bg-cyan-50;
+  }
+
+  .pp-dash-action__count {
+    @apply min-w-10 text-center text-2xl font-semibold tabular-nums;
+  }
+
+  .pp-dash-action--red .pp-dash-action__count {
+    @apply text-red-700;
+  }
+
+  .pp-dash-action--yellow .pp-dash-action__count {
+    @apply text-tertiary-800;
+  }
+
+  .pp-dash-action--green .pp-dash-action__count {
+    @apply text-green-800;
+  }
+
+  .pp-dash-action__text {
+    @apply flex min-w-0 flex-col gap-0.5 text-xs leading-4 text-muted;
+  }
+
+  .pp-dash-action__text strong {
+    @apply text-sm leading-5 font-semibold text-ink;
+  }
+
+  .pp-btn.pp-dash-action__cta {
+    @apply col-span-full justify-self-start whitespace-nowrap sm:col-span-1 sm:justify-self-end;
+  }
+
+  /* Próximos furos */
+  .pp-dash-list {
+    @apply flex flex-col;
+  }
+
+  .pp-dash-furo {
+    @apply flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-dash-list li + li {
+    @apply border-t border-gray-100;
+  }
+
+  .pp-dash-furo__date {
+    @apply flex w-10 shrink-0 flex-col items-center text-pp-2xs leading-3 text-muted uppercase;
+  }
+
+  .pp-dash-furo__date strong {
+    @apply text-lg leading-6 font-semibold text-ink;
+  }
+
+  .pp-dash-furo__text {
+    @apply flex min-w-0 flex-1 flex-col text-xs text-muted;
+  }
+
+  .pp-dash-furo__text strong {
+    @apply truncate text-sm font-medium text-ink;
+  }
+
+  .pp-dash-list__more,
+  .pp-dash-empty {
+    @apply px-2 py-3 text-xs text-muted;
+  }
+
+  .pp-dash-empty .pp-dash-card__link {
+    @apply text-xs;
+  }
+
+  /* Gráficos */
+  .pp-dash-legend {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted;
+  }
+
+  .pp-dash-legend li {
+    @apply flex items-center gap-1.5;
+  }
+
+  .pp-dash-swatch {
+    @apply inline-block size-3 shrink-0 rounded-sm;
+  }
+
+  .pp-dash-swatch--filled {
+    @apply bg-primary-500;
+  }
+
+  .pp-dash-swatch--cover {
+    @apply bg-tertiary-600;
+  }
+
+  .pp-dash-swatch--furo {
+    @apply bg-red-600;
+  }
+
+  .pp-dash-chart svg {
+    @apply block h-auto w-full overflow-visible;
+  }
+
+  line.pp-dash-gridline {
+    stroke: var(--pp-palette-gray-100);
+    stroke-width: 1;
+  }
+
+  line.pp-dash-gridline--base {
+    stroke: var(--pp-palette-gray-300);
+  }
+
+  .pp-dash-axis {
+    @apply text-[11px] tabular-nums;
+    fill: var(--pp-palette-gray-500);
+  }
+
+  .pp-dash-axis--small {
+    @apply text-[9px] uppercase;
+  }
+
+  .pp-dash-bar--filled {
+    fill: var(--pp-palette-primary-500);
+  }
+
+  .pp-dash-bar--cover {
+    fill: var(--pp-palette-tertiary-600);
+  }
+
+  .pp-dash-bar--furo {
+    fill: var(--pp-palette-red-600);
+  }
+
+  .pp-dash-hit {
+    @apply cursor-default outline-none;
+    fill: transparent;
+  }
+
+  .pp-dash-day--hover .pp-dash-hit,
+  .pp-dash-hit:focus-visible {
+    fill: color-mix(in srgb, var(--pp-palette-primary-500) 8%, transparent);
+  }
+
+  .pp-dash-tip {
+    @apply pointer-events-none fixed z-50 flex min-w-40 flex-col gap-1 rounded-lg bg-gray-900 px-3 py-2 text-xs text-white shadow-xl;
+  }
+
+  .pp-dash-tip[hidden] {
+    @apply hidden;
+  }
+
+  .pp-dash-tip span {
+    @apply flex items-center gap-1.5;
+  }
+
+  .pp-dash-tip b {
+    @apply ml-auto pl-3 font-semibold tabular-nums;
+  }
+
+  .pp-dash-tip__total {
+    @apply mt-0.5 border-t border-white/20 pt-1;
+  }
+
+  .pp-dash-table {
+    @apply mt-2 text-xs;
+  }
+
+  .pp-dash-table summary {
+    @apply w-max cursor-pointer text-muted hover:text-ink;
+  }
+
+  .pp-dash-data {
+    @apply mt-2 w-full border-collapse text-xs tabular-nums;
+  }
+
+  .pp-dash-data :is(th, td) {
+    @apply border-b border-gray-100 px-2 py-1 text-right;
+  }
+
+  .pp-dash-data :is(thead th, tbody th) {
+    @apply text-left font-medium text-muted;
+  }
+
+  .pp-dash-data thead th + th {
+    @apply text-right;
+  }
+
+  /* Barras horizontais (check-in e furos por setor) */
+  .pp-dash-big {
+    @apply mb-3 text-xs text-muted;
+  }
+
+  .pp-dash-big strong {
+    @apply mr-1 text-3xl font-semibold text-ink tabular-nums;
+  }
+
+  .pp-dash-hbars {
+    @apply flex flex-col gap-2.5;
+  }
+
+  .pp-dash-hbars li {
+    @apply grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 text-xs;
+  }
+
+  .pp-dash-hbars--sectors li {
+    @apply grid-cols-[12rem_minmax(0,1fr)_5rem];
+  }
+
+  .pp-dash-hbars__label {
+    @apply truncate text-ink;
+  }
+
+  .pp-dash-hbars__track {
+    @apply h-2.5 overflow-hidden rounded-full bg-gray-100;
+  }
+
+  .pp-dash-hbars__fill {
+    @apply block h-full rounded-full;
+  }
+
+  .pp-dash-hbars__fill--good {
+    @apply bg-green-600;
+  }
+
+  .pp-dash-hbars__fill--warn {
+    @apply bg-tertiary-600;
+  }
+
+  .pp-dash-hbars__fill--bad,
+  .pp-dash-hbars__fill--furo {
+    @apply bg-red-600;
+  }
+
+  .pp-dash-hbars__value {
+    @apply text-right font-semibold text-ink tabular-nums;
+  }
+
+  .pp-dash-hbars__value small {
+    @apply font-normal text-muted;
+  }
+
+  /* Fechamentos */
+  .pp-dash-stats {
+    @apply flex flex-col;
+  }
+
+  .pp-dash-stats > div {
+    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2 text-xs text-muted last:border-b-0;
+  }
+
+  .pp-dash-stats dd {
+    @apply text-base font-semibold text-ink tabular-nums;
+  }
+
+  .pp-dash-stats--warn dd {
+    @apply text-tertiary-800;
+  }
+
+  .pp-dash-stats--bad dd {
+    @apply text-red-700;
+  }
+
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
     @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-base leading-5 text-nav transition-colors hover:text-primary-500;

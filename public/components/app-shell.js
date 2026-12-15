@@ -355,7 +355,7 @@
     <pp-icon type="sidebar" name="dashboard" class="size-6"></pp-icon>
   </button>
   <div id="rail-painel" class="pp-sidebar-menu" aria-label="Painel" hidden>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="dashboard"></pp-icon>Resumo</a>
+    <a href="/painel/resumo" class="pp-sidebar-menu__item"><pp-icon type="sidebar" name="dashboard"></pp-icon>Resumo</a>
     <a href="/painel/relatorios" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="report"></pp-icon>Relatórios</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="finance"></pp-icon>Balanço</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarDashboard" name="tickets"></pp-icon>Chamados</a>
