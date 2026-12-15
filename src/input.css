@@ -581,7 +581,7 @@
   }
 
   .pp-shift-menu__head {
-    @apply mb-1 flex flex-col border-b border-gray-100 px-3 pt-1.5 pb-2;
+    @apply flex flex-col border-b border-gray-100 px-3 pt-1.5 pb-2;
   }
 
   .pp-shift-menu__title {
@@ -592,17 +592,29 @@
     @apply text-xs text-muted tabular-nums;
   }
 
+  /* Itens sem fundo, na cor do título do menu (gray-900); no hover (ou
+     foco pelo teclado) o fundo fica com a cor de destaque do tema a 25%.
+     Os ícones seguem a cor do texto (tone="solid" color="custom"). */
   .pp-shift-menu__item {
-    @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-sm leading-4 transition-colors outline-none;
-    color: var(--pp-theme-accent);
+    @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 px-3 py-2 border-b border-white bg-transparent text-left text-sm leading-4 text-gray-900 transition-colors outline-none;
+  }
+
+  /* Ícones: Anunciar na cor de destaque; Cancelar agenda em cinza, como o
+     botão dentro do "Alterar Plantão". O texto fica na cor do título. */
+  .pp-shift-menu__item[data-shift-menu-action="anunciar"] pp-icon {
+    --pp-icon-color: var(--pp-theme-accent);
+  }
+
+  .pp-shift-menu__item[data-shift-menu-action="cancelar"] pp-icon {
+    --pp-icon-color: var(--pp-color-button-secondary-outline-label);
   }
 
   .pp-shift-menu__item[hidden] {
     @apply hidden;
   }
 
-  .pp-shift-menu__item:is(:hover, :focus-visible, :focus) {
-    background-color: var(--pp-theme-soft);
+  .pp-shift-menu__item:not(.pp-shift-menu__item--danger):is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 5%, transparent);
   }
 
   .pp-shift-menu__item pp-icon {
@@ -610,10 +622,10 @@
   }
 
   .pp-shift-menu__item--danger {
-    @apply mt-1 border-t border-gray-100 text-red-600;
+    @apply text-red-600;
   }
 
-  .pp-shift-menu__item--danger:is(:hover, :focus-visible, :focus) {
+  .pp-shift-menu__item--danger:is(:hover, :focus-visible) {
     @apply bg-red-50;
   }
 
@@ -1050,7 +1062,7 @@
   }
 
   .pp-calendar__grid td {
-    @apply p-0 py-0.5;
+    @apply p-px;
   }
 
   /* Troca de mês: a grade entra de baixo (próximo) ou de cima (anterior). */
@@ -3294,6 +3306,41 @@
     @apply mx-1 h-7 w-px bg-gray-100;
   }
 
+  /* Edição em massa do modelo: no lugar das opções ficam o contador e as
+     ações (mesmo visual da Semanal); semanas e cards viram checkboxes. */
+  .pp-model-options[hidden],
+  .pp-model-mass[hidden] {
+    @apply hidden;
+  }
+
+  .pp-model-mass {
+    @apply flex flex-1 flex-wrap items-center justify-end gap-x-6 gap-y-2;
+  }
+
+  .pp-model-grid--mass .pp-model-week__label {
+    @apply flex flex-col items-center gap-2;
+  }
+
+  .pp-model-week-check {
+    @apply cursor-pointer;
+  }
+
+  .pp-model-week-check:has(input:disabled) {
+    @apply cursor-not-allowed opacity-50 mb-3;
+  }
+
+  .pp-model-grid--mass .pp-weekly-shift > span:not(.pp-weekly-time, .pp-check) {
+    @apply min-w-0 flex-1;
+  }
+
+  .pp-model-mass-note {
+    @apply mb-4;
+  }
+
+  .pp-model-mass-note[hidden] {
+    @apply hidden;
+  }
+
   .pp-model-dirty {
     @apply text-xs font-medium text-tertiary-700;
   }
@@ -4297,6 +4344,317 @@
     @apply text-red-700;
   }
 
+  /* ------------------------------------------ Usuários › Profissionais */
+  /* usuarios/profissionais.html + professionals.js. Lista na estrutura da
+     Busca; vínculos em etiquetas: grupo (cinza), local (âmbar), setor (azul),
+     como na tela atual. O cadastro reaproveita o quadro do .pp-shift-modal. */
+  .pp-search-table.pp-pro-table {
+    @apply min-w-240;
+  }
+
+  .pp-pro-table tbody tr {
+    @apply cursor-pointer;
+  }
+
+  .pp-search-open.pp-pro-open {
+    @apply max-w-full truncate text-left;
+  }
+
+  /* Coluna Documentos: pendências (vencido, não enviado, recusado) com os
+     ícones da família "documents" e um balão listando os documentos; sem
+     pendências, "Em dia". */
+  .pp-pro-docs {
+    @apply -ml-1 inline-flex shrink-0 items-center;
+  }
+
+  .pp-pro-docs-ok {
+    @apply text-sm text-muted;
+  }
+
+  .pp-pro-doc__btn {
+    @apply grid size-7 cursor-pointer place-items-center rounded-full transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-pro-doc__btn pp-icon {
+    @apply size-5.5;
+  }
+
+  .pp-tooltip__bubble.pp-pro-doc__tip {
+    @apply flex w-max max-w-64 flex-col gap-0.5 whitespace-normal;
+  }
+
+  .pp-pro-doc__tip strong {
+    @apply mb-0.5 font-semibold;
+  }
+
+  /* Última coluna (vínculos) alinhada à direita: legenda e etiquetas. */
+  .pp-pro-legend {
+    @apply flex items-center justify-end gap-1.5 font-medium;
+  }
+
+  .pp-pro-legend__item {
+    @apply rounded-full px-2 py-px text-xs;
+  }
+
+  .pp-pro-tags {
+    @apply flex flex-wrap justify-end gap-1;
+  }
+
+  .pp-pro-tag,
+  .pp-pro-legend__item {
+    @apply max-w-56 truncate rounded-full px-2 py-0.5 text-xs leading-4 font-medium whitespace-nowrap;
+  }
+
+  .pp-pro-tag--grupo,
+  .pp-pro-legend__item--grupo {
+    @apply bg-gray-100 text-gray-700;
+  }
+
+  .pp-pro-tag--local,
+  .pp-pro-legend__item--local {
+    @apply bg-tertiary-100 text-tertiary-900;
+  }
+
+  .pp-pro-tag--setor,
+  .pp-pro-legend__item--setor {
+    @apply bg-primary-50 text-primary-800;
+  }
+
+  .pp-pro-tag--more {
+    @apply bg-white text-muted ring-1 ring-gray-200;
+  }
+
+  /* Cadastro */
+  .pp-modal.pp-pro-modal {
+    @apply max-w-300;
+  }
+
+  .pp-pro-modal__avatar {
+    @apply size-11 text-sm;
+  }
+
+  .pp-pro-modal__name {
+    @apply truncate text-lg leading-6 font-semibold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-pro-modal__sub {
+    @apply truncate text-sm text-muted;
+  }
+
+  .pp-pro-nav {
+    @apply w-56;
+  }
+
+  .pp-pro-grid {
+    @apply grid grid-cols-1 gap-x-3 gap-y-6 pt-6 sm:grid-cols-2 xl:grid-cols-4;
+  }
+
+  .pp-pro-grid > .pp-field {
+    @apply w-full min-w-0;
+  }
+
+  .pp-pro-grid__wide {
+    @apply sm:col-span-2;
+  }
+
+  .pp-pro-grid__full {
+    @apply sm:col-span-2 xl:col-span-4;
+  }
+
+  .pp-pro-hint {
+    @apply mb-3 text-xs text-muted;
+  }
+
+  .pp-shift-notice.pp-pro-lgpd {
+    @apply border-tertiary-200 bg-tertiary-50 text-xs leading-4 text-tertiary-900;
+  }
+
+  /* Grupos: mesma lista da aba Anunciar do plantão (pp-shift-announce,
+     pp-shift-announce-list, pp-shift-tag). A lista usa o espaço que sobra
+     no painel e rola sozinha, como lá. */
+  .pp-shift-panel:has(> [data-pro-panel="grupos"]:not([hidden])) {
+    @apply flex flex-col self-stretch;
+  }
+
+  [data-pro-panel="grupos"]:not([hidden]),
+  [data-pro-panel="grupos"] > .pp-shift-section,
+  .pp-shift-announce.pp-pro-groups {
+    @apply flex min-h-0 flex-col;
+  }
+
+  .pp-shift-announce.pp-pro-groups {
+    @apply gap-3;
+  }
+
+  .pp-pro-groups-bar {
+    @apply flex flex-wrap items-center gap-4;
+  }
+
+  .pp-pro-groups [hidden] {
+    @apply hidden;
+  }
+
+  .pp-pro-subtable {
+    @apply w-full border-collapse text-sm text-ink;
+  }
+
+  .pp-pro-subtable th {
+    @apply border-b border-gray-100 bg-cyan-50 px-3 py-2 text-left text-xs font-semibold text-gray-600;
+  }
+
+  .pp-pro-subtable td {
+    @apply border-b border-gray-100 px-3 py-2 align-middle;
+  }
+
+  .pp-pro-subtable tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .pp-pro-empty {
+    @apply px-3 py-4 text-sm text-muted;
+  }
+
+  .pp-pro-empty[hidden] {
+    @apply hidden;
+  }
+
+  .pp-pro-add {
+    @apply mt-3 flex flex-wrap items-end gap-3 pt-6;
+  }
+
+  .pp-pro-add legend {
+    @apply px-1 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-pro-add [hidden] {
+    @apply hidden;
+  }
+
+  .pp-pro-actions {
+    @apply inline-flex gap-2;
+  }
+
+  .pp-pro-actions .pp-btn {
+    @apply h-8 px-3 py-0 text-xs;
+  }
+
+  .pp-pro-icon-btn {
+    @apply inline-grid size-8 cursor-pointer place-items-center rounded-full text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  /* Dados do CFM (aba Informações, só Médico(a)): botão de busca e, abaixo,
+     situação, nome no CFM e especialidades em caixas com contorno colorido,
+     como na tela atual. */
+  .pp-shift-section h3.pp-pro-cfm__title {
+    @apply flex items-center gap-1;
+  }
+
+  .pp-pro-cfm {
+    @apply flex flex-col gap-4;
+  }
+
+  .pp-pro-cfm__bar {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
+
+  .pp-pro-cfm__bar .pp-btn[aria-busy="true"] {
+    @apply cursor-progress opacity-70;
+  }
+
+  .pp-pro-cfm__hint {
+    @apply min-w-0 flex-1 text-xs leading-4 text-muted;
+  }
+
+  .pp-pro-cfm__result {
+    @apply flex flex-wrap items-start gap-x-6 gap-y-4 border-t border-gray-100 pt-4;
+  }
+
+  .pp-pro-cfm__result[hidden],
+  .pp-pro-cfm__item[hidden],
+  .pp-pro-cfm__copy[hidden],
+  .pp-pro-cfm__mismatch[hidden] {
+    @apply hidden;
+  }
+
+  .pp-pro-cfm__item {
+    @apply flex min-w-0 flex-col items-start gap-1.5;
+  }
+
+  .pp-pro-cfm__item--wide {
+    @apply basis-full;
+  }
+
+  .pp-pro-cfm__label {
+    @apply text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-pro-cfm__badge {
+    @apply inline-flex h-9 max-w-full items-center gap-2 rounded-lg border px-3 text-sm font-semibold;
+  }
+
+  .pp-pro-cfm__badge--green {
+    @apply border-green-300 bg-green-50 text-green-700;
+  }
+
+  .pp-pro-cfm__badge--yellow {
+    @apply border-tertiary-300 bg-tertiary-50 text-tertiary-700;
+  }
+
+  .pp-pro-cfm__badge--red {
+    @apply border-red-300 bg-red-50 text-red-700;
+  }
+
+  .pp-pro-cfm__badge--gray {
+    @apply border-gray-200 bg-gray-50 text-gray-500;
+  }
+
+  .pp-pro-cfm__copy {
+    @apply -mr-1.5 grid size-7 cursor-pointer place-items-center rounded-md transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-pro-cfm__mismatch {
+    @apply text-xs leading-4 text-red-700;
+  }
+
+  .pp-pro-cfm__use {
+    @apply ml-1 cursor-pointer font-semibold underline underline-offset-2 hover:no-underline;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-pro-cfm__chips {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .pp-pro-cfm__chip {
+    @apply rounded-full bg-cyan-50 px-2.5 py-1 text-xs font-medium text-primary-800 ring-1 ring-cyan-200;
+  }
+
+  .pp-pro-skills {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .pp-pro-skill {
+    @apply cursor-pointer;
+  }
+
+  .pp-pro-skill input {
+    @apply sr-only;
+  }
+
+  .pp-pro-skill span {
+    @apply inline-flex items-center rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm text-ink transition-colors;
+  }
+
+  .pp-pro-skill input:checked + span {
+    @apply border-transparent text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-pro-skill input:focus-visible + span {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
+
   /* --------------------------------------------- settings nav (sidebar) */
   .pp-nav-item {
     @apply ml-8 flex min-h-10 w-[calc(100%-34px)] items-center justify-between gap-3 border-b border-nav-line py-2.75 pr-2 text-left text-base leading-5 text-nav transition-colors hover:text-primary-500;
@@ -4547,6 +4905,13 @@
   .pp-select-menu--right {
     right: 0;
     left: auto;
+  }
+
+  /* Dentro de um modal a lista é um popover (app.js): fica na camada de cima,
+     presa ao campo, sem ser cortada pelo overflow do modal. */
+  .pp-select-menu.pp-select-menu--floating {
+    @apply fixed m-0 border-0 p-0 text-ink;
+    inset: auto;
   }
 
   .pp-select-option {
@@ -6223,6 +6588,49 @@
     @apply hover:bg-green-100;
   }
 
+  /* Aviso dentro do modal (showToast com um modal aberto, app.js): mesmo
+     quadro do .pp-shift-notice, nas cores do tom do toast. */
+  .pp-shift-notice.pp-modal-alert {
+    @apply gap-2.5 pl-3;
+    animation: pp-modal-alert-in 180ms ease-out;
+  }
+
+  .pp-modal-alert > pp-icon {
+    --pp-icon-color: currentColor;
+  }
+
+  .pp-modal-alert p {
+    @apply font-medium;
+  }
+
+  .pp-modal-alert[data-tone="success"] {
+    @apply border-green-200 bg-green-50 text-green-800;
+  }
+
+  .pp-modal-alert[data-tone="error"] {
+    @apply border-red-200 bg-red-50 text-red-800;
+  }
+
+  .pp-modal-alert[data-tone="warning"] {
+    @apply border-tertiary-300 bg-tertiary-50 text-tertiary-900;
+  }
+
+  .pp-modal-alert[data-tone="info"] {
+    @apply border-primary-200 bg-primary-50 text-primary-800;
+  }
+
+  .pp-modal-alert .pp-shift-notice__close {
+    @apply hover:bg-black/5;
+  }
+
+  .pp-modal-alert__action {
+    @apply shrink-0 cursor-pointer rounded-md px-2 py-1 text-sm font-semibold underline underline-offset-2 hover:bg-black/5;
+  }
+
+  .pp-modal-alert__action[hidden] {
+    @apply hidden;
+  }
+
   /* Abas do Criar Plantão: Detalhes, Produtividade, Habilidades, Anunciar e
      Pagamentos. */
   .pp-shift-details {
@@ -6788,4 +7196,11 @@
 
 #toast:is([data-tone="error"], [data-tone="warning"], [data-tone="info"]) :is([data-toast-close], [data-toast-action]):hover {
   background-color: var(--pp-toast-hover);
+}
+
+@keyframes pp-modal-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }

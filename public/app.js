@@ -230,8 +230,89 @@ function setToastTone(tone) {
   }
 }
 
+/* ------------------------------------------------- aviso dentro do modal
+   Com um modal aberto, o aviso vai para o topo do conteúdo dele (no lugar
+   do .pp-shift-notice), e não para a barra do topo, que fica atrás do
+   modal. Mesmos tons, ícones, ação ("Desfazer") e tempo do toast. Se o
+   modal fechar logo em seguida (ex.: salvou e fechou), o aviso volta para
+   a barra do topo. showToast(texto, { global: true }) força a barra. */
+const modalAlerts = new WeakMap();
+
+function modalAlertHost(dialog) {
+  return (
+    dialog.querySelector(".pp-shift-panel") ||
+    dialog.querySelector(".pp-modal__layout > :not(.pp-modal__header, .pp-modal__footer)") ||
+    dialog.querySelector(".pp-modal__layout")
+  );
+}
+
+function showModalAlert(dialog, message, options) {
+  const host = modalAlertHost(dialog);
+  if (!host) return false;
+  const key = TOAST_ICONS[options.tone] ? options.tone : "success";
+  let state = modalAlerts.get(dialog);
+  if (!state || !state.element.isConnected) {
+    const element = document.createElement("div");
+    element.className = "pp-shift-notice pp-modal-alert";
+    element.innerHTML = `<pp-icon class="size-5 shrink-0" aria-hidden="true"></pp-icon><p data-modal-alert-text></p><button type="button" class="pp-modal-alert__action" data-modal-alert-action hidden></button><button type="button" class="pp-shift-notice__close" aria-label="Fechar aviso" data-modal-alert-close><pp-icon type="appbar" name="modalClose" class="size-4"></pp-icon></button>`;
+    state = { element, timer: 0 };
+    const hide = () => {
+      window.clearTimeout(state.timer);
+      element.remove();
+    };
+    state.hide = hide;
+    element.querySelector("[data-modal-alert-close]").addEventListener("click", hide);
+    element.addEventListener("mouseenter", () => window.clearTimeout(state.timer));
+    element.addEventListener("mouseleave", () => {
+      window.clearTimeout(state.timer);
+      state.timer = window.setTimeout(hide, TOAST_DURATION);
+    });
+    modalAlerts.set(dialog, state);
+  }
+  const { element } = state;
+  element.dataset.tone = key;
+  element.setAttribute("role", key === "error" ? "alert" : "status");
+  const icon = element.querySelector(":scope > pp-icon");
+  const [type, name] = TOAST_ICONS[key];
+  icon.setAttribute("type", type);
+  icon.setAttribute("name", name);
+  icon.setAttribute("tone", "solid");
+  icon.setAttribute("color", "custom");
+  element.querySelector("[data-modal-alert-text]").textContent = message;
+  const actionButton = element.querySelector("[data-modal-alert-action]");
+  actionButton.hidden = !options.action;
+  actionButton.onclick = null;
+  if (options.action) {
+    actionButton.textContent = options.action.label;
+    actionButton.onclick = () => {
+      state.hide();
+      options.action.onClick();
+    };
+  }
+  host.prepend(element);
+  host.scrollTop = 0;
+  element.scrollIntoView({ block: "nearest" });
+  window.clearTimeout(state.timer);
+  state.timer = window.setTimeout(state.hide, TOAST_DURATION);
+
+  /* Fechou logo depois (salvar e fechar): o aviso vai para a barra. */
+  const shownAt = Date.now();
+  dialog.addEventListener(
+    "close",
+    () => {
+      if (!element.isConnected) return;
+      state.hide();
+      if (Date.now() - shownAt < 400) showToast(message, { ...options, global: true });
+    },
+    { once: true }
+  );
+  return true;
+}
+
 function showToast(message, options = {}) {
   if (!toast) return;
+  const dialog = options.global ? null : [...document.querySelectorAll("dialog[open]")].pop();
+  if (dialog && showModalAlert(dialog, message, options)) return;
   if (toastText) toastText.textContent = message;
   setToastTone(options.tone);
   setToastAction(options.action);
@@ -1808,6 +1889,10 @@ function setupSelect(root) {
     empty.hidden = true;
     menu.hidden = false;
     menu.classList.remove("pp-select-menu--above", "pp-select-menu--right");
+    if (floatMenu()) {
+      openSelectAfter();
+      return;
+    }
     const menuBounds = menu.getBoundingClientRect();
     const rootBounds = root.getBoundingClientRect();
     const scrollContainer = root.closest(".pp-shift-content, main");
@@ -1818,9 +1903,47 @@ function setupSelect(root) {
       menu.classList.add("pp-select-menu--above");
     }
     menu.classList.toggle("pp-select-menu--right", menuBounds.right > window.innerWidth);
+    openSelectAfter();
+  };
+
+  /* Dentro de um <dialog> a lista vira popover: fica na camada de cima e não
+     é cortada pelo overflow do modal (como o calendário dos campos de data).
+     Abaixo do campo; acima se não couber. Com o zoom do tamanho do texto as
+     coordenadas da tela são divididas pela escala real da lista. */
+  const floating = () => menu.matches(":popover-open");
+  const floatMenu = () => {
+    if (!root.closest("dialog") || typeof menu.showPopover !== "function") return false;
+    menu.setAttribute("popover", "manual");
+    menu.classList.add("pp-select-menu--floating");
+    menu.showPopover();
+    placeMenu();
+    return true;
+  };
+  const placeMenu = () => {
+    if (!floating()) return;
+    if (!trigger.getClientRects().length) {
+      close();
+      return;
+    }
+    const gap = 1;
+    const margin = 8;
+    const rect = trigger.getBoundingClientRect();
+    const scale = menu.getBoundingClientRect().width / menu.offsetWidth || 1;
+    menu.style.width = `${rect.width / scale}px`;
+    const width = menu.offsetWidth * scale;
+    const height = menu.offsetHeight * scale;
+    const fitsBelow = rect.bottom + gap + height <= window.innerHeight - margin;
+    const above = !fitsBelow && rect.top - margin > window.innerHeight - rect.bottom;
+    const left = Math.min(Math.max(rect.left, margin), window.innerWidth - width - margin);
+    const top = above ? Math.max(rect.top - gap - height, margin) : rect.bottom + gap;
+    menu.style.left = `${left / scale}px`;
+    menu.style.top = `${top / scale}px`;
+  };
+
+  const openSelectAfter = () => {
     trigger.setAttribute("aria-expanded", "true");
     chevron?.classList.add("rotate-180");
-    openedSelect = { root, close };
+    openedSelect = { root, close, place: placeMenu };
     const enabled = visibleOptions();
     const selected = enabled.find((item) => Number(item.dataset.index) === select.selectedIndex);
     selected?.scrollIntoView({ block: "nearest" });
@@ -1830,6 +1953,7 @@ function setupSelect(root) {
 
   const close = ({ focus = false } = {}) => {
     if (menu.hidden) return;
+    if (floating()) menu.hidePopover();
     menu.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     chevron?.classList.remove("rotate-180");
@@ -1953,6 +2077,17 @@ function setupSelect(root) {
 function syncSelects(container) {
   container.querySelectorAll("select").forEach((select) => selectSyncs.get(select)?.());
 }
+
+/* Lista em popover (dentro de modal): acompanha o campo ao rolar ou
+   redimensionar. Rolar a própria lista não a move. */
+document.addEventListener(
+  "scroll",
+  (event) => {
+    if (openedSelect?.place && !(event.target instanceof Node && openedSelect.root.querySelector("[data-select-menu]")?.contains(event.target))) openedSelect.place();
+  },
+  true
+);
+window.addEventListener("resize", () => openedSelect?.place?.());
 
 ["pointerdown", "focusin"].forEach((type) => {
   document.addEventListener(type, (event) => {

@@ -379,7 +379,7 @@
     <pp-icon type="sidebar" name="professionals" class="size-6"></pp-icon>
   </button>
   <div id="rail-profissionais" class="pp-sidebar-menu" aria-label="Profissionais" hidden>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionals"></pp-icon>Profissionais</a>
+    <a href="/usuarios/profissionais" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionals"></pp-icon>Profissionais</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionalShield"></pp-icon>Coordenadores</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="viewers"></pp-icon>Visualizadores</a>
   </div>

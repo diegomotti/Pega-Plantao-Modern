@@ -130,10 +130,10 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
     <span class="pp-shift-menu__sub" data-shift-menu-sub></span>
   </div>
   <button type="button" role="menuitem" class="pp-shift-menu__item" data-shift-menu-action="anunciar">
-    <pp-icon type="sidebar" name="announce" aria-hidden="true"></pp-icon>Anunciar
+    <pp-icon type="sidebar" name="announce" tone="solid" color="custom" aria-hidden="true"></pp-icon><span data-shift-menu-announce>Anunciar</span>
   </button>
   <button type="button" role="menuitem" class="pp-shift-menu__item" data-shift-menu-action="cancelar">
-    <pp-icon type="services" name="exit" aria-hidden="true"></pp-icon>Cancelar agenda
+    <pp-icon type="services" name="exit" tone="solid" color="custom" aria-hidden="true"></pp-icon>Cancelar agenda
   </button>
   <button type="button" role="menuitem" class="pp-shift-menu__item pp-shift-menu__item--danger" data-shift-menu-action="apagar">
     <pp-icon type="tools" name="delete" tone="solid" color="currentColor" aria-hidden="true"></pp-icon>Apagar plantão
@@ -1949,6 +1949,11 @@ function openShiftMenu(event, shift, place, card) {
   shiftMenu.querySelector("[data-shift-menu-title]").textContent = shift.name || "Furo (sem profissional)";
   shiftMenu.querySelector("[data-shift-menu-sub]").textContent = `${shortShiftDate(place.key)} · ${shift.start} às ${shift.end}`;
   shiftMenu.querySelector("[data-shift-menu-action='cancelar']").hidden = !scheduleCancelEnabled() || !shift.name;
+  /* Já anunciado: "Anunciado (n)", n = grupos marcados no Anunciar (sem o "Todos"). */
+  const groups = shift.form?.announce?.length
+    ? (shift.form["announce-groups"] || []).filter((value) => value !== "todos").length
+    : 0;
+  shiftMenu.querySelector("[data-shift-menu-announce]").textContent = groups ? `Anunciado (${groups})` : "Anunciar";
 
   shiftMenuTarget.card?.setAttribute("data-menu-open", "");
   shiftMenu.hidden = false;

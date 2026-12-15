@@ -81,10 +81,30 @@
                   <pp-icon type="tools" name="delete" class="size-5"></pp-icon>Apagar
                 </button>
                 <span class="pp-model-options__divider" aria-hidden="true"></span>
-                <span class="pp-model-dirty" aria-live="polite" data-model-dirty hidden>Alterações não salvas</span>
-                <button type="button" class="pp-btn pp-btn--md py-4.5" data-model-save disabled>
-                  <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Salvar alterações
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline py-2" aria-pressed="false" data-model-mass-toggle>
+                  <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-5"></pp-icon>Alterar
                 </button>
+              </div>
+
+              <!-- Edição em massa (como "Alterar" no sistema atual): no lugar das
+                   opções, o contador e as ações. Os cards e as semanas viram
+                   checkboxes; "Alterar selecionados" abre o modal do plantão
+                   para todos de uma vez. -->
+              <div class="pp-model-mass" data-model-mass hidden>
+                <p class="pp-mass-edit-status" aria-live="polite">
+                  Plantões selecionados <strong data-model-mass-count>0</strong> / <span data-model-mass-total>0</span>
+                </p>
+                <div class="pp-mass-edit-actions">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-model-mass-cancel>
+                    <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Cancelar
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-model-mass-clear disabled>
+                    <pp-icon type="tools" name="clear" tone="solid" color="currentColor" class="size-4"></pp-icon>Limpar seleção
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--md" aria-haspopup="dialog" aria-controls="model-shift-modal" data-model-mass-open disabled>
+                    <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Alterar selecionados
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -156,6 +176,10 @@
           </nav>
           <div class="pp-shift-panel">
             <div id="model-shift-panel-detalhes" data-model-shift-panel="detalhes">
+              <!-- Só na edição em massa. -->
+              <p class="pp-shift-notice pp-model-mass-note" data-model-mass-note hidden>
+                Campos com “Diferentes…” ou em branco mantêm o valor de cada plantão; o que você mudar vale para todos os selecionados.
+              </p>
               <section class="pp-shift-section">
                 <h3>Local e setor:</h3>
                 <div class="pp-shift-box pp-model-place">
@@ -255,7 +279,7 @@
             <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
           </button>
           <button type="button" class="pp-btn pp-btn--red pp-btn--outline" data-model-shift-delete hidden>
-            <pp-icon type="tools" name="delete" class="size-5"></pp-icon>Apagar plantão
+            <pp-icon type="tools" name="delete" class="size-5"></pp-icon><span data-model-shift-delete-label>Apagar plantão</span>
           </button>
           <button type="submit" class="pp-btn">
             <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-model-shift-submit>Adicionar plantão</span>

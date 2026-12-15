@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Usuários | Profissionais | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Usuários"},{"label":"Profissionais"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Usuários › Profissionais (atual: alpha.pegaplantao.com.br/Profissionais):
+             filtros em cima e lista paginada (30 por página) com seleção e
+             ações em massa de grupo, na estrutura da Busca. Clicar num
+             profissional abre o cadastro (abas à esquerda, como o "Alterar
+             Plantão"). Lógica em /professionals.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Profissionais">
+          <h1 class="sr-only">Profissionais</h1>
+
+          <!-- Filtros: aplicam na hora (sem botão Filtrar). -->
+          <form class="pp-search-filters" aria-label="Filtros dos profissionais" data-pro-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-72"><span>Nome, e-mail ou registro</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar profissional" /></label>
+              <div class="relative">
+                <label for="pro-filter-group" class="pp-select-label">Local, setor ou grupo</label>
+                <select id="pro-filter-group" name="grupo" class="pp-select w-80" data-pro-filter-group>
+                  <option value="">Todos os locais, setores e grupos</option>
+                </select>
+              </div>
+              <div class="relative">
+                <label for="pro-filter-profession" class="pp-select-label">Profissão</label>
+                <select id="pro-filter-profession" name="profissao" class="pp-select w-56" data-pro-filter-profession>
+                  <option value="">Todas as profissões</option>
+                </select>
+              </div>
+              <div class="pp-search-filters__actions">
+                <button type="button" class="pp-btn pp-btn--md" data-pro-add>
+                  <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar profissional
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <section class="pp-search-results" aria-labelledby="pro-summary">
+            <!-- À esquerda as ações em massa e o resumo; à direita a paginação e imprimir. -->
+            <div class="pp-search-toolbar">
+              <div class="pp-search-toolbar__lead">
+                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os profissionais selecionados">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-group-action="add" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar a um grupo
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-pro-group-action="remove" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover de um grupo
+                  </button>
+                </div>
+                <p id="pro-summary" class="pp-search-summary" aria-live="polite" data-pro-summary></p>
+              </div>
+              <div class="pp-search-toolbar__end">
+                <nav class="pp-pagination" aria-label="Páginas da lista" data-pro-pagination></nav>
+                <div class="pp-search-toolbar__actions">
+                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-pro-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pp-search-panel scrollbar-slim" data-pro-scroll>
+              <table class="pp-search-table pp-pro-table">
+                <caption class="sr-only">Profissionais</caption>
+                <colgroup>
+                  <col class="w-13" />
+                  <col class="w-60" />
+                  <col class="w-40" />
+                  <col class="w-44" />
+                  <col class="w-30" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class="pp-search-table__check">
+                      <label class="pp-check" title="Selecionar os profissionais desta página">
+                        <input type="checkbox" class="sr-only" aria-label="Selecionar os profissionais desta página" data-pro-select-page />
+                        <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                      </label>
+                    </th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Profissão</th>
+                    <th scope="col">Reg. profissional</th>
+                    <th scope="col">Documentos</th>
+                    <th scope="col">
+                      <span class="pp-pro-legend">
+                        <span class="pp-pro-legend__item pp-pro-legend__item--grupo">Grupo</span>
+                        <span class="pp-pro-legend__item pp-pro-legend__item--local">Local</span>
+                        <span class="pp-pro-legend__item pp-pro-legend__item--setor">Setor</span>
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody data-pro-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-pro-empty hidden>Nenhum profissional encontrado com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Cadastro do profissional: abas à esquerda (como o "Alterar Plantão"),
+         ações no cabeçalho. As alterações valem ao "Salvar alterações";
+         fechar com mudanças pede confirmação. -->
+    <dialog id="pro-modal" class="pp-modal pp-shift-modal pp-pro-modal" aria-labelledby="pro-modal-name">
+      <form class="pp-modal__layout" novalidate data-pro-form>
+        <div class="pp-modal__header pp-shift-header">
+          <div class="pp-shift-title-group">
+            <span class="pp-search-avatar pp-pro-modal__avatar" aria-hidden="true" data-pro-modal-avatar></span>
+            <div class="min-w-0">
+              <h2 id="pro-modal-name" class="pp-pro-modal__name" data-pro-modal-name></h2>
+              <p class="pp-pro-modal__sub" data-pro-modal-sub></p>
+            </div>
+          </div>
+          <div class="pp-shift-header-actions">
+            <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline" data-pro-password>
+              <pp-icon type="tools" name="lock" tone="solid" color="currentColor" class="size-4"></pp-icon>Recuperar senha
+            </button>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-pro-remove>
+              <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover profissional
+            </button>
+            <button type="submit" class="pp-btn">
+              <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-pro-submit>Salvar alterações</span>
+            </button>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-pro-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-shift-content scrollbar-slim">
+          <nav class="pp-shift-nav pp-pro-nav" aria-label="Seções do cadastro" data-pro-nav>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="informacoes"><pp-icon type="modalProfessionals" name="info" class="size-5"></pp-icon><span>Informações</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="outros"><pp-icon type="services" name="description" class="size-5"></pp-icon><span>Outros detalhes</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="endereco"><pp-icon type="services" name="location" class="size-5"></pp-icon><span>Endereço</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="grupos"><pp-icon type="sidebar" name="professionals" class="size-5"></pp-icon><span>Grupos</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="bancarios"><pp-icon type="sidebarFinance" name="closure" class="size-5"></pp-icon><span>Dados bancários</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="documentos"><pp-icon type="modalProfessionals" name="medic" class="size-5"></pp-icon><span>Documentos</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="contratacao"><pp-icon type="tools" name="duplicate" class="size-5"></pp-icon><span>Contratação</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="afastamentos"><pp-icon type="sidebar" name="calendarCancel" class="size-5"></pp-icon><span>Afastamentos</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="habilidades"><pp-icon type="modalProfessionals" name="ability" class="size-5"></pp-icon><span>Habilidades</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-pro-tab="anexos"><pp-icon type="tools" name="import" class="size-5"></pp-icon><span>Anexos</span></button>
+          </nav>
+
+          <div class="pp-shift-panel">
+            <!-- Informações -->
+            <div data-pro-panel="informacoes">
+              <section class="pp-shift-section">
+                <h3>Dados pessoais</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field pp-pro-grid__wide"><span>Nome completo *</span><input name="name" required maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span>E-mail *</span><input name="email" type="email" required maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Telefone 1</span><input name="phone1" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Telefone 2</span><input name="phone2" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Data de nascimento</span><input name="birth" type="date" /></label>
+                  <div class="pp-field relative">
+                    <label for="pro-profession" class="pp-select-label">Profissão *</label>
+                    <select id="pro-profession" name="profession" class="pp-select w-full" data-pro-profession></select>
+                  </div>
+                  <label class="pp-field"><span data-pro-register-label>Nº CRM *</span><input name="register" inputmode="numeric" maxlength="10" autocomplete="off" /></label>
+                  <div class="pp-field relative">
+                    <label for="pro-uf" class="pp-select-label" data-pro-uf-label>UF CRM *</label>
+                    <select id="pro-uf" name="uf" class="pp-select w-full" data-pro-uf></select>
+                  </div>
+                  <label class="pp-field"><span>RQE</span><input name="rqe" maxlength="12" autocomplete="off" /></label>
+                  <label class="pp-field"><span>CNS</span><input name="cns" inputmode="numeric" maxlength="15" autocomplete="off" /></label>
+                </div>
+                <p class="pp-model-modal__error mt-2" role="alert" data-pro-error hidden></p>
+              </section>
+              <!-- Dados do CFM: só para Médico(a) (CRM) -->
+              <section class="pp-shift-section" data-pro-cfm>
+                <h3 class="pp-pro-cfm__title">
+                  Dados do CFM
+                  <span class="pp-tooltip pp-tooltip--start">
+                    <button type="button" class="pp-tooltip__trigger" aria-label="Sobre os dados do CFM" aria-describedby="pro-cfm-tip">
+                      <pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon>
+                    </button>
+                    <span role="tooltip" id="pro-cfm-tip" class="pp-tooltip__bubble w-64 whitespace-normal">Dados obtidos do CFM (Conselho Federal de Medicina), atualizados semanalmente.</span>
+                  </span>
+                </h3>
+                <div class="pp-shift-box pp-pro-cfm">
+                  <div class="pp-pro-cfm__bar">
+                    <button type="button" class="pp-btn" data-pro-cfm-search>
+                      <pp-icon type="tools" name="search" monochrome="true" class="size-4" aria-hidden="true"></pp-icon><span data-pro-cfm-search-label>Buscar no CFM</span>
+                    </button>
+                    <p class="pp-pro-cfm__hint" data-pro-cfm-hint></p>
+                  </div>
+                  <div class="pp-pro-cfm__result" data-pro-cfm-result aria-live="polite" hidden>
+                    <div class="pp-pro-cfm__item">
+                      <span class="pp-pro-cfm__label">Situação</span>
+                      <span class="pp-pro-cfm__badge" data-pro-cfm-status></span>
+                    </div>
+                    <div class="pp-pro-cfm__item" data-pro-cfm-name-item>
+                      <span class="pp-pro-cfm__label">Nome cadastrado no CFM</span>
+                      <span class="pp-pro-cfm__badge" data-pro-cfm-name>
+                        <span data-pro-cfm-name-text></span>
+                        <button type="button" class="pp-pro-cfm__copy" data-pro-cfm-copy aria-label="Copiar o nome do CFM" title="Copiar o nome do CFM">
+                          <pp-icon type="tools" name="copy" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>
+                        </button>
+                      </span>
+                      <span class="pp-pro-cfm__mismatch" data-pro-cfm-mismatch>
+                        O nome no CFM é diferente do cadastrado no Pega Plantão.
+                        <button type="button" class="pp-pro-cfm__use" data-pro-cfm-use>Usar o nome do CFM</button>
+                      </span>
+                    </div>
+                    <div class="pp-pro-cfm__item pp-pro-cfm__item--wide" data-pro-cfm-specialties-item>
+                      <span class="pp-pro-cfm__label">Especialidades</span>
+                      <span class="pp-pro-cfm__chips" data-pro-cfm-specialties></span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="pp-shift-section mb-0">
+                <h3>Admissão</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field"><span>Data de admissão</span><input name="admission" type="date" /></label>
+                  <label class="pp-field"><span>Código</span><input name="code" maxlength="20" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__full"><span>Detalhes</span><textarea name="details" rows="3" maxlength="600" class="pp-textarea"></textarea></label>
+                </div>
+              </section>
+            </div>
+
+            <!-- Outros detalhes -->
+            <div data-pro-panel="outros" hidden>
+              <p class="pp-shift-notice pp-pro-lgpd">
+                <span>O conteúdo informado abaixo é de responsabilidade exclusiva do cliente/usuário. Informe apenas dados cujo tratamento tenha base legal (LGPD, Lei 13.709/2018, arts. 7º, 11 e 14).</span>
+              </p>
+              <section class="pp-shift-section mb-0">
+                <h3>Informações pessoais e jornada</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <div class="pp-field relative">
+                    <label for="pro-gender" class="pp-select-label">Identidade de gênero</label>
+                    <select id="pro-gender" name="gender" class="pp-select w-full">
+                      <option value="">Não informado</option><option>Homem cisgênero</option><option>Homem transexual</option><option>Mulher cisgênero</option><option>Mulher transexual</option><option>Não binário</option><option>Travesti</option>
+                    </select>
+                  </div>
+                  <div class="pp-field relative">
+                    <label for="pro-race" class="pp-select-label">Declaração racial</label>
+                    <select id="pro-race" name="race" class="pp-select w-full">
+                      <option value="">Não informado</option><option>Amarela</option><option>Branca</option><option>Indígena</option><option>Parda</option><option>Preta</option>
+                    </select>
+                  </div>
+                  <div class="pp-field relative">
+                    <label for="pro-turn" class="pp-select-label">Turno de trabalho</label>
+                    <select id="pro-turn" name="turn" class="pp-select w-full">
+                      <option value="">Não informado</option><option>Diurno</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option>
+                    </select>
+                  </div>
+                  <label class="pp-field"><span>Carga horária semanal (h)</span><input name="weeklyHours" type="number" min="0" max="168" inputmode="numeric" /></label>
+                </div>
+              </section>
+            </div>
+
+            <!-- Endereço -->
+            <div data-pro-panel="endereco" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Endereço</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field"><span>CEP</span><input name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span>Rua</span><input name="street" maxlength="100" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Número</span><input name="number" maxlength="10" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Bairro</span><input name="district" maxlength="60" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Complemento</span><input name="complement" maxlength="60" autocomplete="off" /></label>
+                  <div class="pp-field relative">
+                    <label for="pro-address-uf" class="pp-select-label">UF</label>
+                    <select id="pro-address-uf" name="addressUf" class="pp-select w-full" data-pro-address-uf></select>
+                  </div>
+                  <label class="pp-field"><span>Cidade</span><input name="city" maxlength="60" autocomplete="off" /></label>
+                </div>
+              </section>
+            </div>
+
+            <!-- Grupos: locais, setores e grupos do profissional -->
+            <div data-pro-panel="grupos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Locais, setores e grupos</h3>
+                <p class="pp-pro-hint">Marque os locais, setores e grupos aos quais o profissional pertence.</p>
+                <div class="pp-shift-announce pp-pro-groups">
+                  <div class="pp-field">
+                    <label for="pro-groups-search" class="pp-select-label">Buscar</label>
+                    <input id="pro-groups-search" type="search" autocomplete="off" placeholder="Digite o nome do grupo, local ou setor" data-pro-groups-filter />
+                  </div>
+                  <div class="pp-pro-groups-bar">
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" class="sr-only" data-pro-groups-only /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Exibir só os marcados
+                    </label>
+                    <span class="pp-pro-hint ml-auto mb-0" aria-live="polite" data-pro-groups-count></span>
+                  </div>
+                  <ul class="pp-shift-announce-list scrollbar-slim" aria-label="Locais, setores e grupos" data-pro-groups></ul>
+                  <p class="pp-shift-empty" data-pro-groups-empty hidden>Nenhum grupo, local ou setor encontrado.</p>
+                </div>
+              </section>
+            </div>
+
+            <!-- Dados bancários -->
+            <div data-pro-panel="bancarios" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Contas para pagamento</h3>
+                <p class="pp-pro-hint">A conta principal é usada nas remessas do Fechamento.</p>
+                <div class="pp-shift-box p-0">
+                  <table class="pp-pro-subtable">
+                    <thead><tr><th scope="col">Principal</th><th scope="col">Tipo</th><th scope="col">Documento / chave</th><th scope="col">Titular</th><th scope="col">Banco</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <tbody data-pro-accounts></tbody>
+                  </table>
+                  <p class="pp-pro-empty" data-pro-accounts-empty hidden>Nenhuma conta cadastrada.</p>
+                </div>
+                <fieldset class="pp-shift-box pp-pro-add" data-pro-account-form>
+                  <legend>Adicionar conta</legend>
+                  <div class="pp-field relative">
+                    <label for="pro-account-type" class="pp-select-label">Tipo</label>
+                    <select id="pro-account-type" class="pp-select w-40" data-pro-account-type>
+                      <option>PIX</option><option>Conta corrente</option><option>Poupança</option>
+                    </select>
+                  </div>
+                  <label class="pp-field w-56"><span data-pro-account-doc-label>Chave PIX</span><input data-pro-account-doc maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field w-56"><span>Titular</span><input data-pro-account-holder maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field w-56" data-pro-account-bank-field hidden><span>Banco · agência · conta</span><input data-pro-account-bank maxlength="80" placeholder="001 · 1234 · 12345-6" autocomplete="off" /></label>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-account-add>
+                    <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar
+                  </button>
+                </fieldset>
+              </section>
+            </div>
+
+            <!-- Documentos -->
+            <div data-pro-panel="documentos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Documentos enviados pelo profissional</h3>
+                <p class="pp-pro-hint">Aprove ou recuse os que estão aguardando análise.</p>
+                <div class="pp-shift-box p-0">
+                  <table class="pp-pro-subtable">
+                    <thead><tr><th scope="col">Categoria</th><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <tbody data-pro-documents></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <!-- Contratação -->
+            <div data-pro-panel="contratacao" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Períodos de contratação</h3>
+                <div class="pp-shift-box p-0">
+                  <table class="pp-pro-subtable">
+                    <thead><tr><th scope="col">Tipo</th><th scope="col">Período</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <tbody data-pro-contracts></tbody>
+                  </table>
+                  <p class="pp-pro-empty" data-pro-contracts-empty hidden>Nenhum período cadastrado.</p>
+                </div>
+                <fieldset class="pp-shift-box pp-pro-add">
+                  <legend>Adicionar período</legend>
+                  <div class="pp-field relative">
+                    <label for="pro-contract-type" class="pp-select-label">Tipo</label>
+                    <select id="pro-contract-type" class="pp-select w-40" data-pro-contract-type>
+                      <option>CLT</option><option>PJ</option><option>Cooperado</option><option>Autônomo</option><option>Residente</option>
+                    </select>
+                  </div>
+                  <label class="pp-field w-40"><span>Início</span><input type="date" data-pro-contract-from /></label>
+                  <label class="pp-field w-40"><span>Fim</span><input type="date" data-pro-contract-to data-date-min="[data-pro-contract-from]" /></label>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-contract-add>
+                    <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar
+                  </button>
+                </fieldset>
+              </section>
+            </div>
+
+            <!-- Afastamentos -->
+            <div data-pro-panel="afastamentos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Afastamentos</h3>
+                <p class="pp-pro-hint">No período de afastamento o profissional não aparece para ser escalado no local.</p>
+                <div class="pp-shift-box p-0">
+                  <table class="pp-pro-subtable">
+                    <thead><tr><th scope="col">Período</th><th scope="col">Tipo</th><th scope="col">Local</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <tbody data-pro-leaves></tbody>
+                  </table>
+                  <p class="pp-pro-empty" data-pro-leaves-empty hidden>Nenhum afastamento cadastrado.</p>
+                </div>
+                <fieldset class="pp-shift-box pp-pro-add">
+                  <legend>Adicionar afastamento</legend>
+                  <label class="pp-field w-40"><span>Início</span><input type="date" data-pro-leave-from /></label>
+                  <label class="pp-field w-40"><span>Fim</span><input type="date" data-pro-leave-to data-date-min="[data-pro-leave-from]" /></label>
+                  <div class="pp-field relative">
+                    <label for="pro-leave-type" class="pp-select-label">Tipo</label>
+                    <select id="pro-leave-type" class="pp-select w-44" data-pro-leave-type>
+                      <option>Férias</option><option>Licença médica</option><option>Licença maternidade</option><option>Congresso</option><option>Outro</option>
+                    </select>
+                  </div>
+                  <div class="pp-field relative">
+                    <label for="pro-leave-place" class="pp-select-label">Local</label>
+                    <select id="pro-leave-place" class="pp-select w-64" data-pro-leave-place></select>
+                  </div>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-leave-add>
+                    <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar
+                  </button>
+                </fieldset>
+              </section>
+            </div>
+
+            <!-- Habilidades -->
+            <div data-pro-panel="habilidades" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Habilidades</h3>
+                <p class="pp-pro-hint">Usadas para filtrar quem pode assumir um plantão (aba Habilidades do plantão).</p>
+                <div class="pp-shift-box pp-pro-skills" data-pro-skills></div>
+              </section>
+            </div>
+
+            <!-- Anexos -->
+            <div data-pro-panel="anexos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Anexos</h3>
+                <p class="pp-pro-hint">Arquivos vinculados ao profissional (no protótipo, só o nome fica salvo).</p>
+                <div class="pp-shift-box p-0">
+                  <table class="pp-pro-subtable">
+                    <thead><tr><th scope="col">Arquivo</th><th scope="col">Adicionado em</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <tbody data-pro-attachments></tbody>
+                  </table>
+                  <p class="pp-pro-empty" data-pro-attachments-empty hidden>Sem anexos.</p>
+                </div>
+                <div class="mt-3">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-attach>
+                    <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar arquivo
+                  </button>
+                  <input type="file" class="sr-only" tabindex="-1" aria-hidden="true" multiple data-pro-attach-file />
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Adicionar a / remover de um grupo (selecionados) -->
+    <dialog id="pro-group-modal" class="pp-modal pp-confirm-modal" aria-labelledby="pro-group-title">
+      <form class="pp-modal__layout" novalidate data-pro-group-form>
+        <div class="pp-modal__header">
+          <h2 id="pro-group-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebar" name="professionals" class="size-7" aria-hidden="true"></pp-icon><span data-pro-group-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-pro-group-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading" data-pro-group-heading></p>
+          <div class="pp-confirm-modal__field relative mt-4">
+            <label for="pro-group-target" class="pp-select-label">Local, setor ou grupo</label>
+            <select id="pro-group-target" class="pp-select w-full" data-pro-group-target></select>
+          </div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-pro-group-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-pro-group-submit>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-pro-group-submit-label></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmações (remover profissional, descartar alterações) -->
+    <dialog id="pro-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="pro-confirm-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="pro-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-7" aria-hidden="true"></pp-icon><span data-pro-confirm-title></span>
+          </h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" data-pro-confirm-text></div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="submit" value="cancel" class="pp-btn pp-btn--secondary pp-btn--outline" autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--red">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-pro-confirm-accept></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals.js"></script>
+  </body>
+</html>
