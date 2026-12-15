@@ -86,7 +86,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
       <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-cancel-schedule-close>
         <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Voltar
       </button>
-      <button type="submit" class="pp-btn">
+      <button type="submit" class="pp-btn py-1.75">
         <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon>Criar solicitação
       </button>
     </div>
@@ -114,7 +114,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
       <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-delete-shift-close autofocus>
         <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
       </button>
-      <button type="submit" class="pp-btn pp-btn--red" value="apagar">
+      <button type="submit" class="pp-btn pp-btn--red py-1.75" value="apagar">
         <pp-icon type="tools" name="delete" monochrome="true" class="size-5"></pp-icon>Apagar plantão
       </button>
     </div>
@@ -179,7 +179,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
         <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Apagar plantão" aria-label="Apagar plantão" data-shift-delete data-edit-only hidden>
           <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
         </button>
-        <button type="submit" class="pp-btn">
+        <button type="submit" class="pp-btn py-2">
           <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-shift-submit>Salvar e criar plantão</span>
         </button>
       </div>
@@ -342,7 +342,7 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
               <label class="pp-field w-32"><span>Entrada (hora)</span><input id="shift-checkin-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkin-time" /></label>
               <label class="pp-field w-36"><span>Saída (data)</span><input id="shift-checkout-date" type="date" name="checkout-date" data-date-min="#shift-checkin-date" /></label>
               <label class="pp-field w-32"><span>Saída (hora)</span><input id="shift-checkout-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="([01]\d|2[0-3]):[0-5]\d" placeholder="00:00" title="Horário em 24h, ex.: 07:00 ou 19:00" data-time-24h name="checkout-time" /></label>
-              <button type="button" class="pp-btn pp-btn--outline py-2" data-shift-copy-times>
+              <button type="button" class="pp-btn pp-btn--outline py-1.75" data-shift-copy-times>
                 <pp-icon type="tools" name="copy" class="size-5" data-copy-icon></pp-icon>
                 <span data-copy-label>Copiar dados do plantão</span>
               </button>

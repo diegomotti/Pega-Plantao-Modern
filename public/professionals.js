@@ -286,9 +286,10 @@
   }
 
   /* Coluna Documentos: um ícone por situação ativa
-     (vencido, não enviado, recusado), com a lista dos documentos no balão.
+     (aguardando análise, vencido, não enviado, recusado), com a lista dos documentos no balão.
      Clicar abre o cadastro na aba Documentos. */
   const DOC_ALERTS = [
+    ["aguardando", "fileSended", "Documento aguardando análise", "Documentos aguardando análise"],
     ["vencido", "fileExpired", "Documento vencido", "Documentos vencidos"],
     ["pendente", "fileNotSended", "Documento não enviado", "Documentos não enviados"],
     ["recusado", "fileRecused", "Documento recusado", "Documentos recusados"],
