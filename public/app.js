@@ -529,6 +529,11 @@ function setupDialogMenu(root) {
     const top = below + height <= window.innerHeight - gap ? below : Math.max(rect.top - height - gap, gap);
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
+    /* Dentro de um modal com animação (transform), o "fixed" passa a contar a
+       partir do modal, não da tela: corrige pela posição medida. */
+    const placed = menu.getBoundingClientRect();
+    if (Math.abs(placed.left - left) > 0.5) menu.style.left = `${2 * left - placed.left}px`;
+    if (Math.abs(placed.top - top) > 0.5) menu.style.top = `${2 * top - placed.top}px`;
   };
   const setOpen = (open) => {
     clearTimeout(timer);

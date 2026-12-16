@@ -148,10 +148,13 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
           <pp-icon type="services" name="duty" class="size-8"></pp-icon>
           <span data-shift-title>Criar Plantão</span>
         </h2>
-        <button type="button" class="pp-shift-history-btn" title="Histórico de alterações" aria-pressed="false" data-shift-history data-edit-only hidden>
-          <pp-icon type="tools" name="history" class="size-5"></pp-icon>
-          <span>Histórico de alterações</span>
-        </button>
+        <span class="pp-tooltip">
+          <button type="button" class="pp-shift-history-btn" aria-pressed="false" data-shift-history data-edit-only hidden>
+            <pp-icon type="tools" name="history" class="size-5"></pp-icon>
+            <span>Histórico de alterações</span>
+          </button>
+          <span class="pp-tooltip__bubble" aria-hidden="true">Histórico</span>
+        </span>
       </div>
       <div class="pp-shift-header-actions">
         <span>Informar:</span>

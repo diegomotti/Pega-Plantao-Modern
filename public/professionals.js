@@ -1424,7 +1424,7 @@
     const doc = currentDoc;
     const sent = Boolean(doc.fileName);
     const [, tone] = DOC_STATUS[doc.status];
-    dm("person").textContent = form.elements.name.value.trim() || "Profissional";
+    dm("person").textContent = `Documentos de ${form.elements.name.value.trim() || "Profissional"}`;
     dm("title").textContent = doc.title;
     const status = dm("status");
     status.textContent = DOC_STATUS_LINE[doc.status];
@@ -1436,6 +1436,9 @@
     note.textContent = doc.note || "Não há observação.";
     note.classList.toggle("pp-pro-doc-modal__empty", !doc.note);
     const sending = mode === "send";
+    /* No envio fica só o título e o cartão de envio: os dados do arquivo
+       atual (classificação, arquivo, validade, observação) somem. */
+    dm("info").hidden = sending;
     dm("attach").hidden = !sent || sending;
     dm("reason").hidden = !(doc.status === "recusado" && doc.rejectionReason) || sending;
     dm("reason-text").textContent = doc.rejectionReason || "";
@@ -1444,16 +1447,17 @@
     /* Aprovar/Recusar no cabeçalho, conforme a situação. */
     dm("approve").hidden = sending || !["aguardando", "recusado"].includes(doc.status);
     dm("reject").hidden = sending || !["aguardando", "aprovado", "vencido"].includes(doc.status);
-    dm("sent").textContent = doc.sentAt ? `Enviado por ${doc.sentBy} em ${brDateTime(doc.sentAt)}` : "Ainda não enviado";
-    dm("moderated").textContent = doc.moderatedAt ? `${doc.status === "recusado" ? "Recusado" : "Aprovado"} por ${doc.moderatedBy} em ${brDateTime(doc.moderatedAt)}` : "";
+    /* Rodapé: quem na 1ª linha, quando na 2ª (cabe em modal estreito). */
+    const footerLines = (who, when) => `<span class="block">${escape(who)}</span><span class="block">em ${escape(when)}</span>`;
+    dm("sent").innerHTML = doc.sentAt ? footerLines(`Enviado por ${doc.sentBy}`, brDateTime(doc.sentAt)) : "Ainda não enviado";
+    dm("moderated").innerHTML = doc.moderatedAt ? footerLines(`${doc.status === "recusado" ? "Recusado" : "Aprovado"} por ${doc.moderatedBy}`, brDateTime(doc.moderatedAt)) : "";
     const history = doc.history || [];
     dm("history-list").innerHTML = history.length
       ? history
           .map(
             (item, index) => `<li class="pp-pro-doc-history__item">
-              <span class="min-w-0"><span class="pp-pro-doc-history__file">${escape(item.fileName)}</span>
-              <span class="pp-pro-account-sub">${brDateTime(item.date)}${item.validity ? ` · validade ${brDate(item.validity)}` : ""}</span></span>
-              <span class="pp-pro-actions">${docButton("data-pro-doc-history-view", index, "Ver")}${docButton("data-pro-doc-history-download", index, "Baixar")}</span>
+              <a class="pp-pro-doc-history__file" href="#" target="_blank" rel="noopener" data-pro-doc-history-view="${index}">${escape(item.fileName)}<span class="sr-only"> (abre em nova aba)</span></a>
+              <span class="pp-pro-account-sub">${brDateTime(item.date)}</span>${item.validity ? `<span class="pp-pro-account-sub">Validade ${brDate(item.validity)}</span>` : ""}
             </li>`
           )
           .join("")
@@ -1468,14 +1472,31 @@
     }
   }
 
+  /* Ilustração animada à esquerda: a animação de entrada completa toca só na
+     primeira abertura do modal nesta visita à página. O SVG fica no <dialog>
+     depois disso, já montado (os documentos seguem flutuando), para quem
+     revisa vários documentos seguidos não ver a entrada toda vez. */
+  const DOC_ART_URL = "/assets/illustrations/pp-documents-guy-animated.svg";
+  let docArtRequested = false;
+  function playDocumentArt() {
+    if (docArtRequested) return;
+    docArtRequested = true;
+    fetch(DOC_ART_URL)
+      .then((response) => (response.ok ? response.text() : ""))
+      .then((svg) => {
+        if (svg) dm("art").innerHTML = svg.replace(/\s(role|aria-label)="[^"]*"/g, "");
+      })
+      .catch(() => {});
+  }
+
   function openDocument(id, { mode = "view" } = {}) {
     currentDoc = work.documents.find((doc) => doc.id === id);
     if (!currentDoc) return;
     docOpener = document.activeElement;
-    dm("history").hidden = true;
-    dm("history-toggle").setAttribute("aria-expanded", "false");
+    dm("history").dispatchEvent(new CustomEvent("dialog-menu-close"));
     renderDocumentModal(mode);
     docModal.showModal();
+    playDocumentArt();
     (mode === "send" ? dm("pick") : dm("approve").hidden ? dm("close") : dm("approve")).focus();
   }
   function closeDocument(message) {
@@ -1485,6 +1506,10 @@
   }
   docModal.addEventListener("close", () => {
     currentDoc = null;
+    /* O <dialog> fechado tem display:none, e o navegador reinicia as
+       animações CSS ao reabrir: ppi-static desliga a entrada (fica só a
+       flutuação dos documentos). */
+    dm("art").querySelector("svg")?.classList.add("ppi-static");
     if (docOpener?.isConnected) docOpener.focus({ preventScroll: true });
   });
   dm("close").addEventListener("click", () => docModal.close());
@@ -1519,20 +1544,20 @@
   /* Anexo e histórico: no protótipo não há arquivo de verdade. */
   dm("view").addEventListener("click", () => showToast(`Abrindo “${currentDoc.fileName}” em outra aba.`, { tone: "info" }));
   dm("download").addEventListener("click", () => downloadToast(currentDoc.fileName));
-  dm("history-toggle").addEventListener("click", () => {
-    const open = dm("history").hidden;
-    dm("history").hidden = !open;
-    dm("history-toggle").setAttribute("aria-expanded", String(open));
-    if (open) dm("history").scrollIntoView({ block: "nearest", behavior: "smooth" });
-  });
+  /* O histórico abre num pp-dialog-menu (app.js), ligado ao ícone do cabeçalho;
+     o X fecha o painel e devolve o foco ao ícone. */
+  dm("history-close").addEventListener("click", () => dm("history").dispatchEvent(new CustomEvent("dialog-menu-close")));
   dm("history-list").addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    const view = target?.closest("[data-pro-doc-history-view]");
-    const download = target?.closest("[data-pro-doc-history-download]");
-    const item = currentDoc.history[Number((view || download)?.dataset.proDocHistoryView ?? (view || download)?.dataset.proDocHistoryDownload)];
+    /* O nome do arquivo é um link para ele em outra aba; no protótipo não há
+       arquivo de verdade, então só avisa. */
+    const link = target?.closest("[data-pro-doc-history-view]");
+    const item = link && currentDoc.history[Number(link.dataset.proDocHistoryView)];
     if (!item) return;
-    if (view) showToast(`Abrindo “${item.fileName}” em outra aba.`, { tone: "info" });
-    else downloadToast(item.fileName);
+    event.preventDefault();
+    /* Fecha o painel para o aviso do modal ficar à vista. */
+    dm("history").dispatchEvent(new CustomEvent("dialog-menu-close"));
+    showToast(`Abrindo “${item.fileName}” em outra aba.`, { tone: "info" });
   });
 
   /* Envio pela coordenação: arquivo (PDF ou imagem), validade quando o

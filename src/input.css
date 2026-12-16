@@ -4839,7 +4839,7 @@
   /* Modal do documento (como o da tela atual): menor que o do cadastro, com
      a altura do conteúdo. */
   .pp-modal.pp-pro-doc-modal {
-    @apply max-w-170;
+    @apply max-w-170 md:max-w-220;
     height: fit-content;
   }
 
@@ -4852,8 +4852,9 @@
     @apply truncate text-lg leading-6 font-semibold;
   }
 
+  /* LGPD, Recusar e Aprovar encostados à direita, junto do X. */
   .pp-pro-doc-modal__actions {
-    @apply flex shrink-0 items-center gap-2;
+    @apply ml-auto flex shrink-0 items-center gap-2;
   }
 
   .pp-pro-doc-modal__actions [hidden] {
@@ -4865,8 +4866,22 @@
     color: var(--pp-theme-accent);
   }
 
+  /* Corpo: ilustração animada à esquerda (só de md para cima) e o conteúdo
+     do documento à direita. */
   .pp-pro-doc-modal__body {
-    @apply flex flex-col gap-5;
+    @apply flex items-start gap-8;
+  }
+
+  .pp-pro-doc-modal__art {
+    @apply hidden w-48 shrink-0 self-center md:block;
+  }
+
+  .pp-pro-doc-modal__art svg {
+    @apply block h-auto w-full;
+  }
+
+  .pp-pro-doc-modal__content {
+    @apply flex min-w-0 flex-1 flex-col gap-5;
   }
 
   .pp-pro-doc-modal__body [hidden] {
@@ -4948,7 +4963,7 @@
   }
 
   .pp-pro-doc-send__file {
-    @apply -mt-2 flex flex-wrap items-center gap-3;
+    @apply flex flex-wrap items-center gap-3;
   }
 
   .pp-pro-doc-send__name {
@@ -4967,32 +4982,54 @@
     @apply w-full min-w-0;
   }
 
-  .pp-pro-doc-history {
-    @apply flex flex-col gap-2;
+  /* Observação: linha inteira abaixo da validade, baixa (2 linhas pelo
+     rows="2", sem a altura mínima do .pp-textarea); dá para esticar. */
+  .pp-pro-doc-send__note {
+    @apply sm:col-span-2;
+  }
+
+  .pp-pro-doc-send__note .pp-textarea {
+    @apply min-h-0;
+  }
+
+  /* Histórico de arquivos aprovados: pp-dialog-menu no ícone do cabeçalho do
+     modal de documento, mais largo para caber nome, data e Ver/Baixar. */
+  .pp-dialog-menu.pp-pro-doc-history {
+    @apply w-70 max-w-[calc(100vw-32px)];
+  }
+
+  /* Título e X de fechar, como na legenda "Situação dos documentos". */
+  .pp-pro-doc-history__head {
+    @apply flex items-center justify-between gap-2 border-b border-gray-100 py-1.5 pr-2 pl-3;
   }
 
   .pp-pro-doc-history__list {
-    @apply flex flex-col;
+    @apply flex max-h-72 flex-col overflow-y-auto;
   }
 
+  /* Nome do arquivo (link para ele em outra aba), data e validade. */
   .pp-pro-doc-history__item {
-    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2 last:border-b-0;
+    @apply flex flex-col items-start border-b border-gray-100 py-2.5 last:border-b-0;
   }
 
+  /* Data e validade quebram linha em vez de cortar no painel estreito. */
   .pp-pro-doc-history__item .pp-pro-account-sub {
-    @apply max-w-none;
+    @apply block max-w-none overflow-visible whitespace-normal;
   }
 
   .pp-pro-doc-history__file {
-    @apply block truncate text-sm font-medium text-ink;
+    @apply block max-w-full truncate rounded-sm text-sm font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
   }
 
-  .pp-pro-doc-history__item .pp-btn {
-    @apply h-8 px-3 py-0 text-xs;
-  }
-
+  /* Rodapé em duas colunas: "Enviado por" à esquerda e "Aprovado/Recusado
+     por" à direita, em letra menor para caber numa linha cada. */
   .pp-modal__footer.pp-pro-doc-modal__footer {
-    @apply flex-wrap justify-between gap-x-4 gap-y-1 text-xs font-medium tracking-wide text-muted uppercase;
+    @apply grid grid-cols-2 gap-x-6 text-[0.6875rem] leading-4 font-medium tracking-wide text-muted uppercase;
+  }
+
+  .pp-pro-doc-modal__footer > :last-child {
+    @apply text-right;
   }
 
   .pp-pro-skills {
@@ -5391,8 +5428,15 @@
   }
 
   .pp-tooltip:hover .pp-tooltip__bubble,
-  .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble {
+  .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble,
+  .pp-tooltip:has(> button:focus-visible) .pp-tooltip__bubble {
     @apply visible opacity-100;
+  }
+
+  /* Botão que abre um painel (ex.: Histórico no cabeçalho do modal): com o
+     painel aberto, o balão sai do caminho. */
+  .pp-tooltip:has(> [aria-expanded="true"]) .pp-tooltip__bubble {
+    @apply invisible opacity-0;
   }
 
   /* À esquerda do gatilho (botões de Opções no fim das linhas): centrado

@@ -66,6 +66,7 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --blur-sm: 8px;
     --blur-lg: 16px;
@@ -1051,6 +1052,10 @@
   .duration-500 {
     --tw-duration: 500ms;
     transition-duration: 500ms;
+  }
+  .ease-in-out {
+    --tw-ease: var(--ease-in-out);
+    transition-timing-function: var(--ease-in-out);
   }
   @media (hover: hover) {
     .hover\:scale-\[1\.04\]:hover {
@@ -8868,6 +8873,9 @@
   }
   .pp-modal.pp-pro-doc-modal {
     max-width: calc(var(--spacing) * 170);
+    @media (width >= 48rem) {
+      max-width: calc(var(--spacing) * 220);
+    }
     height: fit-content;
   }
   .pp-pro-doc-modal__who {
@@ -8889,6 +8897,7 @@
     font-weight: var(--font-weight-semibold);
   }
   .pp-pro-doc-modal__actions {
+    margin-left: auto;
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -8918,6 +8927,27 @@
   }
   .pp-pro-doc-modal__body {
     display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 8);
+  }
+  .pp-pro-doc-modal__art {
+    display: none;
+    width: calc(var(--spacing) * 48);
+    flex-shrink: 0;
+    align-self: center;
+    @media (width >= 48rem) {
+      display: block;
+    }
+  }
+  .pp-pro-doc-modal__art svg {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+  .pp-pro-doc-modal__content {
+    display: flex;
+    min-width: 0px;
+    flex: 1;
     flex-direction: column;
     gap: calc(var(--spacing) * 5);
   }
@@ -9050,7 +9080,6 @@
     border-color: var(--pp-theme-accent);
   }
   .pp-pro-doc-send__file {
-    margin-top: calc(var(--spacing) * -2);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -9082,63 +9111,100 @@
     width: 100%;
     min-width: 0px;
   }
-  .pp-pro-doc-history {
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--spacing) * 2);
+  @media (width >= 40rem) {
+    .pp-pro-doc-send__note {
+      grid-column: span 2 / span 2;
+    }
   }
-  .pp-pro-doc-history__list {
-    display: flex;
-    flex-direction: column;
+  .pp-pro-doc-send__note .pp-textarea {
+    min-height: 0px;
   }
-  .pp-pro-doc-history__item {
+  .pp-dialog-menu.pp-pro-doc-history {
+    width: calc(var(--spacing) * 70);
+    max-width: calc(100vw - 32px);
+  }
+  .pp-pro-doc-history__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 2);
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
     border-color: var(--color-gray-100);
-    padding-block: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 1.5);
+    padding-right: calc(var(--spacing) * 2);
+    padding-left: calc(var(--spacing) * 3);
+  }
+  .pp-pro-doc-history__list {
+    display: flex;
+    max-height: calc(var(--spacing) * 72);
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .pp-pro-doc-history__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+    border-color: var(--color-gray-100);
+    padding-block: calc(var(--spacing) * 2.5);
     &:last-child {
       border-bottom-style: var(--tw-border-style);
       border-bottom-width: 0px;
     }
   }
   .pp-pro-doc-history__item .pp-pro-account-sub {
+    display: block;
     max-width: none;
+    overflow: visible;
+    white-space: normal;
   }
   .pp-pro-doc-history__file {
     display: block;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    border-radius: var(--radius-sm);
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
-    color: var(--color-ink);
-  }
-  .pp-pro-doc-history__item .pp-btn {
-    height: calc(var(--spacing) * 8);
-    padding-inline: calc(var(--spacing) * 3);
-    padding-block: 0px;
-    font-size: var(--text-xs);
-    line-height: var(--tw-leading, var(--text-xs--line-height));
+    text-underline-offset: 2px;
+    &:hover {
+      @media (hover: hover) {
+        text-decoration-line: underline;
+      }
+    }
+    &:focus-visible {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+    &:focus-visible {
+      outline-color: var(--color-primary-500);
+    }
+    color: var(--pp-theme-accent);
   }
   .pp-modal__footer.pp-pro-doc-modal__footer {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    column-gap: calc(var(--spacing) * 4);
-    row-gap: var(--spacing);
-    font-size: var(--text-xs);
-    line-height: var(--tw-leading, var(--text-xs--line-height));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 6);
+    font-size: 0.6875rem;
+    --tw-leading: calc(var(--spacing) * 4);
+    line-height: calc(var(--spacing) * 4);
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
     --tw-tracking: var(--tracking-wide);
     letter-spacing: var(--tracking-wide);
     color: var(--color-muted);
     text-transform: uppercase;
+  }
+  .pp-pro-doc-modal__footer > :last-child {
+    text-align: right;
   }
   .pp-pro-skills {
     display: flex;
@@ -9818,9 +9884,13 @@
     right: calc(var(--spacing) * 3);
     left: auto;
   }
-  .pp-tooltip:hover .pp-tooltip__bubble, .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble {
+  .pp-tooltip:hover .pp-tooltip__bubble, .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble, .pp-tooltip:has(> button:focus-visible) .pp-tooltip__bubble {
     visibility: visible;
     opacity: 100%;
+  }
+  .pp-tooltip:has(> [aria-expanded="true"]) .pp-tooltip__bubble {
+    visibility: hidden;
+    opacity: 0%;
   }
   .pp-tooltip--left .pp-tooltip__bubble {
     top: calc(1 / 2 * 100%);
@@ -13123,6 +13193,10 @@
   syntax: "*";
   inherits: false;
 }
+@property --tw-ease {
+  syntax: "*";
+  inherits: false;
+}
 @property --tw-backdrop-blur {
   syntax: "*";
   inherits: false;
@@ -13233,6 +13307,7 @@
       --tw-drop-shadow-alpha: 100%;
       --tw-drop-shadow-size: initial;
       --tw-duration: initial;
+      --tw-ease: initial;
       --tw-backdrop-blur: initial;
       --tw-backdrop-brightness: initial;
       --tw-backdrop-contrast: initial;
