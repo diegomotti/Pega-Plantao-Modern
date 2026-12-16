@@ -1821,7 +1821,7 @@ function setupSelect(root) {
     const term = normalize(search.value.trim());
     let count = 0;
     options().forEach((item) => {
-      const match = !term || normalize(item.textContent).includes(term);
+      const match = !term || normalize(item.dataset.label ?? item.textContent).includes(term);
       item.hidden = !match;
       if (match) count += 1;
     });
@@ -1861,6 +1861,23 @@ function setupSelect(root) {
         item.setAttribute("aria-selected", "false");
         if (option.disabled || option.parentElement?.disabled) item.setAttribute("aria-disabled", "true");
         item.textContent = option.textContent.trim();
+        /* <option data-tag="Setor" data-tag-tone="setor" data-indent>: etiqueta
+           à direita e recuo, como nas listas de locais/setores/grupos (aba
+           Anunciar do plantão, aba Grupos do profissional). A busca ignora a
+           etiqueta. */
+        if (option.dataset.tag) {
+          item.dataset.label = item.textContent;
+          const text = document.createElement("span");
+          text.className = "min-w-0 truncate";
+          text.textContent = item.textContent;
+          const tag = document.createElement("span");
+          tag.className = `pp-shift-tag${option.dataset.tagTone ? ` pp-shift-tag--${option.dataset.tagTone}` : ""}`;
+          tag.textContent = option.dataset.tag;
+          tag.setAttribute("aria-hidden", "true");
+          item.replaceChildren(text, tag);
+          item.classList.add("pp-select-option--tagged");
+        }
+        if (option.hasAttribute("data-indent")) item.classList.add("pp-select-option--indent");
         if (option.dataset.color) {
           const dot = document.createElement("span");
           dot.className = "pp-select-dot";

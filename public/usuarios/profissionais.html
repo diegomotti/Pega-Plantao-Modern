@@ -30,11 +30,11 @@
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Profissionais">
           <h1 class="sr-only">Profissionais</h1>
 
-          <!-- Filtros: aplicam na hora (sem botão Filtrar). -->
+          <!-- Filtros: aplicam ao clicar em Filtrar (ou Enter na busca), como na Busca de plantões. -->
           <form class="pp-search-filters" aria-label="Filtros dos profissionais" data-pro-filters novalidate>
             <div class="pp-search-filters__row">
               <label class="pp-field w-72"><span>Nome, e-mail ou registro</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar profissional" /></label>
-              <div class="relative">
+              <div class="relative pp-pro-filter-group">
                 <label for="pro-filter-group" class="pp-select-label">Local, setor ou grupo</label>
                 <select id="pro-filter-group" name="grupo" class="pp-select w-80" data-pro-filter-group>
                   <option value="">Todos os locais, setores e grupos</option>
@@ -46,9 +46,24 @@
                   <option value="">Todas as profissões</option>
                 </select>
               </div>
+              <div class="relative">
+                <label for="pro-filter-documents" class="pp-select-label">Documentos</label>
+                <select id="pro-filter-documents" name="documentos" class="pp-select w-56" data-pro-filter-documents>
+                  <option value="">Todas as situações</option>
+                  <option value="pendencias">Com alguma pendência</option>
+                  <option value="aguardando">Aguardando análise</option>
+                  <option value="vencido">Vencido</option>
+                  <option value="pendente">Não enviado</option>
+                  <option value="recusado">Recusado</option>
+                  <option value="em-dia">Em dia</option>
+                </select>
+              </div>
+              <button type="submit" class="pp-btn pp-btn--md" data-pro-filter-submit>
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
               <div class="pp-search-filters__actions">
-                <button type="button" class="pp-btn pp-btn--md" data-pro-add>
-                  <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar profissional
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-add>
+                  <pp-icon type="tools" name="plus" class="size-4"></pp-icon>Adicionar profissional
                 </button>
               </div>
             </div>
@@ -316,41 +331,132 @@
             <!-- Dados bancários -->
             <div data-pro-panel="bancarios" hidden>
               <section class="pp-shift-section mb-0">
-                <h3>Contas para pagamento</h3>
-                <p class="pp-pro-hint">A conta principal é usada nas remessas do Fechamento.</p>
+                <div class="pp-pro-accounts-head">
+                  <h3>Contas para pagamento</h3>
+                  <span class="pp-pro-star-legend pp-pro-star-legend--on">Conta principal <svg viewBox="0 0 20 20" class="pp-pro-star" aria-hidden="true"><path d="M10 1.9l2.45 4.97 5.48.8-3.97 3.87.94 5.46L10 14.42l-4.9 2.58.94-5.46-3.97-3.87 5.48-.8z" /></svg></span>
+                </div>
+                <p class="pp-pro-hint">A conta principal é usada nas remessas do Fechamento. Clique na estrela para escolher outra.</p>
                 <div class="pp-shift-box p-0">
                   <table class="pp-pro-subtable">
-                    <thead><tr><th scope="col">Principal</th><th scope="col">Tipo</th><th scope="col">Documento / chave</th><th scope="col">Titular</th><th scope="col">Banco</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <thead><tr><th scope="col">Tipo</th><th scope="col">Documento / chave</th><th scope="col">Titular</th><th scope="col">Banco</th><th scope="col" class="text-right">Opções</th></tr></thead>
                     <tbody data-pro-accounts></tbody>
                   </table>
                   <p class="pp-pro-empty" data-pro-accounts-empty hidden>Nenhuma conta cadastrada.</p>
                 </div>
-                <fieldset class="pp-shift-box pp-pro-add" data-pro-account-form>
-                  <legend>Adicionar conta</legend>
-                  <div class="pp-field relative">
-                    <label for="pro-account-type" class="pp-select-label">Tipo</label>
-                    <select id="pro-account-type" class="pp-select w-40" data-pro-account-type>
-                      <option>PIX</option><option>Conta corrente</option><option>Poupança</option>
-                    </select>
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-pro-account-new" data-pro-account-new>
+                  <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar conta bancária
+                </button>
+
+                <!-- Nova conta / editar conta: as etapas da tela atual (1. Transação, 2. Código PIX ou Nº documento,
+                     3. Nome ou razão social, 4. Dados bancários ou Nº documento). Só entra no cadastro ao salvar o profissional. -->
+                <div class="pp-shift-box pp-pro-account-form" data-pro-account-form role="group" aria-labelledby="pro-account-form-title" hidden>
+                  <div class="pp-pro-account-form__head">
+                    <h4 id="pro-account-form-title" class="pp-pro-account-form__title" data-pro-account-form-title>Nova conta bancária</h4>
+                    <div class="pp-pro-actions">
+                      <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-account-cancel>Cancelar</button>
+                      <button type="button" class="pp-btn pp-btn--md" data-pro-account-save>
+                        <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon><span data-pro-account-save-label>Adicionar conta</span>
+                      </button>
+                    </div>
                   </div>
-                  <label class="pp-field w-56"><span data-pro-account-doc-label>Chave PIX</span><input data-pro-account-doc maxlength="80" autocomplete="off" /></label>
-                  <label class="pp-field w-56"><span>Titular</span><input data-pro-account-holder maxlength="80" autocomplete="off" /></label>
-                  <label class="pp-field w-56" data-pro-account-bank-field hidden><span>Banco · agência · conta</span><input data-pro-account-bank maxlength="80" placeholder="001 · 1234 · 12345-6" autocomplete="off" /></label>
-                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-account-add>
-                    <pp-icon type="tools" name="plus" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar
-                  </button>
-                </fieldset>
+
+                  <ul class="pp-pro-account-errors" role="alert" data-pro-account-errors hidden></ul>
+
+                  <!-- Etapas lado a lado, uma por coluna (como na tela atual). -->
+                  <div class="pp-pro-steps">
+                  <div class="pp-pro-step">
+                    <p class="pp-pro-step__title">1. Transação</p>
+                    <div class="pp-pro-step__fields">
+                      <div class="pp-field relative">
+                        <label for="pro-account-payment" class="pp-select-label">Tipo *</label>
+                        <select id="pro-account-payment" class="pp-select" data-pro-account-payment>
+                          <option value="">Selecione</option>
+                          <option value="PIX">PIX</option>
+                          <option value="TED">TED</option>
+                        </select>
+                      </div>
+                      <div class="pp-field relative">
+                        <label for="pro-account-main" class="pp-select-label">Tornar principal</label>
+                        <select id="pro-account-main" class="pp-select" data-pro-account-main>
+                          <option value="nao">Não</option>
+                          <option value="sim">Sim</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pp-pro-step" data-pro-account-step="2" hidden>
+                    <p class="pp-pro-step__title" data-pro-account-step2-title>2. Código PIX</p>
+                    <div class="pp-pro-step__fields">
+                      <div class="pp-field relative">
+                        <label for="pro-account-key-type" class="pp-select-label" data-pro-account-key-type-label>Tipo de chave PIX *</label>
+                        <select id="pro-account-key-type" class="pp-select" data-pro-account-key-type></select>
+                      </div>
+                      <label class="pp-field pp-pro-step__wide" data-pro-account-doc-field hidden>
+                        <span data-pro-account-doc-label>Nº CPF *</span>
+                        <input data-pro-account-doc autocomplete="off" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="pp-pro-step" data-pro-account-step="3" hidden>
+                    <p class="pp-pro-step__title">3. Nome ou razão social</p>
+                    <div class="pp-pro-step__fields">
+                      <label class="pp-field pp-pro-step__wide"><span data-pro-account-holder-label>Nome completo</span><input data-pro-account-holder maxlength="120" autocomplete="off" /></label>
+                      <label class="pp-field pp-pro-step__wide"><span>Observação</span><input data-pro-account-note maxlength="1000" placeholder="Opcional" autocomplete="off" /></label>
+                    </div>
+                  </div>
+
+                  <div class="pp-pro-step" data-pro-account-step="4" hidden>
+                    <p class="pp-pro-step__title" data-pro-account-step4-title>4. Dados bancários</p>
+                    <div class="pp-pro-step__fields" data-pro-account-bank-fields>
+                      <div class="pp-field relative pp-pro-step__wide">
+                        <label for="pro-account-bank" class="pp-select-label">Código - Banco *</label>
+                        <select id="pro-account-bank" class="pp-select" data-pro-account-bank></select>
+                      </div>
+                      <label class="pp-field"><span>Agência *</span><input data-pro-account-branch inputmode="numeric" maxlength="6" autocomplete="off" /></label>
+                      <label class="pp-field"><span>Nº conta *</span><input data-pro-account-number inputmode="numeric" maxlength="14" placeholder="12345-6" autocomplete="off" /></label>
+                      <div class="pp-field relative">
+                        <label for="pro-account-operation" class="pp-select-label">Operação *</label>
+                        <select id="pro-account-operation" class="pp-select" data-pro-account-operation>
+                          <option value="">Selecione</option>
+                          <option value="corrente">C. Corrente</option>
+                          <option value="poupanca">C. Poupança</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="pp-pro-step__fields" data-pro-account-holder-doc-fields>
+                      <label class="pp-field pp-pro-step__wide"><span data-pro-account-holder-doc-label>Nº CPF *</span><input data-pro-account-holder-doc inputmode="numeric" maxlength="18" placeholder="CPF ou CNPJ do titular" autocomplete="off" /></label>
+                    </div>
+                  </div>
+                  </div>
+                </div>
               </section>
             </div>
 
             <!-- Documentos -->
             <div data-pro-panel="documentos" hidden>
               <section class="pp-shift-section mb-0">
-                <h3>Documentos enviados pelo profissional</h3>
-                <p class="pp-pro-hint">Aprove ou recuse os que estão aguardando análise.</p>
+                <div class="pp-pro-accounts-head">
+                  <h3>Documentos enviados pelo profissional</h3>
+                  <button type="button" class="pp-pro-info-btn" popovertarget="pro-doc-legend" aria-haspopup="dialog" aria-label="Situação dos documentos: o que cada ícone quer dizer" title="Situação dos documentos" data-pro-doc-legend-toggle>
+                    <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
+                  </button>
+                </div>
+                <!-- Legenda das situações: abre presa ao ícone, por cima do modal (popover). -->
+                <div id="pro-doc-legend" popover class="pp-pro-legend-pop" role="dialog" aria-labelledby="pro-doc-legend-title" data-pro-doc-legend>
+                  <div class="pp-pro-legend-pop__head">
+                    <p id="pro-doc-legend-title" class="pp-pro-legend-pop__title">Situação dos documentos</p>
+                    <button type="button" class="pp-pro-icon-btn pp-pro-legend-pop__close" popovertarget="pro-doc-legend" popovertargetaction="hide" aria-label="Fechar">
+                      <pp-icon type="appbar" name="close" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>
+                    </button>
+                  </div>
+                  <ul class="pp-pro-legend-pop__list" data-pro-doc-legend-list></ul>
+                </div>
+                <p class="pp-pro-hint">Clique em Ver para abrir o documento e aprovar ou recusar.</p>
                 <div class="pp-shift-box p-0">
                   <table class="pp-pro-subtable">
-                    <thead><tr><th scope="col">Categoria</th><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Opções</span></th></tr></thead>
+                    <thead><tr><th scope="col">Categoria</th><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col" class="text-right">Ações</th></tr></thead>
                     <tbody data-pro-documents></tbody>
                   </table>
                 </div>
@@ -502,6 +608,120 @@
           </button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Documento: como o modal de documento da tela atual. Dados do arquivo, anexo (Ver/Baixar), histórico de
+         arquivos aprovados e, no cabeçalho, Aprovar/Recusar. Recusar pede a justificativa. "Enviar"/"Reenviar"
+         abre o mesmo modal no modo de envio (arquivo, validade e observação). -->
+    <dialog id="pro-doc-modal" class="pp-modal pp-pro-doc-modal" aria-labelledby="pro-doc-title">
+      <div class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <div class="pp-pro-doc-modal__who">
+            <pp-icon type="tools" name="docs" class="size-7 shrink-0" aria-hidden="true"></pp-icon>
+            <span class="pp-pro-doc-modal__person" data-pro-doc-person></span>
+            <button type="button" class="pp-pro-info-btn" aria-expanded="false" aria-controls="pro-doc-history" title="Histórico de arquivos aprovados" aria-label="Histórico de arquivos aprovados" data-pro-doc-history-toggle>
+              <pp-icon type="tools" name="history" class="size-5" aria-hidden="true"></pp-icon>
+            </button>
+          </div>
+          <div class="pp-pro-doc-modal__actions">
+            <span class="pp-tooltip pp-tooltip--end">
+              <button type="button" class="pp-pro-lgpd-btn" aria-describedby="pro-doc-lgpd-tip">
+                <pp-icon type="tools" name="lock" class="size-4" aria-hidden="true"></pp-icon>LGPD
+              </button>
+              <span role="tooltip" id="pro-doc-lgpd-tip" class="pp-tooltip__bubble w-72 whitespace-normal">O conteúdo dos documentos anexados é de responsabilidade exclusiva do seu login de usuário. A segurança dos dados pessoais ou sensíveis que podem estar nesta documentação é garantida nos termos da Lei Geral de Proteção de Dados.</span>
+            </span>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--red" data-pro-doc-reject>
+              <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-4"></pp-icon>Recusar
+            </button>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--green" data-pro-doc-approve>
+              <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon>Aprovar
+            </button>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-pro-doc-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-modal__body pp-pro-doc-modal__body">
+          <div>
+            <h2 id="pro-doc-title" class="pp-pro-doc-modal__title" data-pro-doc-title></h2>
+            <p class="pp-pro-doc-modal__status" data-pro-doc-status></p>
+          </div>
+
+          <div class="pp-pro-doc-modal__grid">
+            <dl class="pp-pro-doc-modal__facts">
+              <div><dt>Classificação</dt><dd data-pro-doc-category></dd></div>
+              <div><dt>Arquivo</dt><dd data-pro-doc-file></dd></div>
+              <div><dt>Validade</dt><dd data-pro-doc-validity></dd></div>
+            </dl>
+            <div class="pp-pro-doc-modal__note">
+              <p class="pp-pro-doc-modal__label">Observação</p>
+              <p data-pro-doc-note></p>
+            </div>
+          </div>
+
+          <div class="pp-pro-doc-modal__attach" data-pro-doc-attach>
+            <span class="pp-pro-doc-modal__label">Anexo</span>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-view>
+              <pp-icon type="tools" name="eyeOpen" tone="solid" color="currentColor" class="size-4"></pp-icon>Ver
+            </button>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-download>
+              <pp-icon type="tools" name="download" tone="solid" color="currentColor" class="size-4"></pp-icon>Baixar
+            </button>
+          </div>
+
+          <!-- Recusado: justificativa do coordenador -->
+          <div class="pp-shift-notice pp-pro-doc-reason" data-pro-doc-reason hidden>
+            <p class="font-semibold">Documento não aprovado conforme justificativa do coordenador abaixo:</p>
+            <p data-pro-doc-reason-text></p>
+          </div>
+
+          <!-- Recusar: pede a justificativa antes de confirmar -->
+          <div class="pp-shift-box pp-pro-doc-reject" data-pro-doc-reject-box hidden>
+            <label class="pp-field">
+              <span>Para confirmar, informe sua justificativa abaixo. *</span>
+              <textarea rows="3" maxlength="600" class="pp-textarea" data-pro-doc-reject-reason></textarea>
+            </label>
+            <p class="pp-model-modal__error" role="alert" data-pro-doc-reject-error hidden>Informe a justificativa para recusar.</p>
+            <div class="pp-pro-actions justify-end">
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-reject-cancel>Cancelar e voltar</button>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--red" data-pro-doc-reject-confirm>Confirmar e recusar</button>
+            </div>
+          </div>
+
+          <!-- Enviar / reenviar pela coordenação -->
+          <div class="pp-shift-box pp-pro-doc-send" data-pro-doc-send hidden>
+            <div class="pp-pro-doc-send__file">
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-pick>
+                <pp-icon type="tools" name="upload" tone="solid" color="currentColor" class="size-4"></pp-icon>Selecionar arquivo
+              </button>
+              <span class="pp-pro-doc-send__name" data-pro-doc-pick-name>Nenhum arquivo selecionado</span>
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" hidden data-pro-doc-file-input />
+            </div>
+            <div class="pp-pro-doc-send__fields">
+              <label class="pp-field" data-pro-doc-send-validity-field><span>Validade *</span><input type="date" data-pro-doc-send-validity /></label>
+              <label class="pp-field pp-pro-doc-send__note"><span>Observação</span><textarea rows="2" maxlength="600" class="pp-textarea" placeholder="Opcional" data-pro-doc-send-note></textarea></label>
+            </div>
+            <p class="pp-model-modal__error" role="alert" data-pro-doc-send-error hidden></p>
+            <div class="pp-pro-actions justify-end">
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-send-cancel>Cancelar</button>
+              <button type="button" class="pp-btn pp-btn--md" data-pro-doc-send-confirm>
+                <pp-icon type="tools" name="upload" monochrome="true" class="size-4"></pp-icon>Enviar documento
+              </button>
+            </div>
+          </div>
+
+          <section class="pp-pro-doc-history" id="pro-doc-history" aria-labelledby="pro-doc-history-title" data-pro-doc-history hidden>
+            <h3 id="pro-doc-history-title" class="pp-pro-doc-modal__label">Histórico de arquivos aprovados</h3>
+            <ul class="pp-pro-doc-history__list" data-pro-doc-history-list></ul>
+          </section>
+        </div>
+
+        <div class="pp-modal__footer pp-pro-doc-modal__footer">
+          <span data-pro-doc-sent></span>
+          <span data-pro-doc-moderated></span>
+        </div>
+      </div>
     </dialog>
 
     <!-- support chat -->

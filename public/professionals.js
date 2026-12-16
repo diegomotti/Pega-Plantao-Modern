@@ -53,6 +53,15 @@
     recusado: ["Recusado", "red"],
     pendente: ["Não enviado", "gray"],
   };
+  /* Ícone (família "documents") e explicação de cada situação: usados na
+     tabela da aba Documentos e na legenda do ícone de informação. */
+  const DOC_STATUS_INFO = {
+    aprovado: ["fileApproved", "Conferido e aceito. Nada a fazer."],
+    aguardando: ["fileSended", "Enviado pelo profissional. Aprove ou recuse."],
+    vencido: ["fileExpired", "Passou da validade. Peça um novo envio."],
+    pendente: ["fileNotSended", "O profissional ainda não enviou."],
+    recusado: ["fileRecused", "Recusado na análise. O profissional precisa enviar de novo."],
+  };
   const EXTRA_NAMES = [
     "Adriana Larissa", "Alessandro Mamede", "Ana Malheiros", "Antony Viana", "Beatriz Caroline", "Beatriz Veron",
     "Christian Bakargy", "Cycero Adame", "Daniela Prado", "Eduardo Tavares", "Elisa Montenegro", "Fábio Queiroz",
@@ -62,7 +71,13 @@
     "Samuel Fontes", "Tatiane Rezende", "Thiago Assunção", "Valéria Nogueira", "Vanessa Olivio", "Vinícius Amaral",
     "Yasmin Falcão",
   ];
-  const BANKS = ["001 - Banco do Brasil", "237 - Bradesco", "341 - Itaú", "104 - Caixa", "260 - Nu Pagamentos", "756 - Sicoob"];
+  /* Bancos mais usados (código com 3 dígitos + nome, como na tela atual). */
+  const BANKS = [
+    "001 - BCO DO BRASIL S.A.", "033 - BCO SANTANDER (BRASIL) S.A.", "077 - BANCO INTER", "104 - CAIXA ECONOMICA FEDERAL",
+    "197 - STONE IP S.A.", "212 - BANCO ORIGINAL", "237 - BCO BRADESCO S.A.", "260 - NU PAGAMENTOS - IP",
+    "290 - PAGSEGURO INTERNET IP S.A.", "323 - MERCADO PAGO IP LTDA.", "336 - BCO C6 S.A.", "341 - ITAÚ UNIBANCO S.A.",
+    "380 - PICPAY", "422 - BCO SAFRA S.A.", "512 - FINVEST DTVM", "748 - BCO COOPERATIVO SICREDI S.A.", "756 - BANCO SICOOB S.A.",
+  ];
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const escape = (value) =>
@@ -151,9 +166,9 @@
         roll(25, 6) === 0
           ? []
           : [
-              { id: "a1", main: true, type: "PIX", doc: `CPF ${cpf}`, holder: name, bank: "" },
+              { id: "a1", main: true, type: "PIX", keyType: "cpf", doc: cpf, holder: name, holderDoc: "", note: "", bank: "", branch: "", number: "", operation: "" },
               ...(roll(27, 2)
-                ? [{ id: "a2", main: false, type: "Conta corrente", doc: `CPF ${cpf}`, holder: name, bank: `${BANKS[roll(29, BANKS.length)]} · Ag. ${1000 + roll(3, 8999)} · Cc. ${10000 + roll(5, 89999)}-${roll(7, 9)}` }]
+                ? [{ id: "a2", main: false, type: "TED", keyType: "cpf", doc: cpf, holder: name, holderDoc: "", note: "", bank: BANKS[roll(29, BANKS.length)], branch: `${1000 + roll(3, 8999)}`, number: `${10000 + roll(5, 89999)}-${roll(7, 9)}`, operation: roll(9, 4) ? "corrente" : "poupanca" }]
                 : []),
             ],
       documents: DOCUMENTS.map(([category, title], index) => ({
@@ -224,6 +239,7 @@
   const filtersForm = $("[data-pro-filters]");
   const groupFilter = $("[data-pro-filter-group]");
   const professionFilter = $("[data-pro-filter-profession]");
+  const documentsFilter = $("[data-pro-filter-documents]");
   const tableBody = $("[data-pro-body]");
   const emptyMessage = $("[data-pro-empty]");
   const summary = $("[data-pro-summary]");
@@ -233,19 +249,21 @@
   const scrollArea = $("[data-pro-scroll]");
 
   /* Opções de vínculo: cabeçalhos desabilitados (como na Sincronização). */
+  /* Mesma lista da aba Grupos do cadastro: grupos, depois cada local seguido
+     dos setores dele (recuados), com as etiquetas Grupo / Local / Setor. */
   function fillMembershipSelect(select, firstLabel) {
     select.replaceChildren();
     if (firstLabel) select.append(new Option(firstLabel, ""));
-    const header = (label) => {
-      const option = new Option(label, "", false, false);
-      option.disabled = true;
-      option.dataset.selectGroup = "";
-      return option;
-    };
-    select.append(header("Grupos"), ...GROUPS.map((group) => new Option(group, `g:${group}`)));
-    PLACES.forEach(({ place, sectors }) => {
-      select.append(header(place), new Option(`${place} (local inteiro)`, `l:${place}`), ...sectors.map((sector) => new Option(sector, `s:${sector}`)));
-    });
+    select.append(
+      ...ALL_MEMBERSHIPS.map((id) => {
+        const kind = membershipKind(id);
+        const option = new Option(membershipLabel(id), id);
+        option.dataset.tag = KIND_LABEL[kind];
+        if (kind !== "grupo") option.dataset.tagTone = kind;
+        if (kind === "setor") option.dataset.indent = "";
+        return option;
+      })
+    );
   }
   fillMembershipSelect(groupFilter, "Todos os locais, setores e grupos");
   PROFESSIONS.forEach((profession) => professionFilter.append(new Option(profession, profession)));
@@ -255,15 +273,37 @@
   let page = 1;
   const selection = new Set();
 
+  /* Filtro Documentos: as mesmas situações dos ícones da coluna. "Com alguma
+     pendência" junta as quatro; "Em dia" é quem não tem nenhuma. */
+  const DOC_ALERT_STATUSES = ["aguardando", "vencido", "pendente", "recusado"];
+  function matchesDocuments(person, filter) {
+    if (!filter) return true;
+    const statuses = new Set((person.documents || []).map((doc) => doc.status));
+    const pending = DOC_ALERT_STATUSES.some((status) => statuses.has(status));
+    if (filter === "pendencias") return pending;
+    if (filter === "em-dia") return !pending;
+    return statuses.has(filter);
+  }
+
+  /* Os filtros valem ao clicar em Filtrar (ou Enter na busca), como na
+     Busca de plantões. Salvar um cadastro ou mudar grupos refaz a lista com
+     os filtros já aplicados, não com o que está no formulário sem filtrar. */
+  const readFilters = () => ({
+    query: normalize(filtersForm.elements.busca.value.trim()),
+    membership: groupFilter.value,
+    profession: professionFilter.value,
+    documents: documentsFilter.value,
+  });
+  let appliedFilters = readFilters();
+
   function applyFilters() {
-    const query = normalize(filtersForm.elements.busca.value.trim());
-    const membership = groupFilter.value;
-    const profession = professionFilter.value;
+    const { query, membership, profession, documents } = appliedFilters;
     results = people.filter(
       (person) =>
         (!query || normalize(`${person.name} ${person.email} ${registerText(person)}`).includes(query)) &&
         (!membership || person.memberships.includes(membership)) &&
-        (!profession || person.profession === profession)
+        (!profession || person.profession === profession) &&
+        matchesDocuments(person, documents)
     );
     page = 1;
     render();
@@ -392,13 +432,11 @@
     summary.innerHTML = range + selected;
   }
 
-  filtersForm.addEventListener("input", (event) => {
-    if (event.target.name === "busca") applyFilters();
+  filtersForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    appliedFilters = readFilters();
+    applyFilters();
   });
-  filtersForm.addEventListener("change", (event) => {
-    if (event.target.name !== "busca") applyFilters();
-  });
-  filtersForm.addEventListener("submit", (event) => event.preventDefault());
 
   tableBody.addEventListener("change", (event) => {
     const input = event.target.closest?.("[data-pro-select]");
@@ -570,6 +608,7 @@
       else button.removeAttribute("aria-current");
     });
     modal.querySelectorAll("[data-pro-panel]").forEach((panel) => (panel.hidden = panel.dataset.proPanel !== tab));
+    if (docLegend?.matches(":popover-open")) docLegend.hidePopover();
   }
   modal.querySelectorAll("[data-pro-tab]").forEach((button) => button.addEventListener("click", () => selectTab(button.dataset.proTab)));
 
@@ -788,6 +827,12 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (accountFormBusy()) {
+      selectTab("bancarios");
+      showToast("Adicione ou cancele a conta bancária em edição antes de salvar o cadastro.", { tone: "warning" });
+      accountForm.querySelector("[data-pro-account-save]")?.focus();
+      return;
+    }
     readForm();
     const missing = [];
     if (!work.name) missing.push("name");
@@ -843,6 +888,7 @@
     `<button type="button" class="pp-pro-icon-btn" ${attr}="${id}" aria-label="${escape(label)}" title="${escape(label)}"><pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon></button>`;
 
   function renderSubLists() {
+    closeAccountForm({ focus: false });
     renderGroups();
     renderAccounts();
     renderDocuments();
@@ -925,78 +971,653 @@
     groupsList.querySelector(`[data-pro-membership="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   });
 
-  /* Contas */
-  const accountType = $("[data-pro-account-type]");
-  function syncAccountForm() {
-    const pix = accountType.value === "PIX";
-    $("[data-pro-account-doc-label]").textContent = pix ? "Chave PIX" : "CPF ou CNPJ do titular";
-    $("[data-pro-account-bank-field]").hidden = pix;
+  /* ------------------------------------------------- Dados bancários */
+  /* Como a tela atual: cada conta é PIX ou TED.
+     PIX: tipo de chave (CPF, CNPJ, Telefone, E-mail, Chave aleatória) e a
+     chave; nome/razão social; para chaves que não são CPF/CNPJ, o CPF ou
+     CNPJ do titular. TED: pessoa física (CPF) ou jurídica (CNPJ), nome ou
+     razão social, banco, agência, conta com dígito e operação.
+     O formulário segue as etapas 1 a 4 da tela atual, com as mesmas
+     validações e mensagens; a conta entra no cadastro e vale ao salvar. */
+  const KEY_TYPES = {
+    cpf: { label: "CPF", field: "Nº CPF *", mask: "999.999.999-99" },
+    cnpj: { label: "CNPJ", field: "Nº CNPJ *", mask: "99.999.999/9999-99" },
+    telefone: { label: "Telefone", field: "Nº telefone *", mask: "phone" },
+    email: { label: "E-mail", field: "E-mail *", max: 77 },
+    aleatoria: { label: "Chave aleatória", field: "Chave aleatória *", max: 77 },
+  };
+  const OPERATIONS = { corrente: "Conta corrente", poupanca: "Conta poupança" };
+  const digitsOf = (value) => String(value || "").replace(/\D/g, "");
+  function applyMask(value, mask) {
+    const digits = digitsOf(value);
+    if (mask === "phone") {
+      const local = digits.slice(0, 11);
+      if (local.length <= 2) return local ? `(${local}` : "";
+      const head = local.length > 10 ? 5 : 4;
+      const rest = local.slice(2);
+      return `(${local.slice(0, 2)}) ${rest.slice(0, head)}${rest.length > head ? `-${rest.slice(head)}` : ""}`;
+    }
+    let out = "";
+    let index = 0;
+    for (const char of mask) {
+      if (index >= digits.length) break;
+      out += char === "9" ? digits[index++] : char;
+    }
+    return out;
   }
-  accountType.addEventListener("change", syncAccountForm);
+  /* CPF/CNPJ com dígito verificador. Titular PIX: até 14 caracteres é CPF. */
+  function validCpf(value) {
+    const d = digitsOf(value);
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    const check = (length) => {
+      const sum = [...d.slice(0, length)].reduce((total, digit, index) => total + Number(digit) * (length + 1 - index), 0);
+      return ((sum * 10) % 11) % 10;
+    };
+    return check(9) === Number(d[9]) && check(10) === Number(d[10]);
+  }
+  function validCnpj(value) {
+    const d = digitsOf(value);
+    if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+    const check = (length) => {
+      const weights = length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+      const sum = weights.reduce((total, weight, index) => total + Number(d[index]) * weight, 0);
+      const rest = sum % 11;
+      return rest < 2 ? 0 : 11 - rest;
+    };
+    return check(12) === Number(d[12]) && check(13) === Number(d[13]);
+  }
+
+  /* Cadastros salvos antes desta versão: tipo "Conta corrente"/"Poupança" e
+     documento "CPF …" num campo só. Converte para o formato novo. */
+  function normalizeAccount(account) {
+    if (account.keyType) return account;
+    const legacyDoc = String(account.doc || "");
+    const prefixed = legacyDoc.match(/^(CPF|CNPJ)\s+(.*)$/i);
+    const keyType = prefixed ? prefixed[1].toLowerCase() : legacyDoc.includes("@") ? "email" : "aleatoria";
+    const base = { id: account.id, main: Boolean(account.main), keyType, doc: prefixed ? prefixed[2] : legacyDoc, holder: account.holder || "", holderDoc: "", note: "" };
+    if (account.type === "PIX") return { ...base, type: "PIX", bank: "", branch: "", number: "", operation: "" };
+    const [bank = "", branch = "", number = ""] = String(account.bank || "").split("·").map((part) => part.replace(/^\s*(Ag\.|Cc\.)\s*/, "").trim());
+    return { ...base, type: "TED", keyType: keyType === "cnpj" ? "cnpj" : "cpf", bank, branch, number, operation: account.type === "Poupança" ? "poupanca" : "corrente" };
+  }
+
+  const accountTransaction = (account) => (account.type === "PIX" ? "PIX" : OPERATIONS[account.operation] || "TED");
+  const accountKey = (account) => `${KEY_TYPES[account.keyType]?.label || ""} ${account.doc}`.trim();
+  const accountLabel = (account) => `${accountTransaction(account)} · ${accountKey(account)}`;
+  const STAR_SVG = '<svg viewBox="0 0 20 20" class="pp-pro-star" aria-hidden="true"><path d="M10 1.9l2.45 4.97 5.48.8-3.97 3.87.94 5.46L10 14.42l-4.9 2.58.94-5.46-3.97-3.87 5.48-.8z" /></svg>';
+  const editButton = (id) =>
+    `<button type="button" class="pp-pro-icon-btn pp-pro-icon-btn--edit" data-pro-account-edit="${id}" aria-label="Editar conta" title="Editar conta"><pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon></button>`;
+
+  /* Conta principal ("favorita"): estrela em cada conta; a cheia é a
+     principal. A primeira conta já nasce principal; ao remover a principal,
+     a primeira que sobrar assume. A estrela é um desenho novo: o Lumen
+     ainda não tem ícone de estrela. */
   function renderAccounts() {
+    work.accounts = work.accounts.map(normalizeAccount);
     const body = $("[data-pro-accounts]");
     body.innerHTML = work.accounts
-      .map(
-        (account) => `<tr>
-          <td><label class="pp-check pp-check--radio" title="Conta principal"><input type="radio" class="sr-only" name="pro-main-account" data-pro-account-main="${account.id}" ${account.main ? "checked" : ""} aria-label="Conta principal: ${escape(account.type)} ${escape(account.doc)}" /></label></td>
-          <td>${escape(account.type)}</td>
-          <td>${escape(account.doc)}</td>
-          <td>${escape(account.holder)}</td>
-          <td>${escape(account.bank || "—")}</td>
-          <td class="text-right">${removeButton("data-pro-account-remove", account.id, "Remover conta")}</td>
-        </tr>`
-      )
+      .map((account) => {
+        const ted = account.type === "TED";
+        const holderDoc = account.holderDoc || (account.keyType === "cpf" || account.keyType === "cnpj" ? account.doc : "");
+        return `<tr class="${account.main ? "pp-pro-account--main" : ""}${editingAccountId === account.id ? " pp-pro-account--editing" : ""}">
+          <td><span class="pp-pro-account-type">${escape(accountTransaction(account))}${account.main ? '<span class="pp-pro-account-main">Principal</span>' : ""}</span></td>
+          <td><span class="pp-pro-account-key">${escape(accountKey(account))}</span></td>
+          <td>${escape(account.holder || "—")}${holderDoc ? `<span class="pp-pro-account-sub">${escape(holderDoc)}</span>` : ""}${account.note ? `<span class="pp-pro-account-sub" title="${escape(account.note)}">${escape(account.note)}</span>` : ""}</td>
+          <td>${ted ? `${escape(account.bank)}<span class="pp-pro-account-sub">Ag. ${escape(account.branch)} · Cc. ${escape(account.number)}</span>` : "—"}</td>
+          <td class="text-right"><span class="pp-pro-actions pp-pro-actions--icons">
+            ${editButton(account.id)}
+            ${removeButton("data-pro-account-remove", account.id, "Remover conta")}
+            <button type="button" class="pp-pro-icon-btn pp-pro-favorite" data-pro-account-favorite-set="${account.id}" aria-pressed="${account.main}"
+              aria-label="${escape(account.main ? `Conta principal: ${accountLabel(account)}` : `Definir como conta principal: ${accountLabel(account)}`)}"
+              title="${account.main ? "Conta principal" : "Definir como conta principal"}">${STAR_SVG}</button>
+          </span></td>
+        </tr>`;
+      })
       .join("");
     $("[data-pro-accounts-empty]").hidden = work.accounts.length > 0;
-    syncAccountForm();
   }
-  $("[data-pro-accounts]").addEventListener("change", (event) => {
-    const input = event.target.closest?.("[data-pro-account-main]");
-    if (!input) return;
-    work.accounts.forEach((account) => (account.main = account.id === input.dataset.proAccountMain));
+  function setMainAccount(id) {
+    const target = work.accounts.find((account) => account.id === id);
+    if (!target || target.main) return;
+    work.accounts.forEach((account) => (account.main = account === target));
+    renderAccounts();
+    $(`[data-pro-account-favorite-set="${CSS.escape(id)}"]`)?.focus();
+    showToast(`Conta principal: ${accountLabel(target)}. Salve para manter.`, { tone: "info" });
+  }
+
+  /* Formulário em etapas */
+  const accountForm = $("[data-pro-account-form]");
+  const accountNew = $("[data-pro-account-new]");
+  const af = {
+    payment: $("[data-pro-account-payment]"),
+    main: $("[data-pro-account-main]"),
+    keyType: $("[data-pro-account-key-type]"),
+    doc: $("[data-pro-account-doc]"),
+    holder: $("[data-pro-account-holder]"),
+    note: $("[data-pro-account-note]"),
+    bank: $("[data-pro-account-bank]"),
+    branch: $("[data-pro-account-branch]"),
+    number: $("[data-pro-account-number]"),
+    operation: $("[data-pro-account-operation]"),
+    holderDoc: $("[data-pro-account-holder-doc]"),
+  };
+  af.bank.append(new Option("Selecione um banco", ""), ...BANKS.map((bank) => new Option(bank, bank)));
+  let editingAccountId = null;
+  let accountTried = false;
+
+  function fillKeyTypes() {
+    const ted = af.payment.value === "TED";
+    const current = af.keyType.value;
+    const types = ted ? ["cpf", "cnpj"] : Object.keys(KEY_TYPES);
+    af.keyType.replaceChildren(new Option("Selecione", ""), ...types.map((key) => new Option(KEY_TYPES[key].label, key)));
+    af.keyType.value = types.includes(current) ? current : "";
+  }
+
+  /* Mostra só as etapas e campos que valem para o tipo escolhido, com os
+     rótulos da tela atual. */
+  function syncAccountSteps() {
+    const payment = af.payment.value;
+    const ted = payment === "TED";
+    const key = af.keyType.value;
+    const personKey = key === "cpf" || key === "cnpj";
+    accountForm.querySelector('[data-pro-account-step="2"]').hidden = !payment;
+    accountForm.querySelector('[data-pro-account-step="3"]').hidden = !payment;
+    $("[data-pro-account-step2-title]").textContent = ted ? "2. Nº documento" : "2. Código PIX";
+    $("[data-pro-account-key-type-label]").textContent = ted ? "Pessoa física ou jurídica? *" : "Tipo de chave PIX *";
+    $("[data-pro-account-doc-field]").hidden = !key;
+    if (key) {
+      $("[data-pro-account-doc-label]").textContent = KEY_TYPES[key].field;
+      af.doc.maxLength = KEY_TYPES[key].mask === "phone" ? 15 : KEY_TYPES[key].mask?.length || KEY_TYPES[key].max;
+      af.doc.inputMode = KEY_TYPES[key].mask ? "numeric" : key === "email" ? "email" : "text";
+      af.doc.type = key === "email" ? "email" : "text";
+    }
+    const step4 = ted || (payment === "PIX" && key && !personKey);
+    accountForm.querySelector('[data-pro-account-step="4"]').hidden = !step4;
+    $("[data-pro-account-step4-title]").textContent = ted ? "4. Dados bancários" : "4. Nº documento";
+    $("[data-pro-account-bank-fields]").hidden = !ted;
+    $("[data-pro-account-holder-doc-fields]").hidden = ted;
+    const holderDocLength = af.holderDoc.value.length;
+    $("[data-pro-account-holder-doc-label]").textContent = holderDocLength > 14 ? "Nº CNPJ *" : "Nº CPF *";
+    /* Nome ou razão social: rótulo e obrigatoriedade como na tela atual. */
+    const companyHolder = key === "cnpj" || (payment === "PIX" && !personKey && holderDocLength >= 15);
+    const holderRequired = ted || companyHolder;
+    $("[data-pro-account-holder-label]").textContent = `${companyHolder ? "Razão social" : "Nome completo"}${holderRequired ? " *" : ""}`;
+    syncSelects(accountForm);
+    if (accountTried) renderAccountErrors(accountErrors());
+  }
+
+  function accountErrors() {
+    const errors = [];
+    const payment = af.payment.value;
+    const key = af.keyType.value;
+    const doc = af.doc.value.trim();
+    const holder = af.holder.value.trim();
+    const personKey = key === "cpf" || key === "cnpj";
+    if (!payment) errors.push("Selecione o tipo da transação.");
+    if (!key) errors.push("Selecione o tipo do documento ou chave pix.");
+    else {
+      if (key === "cpf" && !validCpf(doc)) errors.push("CPF inválido.");
+      if (key === "cnpj" && !validCnpj(doc)) errors.push("CNPJ inválido.");
+      if (key === "telefone" && !/^\(\d{2}\) \d{4,5}-\d{4}$/.test(doc)) errors.push("Telefone inválido.");
+      if (key === "email" && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(doc)) errors.push("E-mail inválido.");
+      if (key === "aleatoria" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(doc)) errors.push("Chave aleatória inválida.");
+      if (payment === "PIX" && !personKey) {
+        const holderDoc = af.holderDoc.value;
+        if (holderDoc.length <= 14 && !validCpf(holderDoc)) errors.push("Documento CPF inválido.");
+        else if (holderDoc.length > 14 && !validCnpj(holderDoc)) errors.push("Documento CNPJ inválido.");
+      }
+    }
+    if (payment === "TED") {
+      if (key === "cpf" && holder.split(/\s+/).filter(Boolean).length < 2) errors.push("Nome e sobrenome são obrigatórios.");
+      if (key === "cnpj" && !holder) errors.push("Razão social é obrigatória.");
+      if (!af.bank.value) errors.push("Selecione um banco.");
+      const branch = af.branch.value.trim();
+      if (!branch) errors.push("Agência é obrigatória.");
+      else if (branch.length < 4) errors.push("Agência deve conter ao menos 4 dígitos.");
+      const number = af.number.value.trim();
+      if (!number) errors.push("Número da conta bancária é obrigatório.");
+      else if (digitsOf(number).length < 4) errors.push("Número da conta bancária deve conter ao menos 4 dígitos.");
+      else if (!/^\d{3,12}-\d$/.test(number)) errors.push("Informe o dígito verificador da conta.");
+      if (!af.operation.value) errors.push("Selecione a operação (conta corrente ou poupança).");
+    } else if (payment === "PIX") {
+      if (key === "cnpj" && !holder) errors.push("Razão social é obrigatória.");
+      else if (key && !personKey && af.holderDoc.value.length >= 15 && !holder) errors.push("Razão social é obrigatória.");
+    }
+    return errors;
+  }
+  function renderAccountErrors(errors) {
+    const list = $("[data-pro-account-errors]");
+    list.innerHTML = errors.map((error) => `<li>${escape(error)}</li>`).join("");
+    list.hidden = errors.length === 0;
+  }
+
+  function openAccountForm(account = null) {
+    editingAccountId = account?.id || null;
+    accountTried = false;
+    renderAccountErrors([]);
+    $("[data-pro-account-form-title]").textContent = account ? "Editar conta bancária" : "Nova conta bancária";
+    $("[data-pro-account-save-label]").textContent = account ? "Salvar conta" : "Adicionar conta";
+    af.payment.value = account?.type || "";
+    af.main.value = account ? (account.main ? "sim" : "nao") : work.accounts.length ? "nao" : "sim";
+    fillKeyTypes();
+    af.keyType.value = account?.keyType || "";
+    af.doc.value = account?.doc || "";
+    af.holder.value = account?.holder ?? form.elements.name.value.trim();
+    af.note.value = account?.note || "";
+    af.bank.value = account?.bank || "";
+    af.branch.value = account?.branch || "";
+    af.number.value = account?.number || "";
+    af.operation.value = account?.operation || "";
+    af.holderDoc.value = account?.holderDoc || "";
+    accountForm.hidden = false;
+    accountNew.hidden = true;
+    syncAccountSteps();
+    renderAccounts();
+    accountForm.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    accountForm.querySelector("[data-select-trigger]")?.focus({ preventScroll: true });
+  }
+  function closeAccountForm({ focus = true } = {}) {
+    const wasEditing = editingAccountId;
+    editingAccountId = null;
+    accountForm.hidden = true;
+    accountNew.hidden = false;
+    if (work) renderAccounts();
+    if (focus) (wasEditing ? $(`[data-pro-account-edit="${CSS.escape(wasEditing)}"]`) : accountNew)?.focus();
+  }
+  /* Há uma conta sendo digitada (para avisar antes de salvar o cadastro). */
+  const accountFormBusy = () => !accountForm.hidden && Boolean(af.payment.value || af.doc.value.trim());
+
+  function saveAccount() {
+    accountTried = true;
+    const errors = accountErrors();
+    renderAccountErrors(errors);
+    if (errors.length) {
+      $("[data-pro-account-errors]").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
+    const ted = af.payment.value === "TED";
+    const key = af.keyType.value;
+    const personKey = key === "cpf" || key === "cnpj";
+    const account = {
+      id: editingAccountId || localId("a"),
+      main: false,
+      type: af.payment.value,
+      keyType: key,
+      doc: af.doc.value.trim(),
+      holder: af.holder.value.trim(),
+      holderDoc: !ted && !personKey ? af.holderDoc.value.trim() : "",
+      note: af.note.value.trim(),
+      bank: ted ? af.bank.value : "",
+      branch: ted ? af.branch.value.trim() : "",
+      number: ted ? af.number.value.trim() : "",
+      operation: ted ? af.operation.value : "",
+    };
+    const index = work.accounts.findIndex((item) => item.id === account.id);
+    const wasMain = index >= 0 && work.accounts[index].main;
+    if (index >= 0) work.accounts[index] = account;
+    else work.accounts.push(account);
+    const makeMain = af.main.value === "sim" || work.accounts.length === 1 || (wasMain && af.main.value !== "nao");
+    if (makeMain) work.accounts.forEach((item) => (item.main = item === account));
+    else if (wasMain) {
+      /* Tirou a principal desta conta: a primeira outra assume. */
+      account.main = false;
+      const next = work.accounts.find((item) => item !== account);
+      (next || account).main = true;
+    }
+    const editing = Boolean(editingAccountId);
+    closeAccountForm({ focus: false });
+    $(`[data-pro-account-edit="${CSS.escape(account.id)}"]`)?.focus();
+    showToast(`${editing ? "Conta alterada" : "Conta adicionada"}: ${accountLabel(account)}. Salve o cadastro para manter.`, { tone: "info" });
+  }
+
+  accountNew.addEventListener("click", () => openAccountForm());
+  $("[data-pro-account-cancel]").addEventListener("click", () => closeAccountForm());
+  $("[data-pro-account-save]").addEventListener("click", saveAccount);
+  af.payment.addEventListener("change", () => {
+    fillKeyTypes();
+    syncAccountSteps();
   });
+  [af.keyType, af.bank, af.operation, af.main].forEach((select) => select.addEventListener("change", syncAccountSteps));
+  af.keyType.addEventListener("change", () => {
+    af.doc.value = "";
+    af.holderDoc.value = "";
+  });
+  /* Máscaras: CPF, CNPJ, telefone, CPF/CNPJ do titular, agência e conta. */
+  af.doc.addEventListener("input", () => {
+    const mask = KEY_TYPES[af.keyType.value]?.mask;
+    if (mask) af.doc.value = applyMask(af.doc.value, mask);
+    if (accountTried) renderAccountErrors(accountErrors());
+  });
+  af.holderDoc.addEventListener("input", () => {
+    const digits = digitsOf(af.holderDoc.value);
+    af.holderDoc.value = applyMask(digits, digits.length > 11 ? "99.999.999/9999-99" : "999.999.999-99");
+    syncAccountSteps();
+  });
+  af.branch.addEventListener("input", () => (af.branch.value = digitsOf(af.branch.value).slice(0, 6)));
+  af.number.addEventListener("input", () => {
+    const clean = af.number.value.replace(/[^\d-]/g, "");
+    const [head, ...rest] = clean.split("-");
+    af.number.value = rest.length ? `${head.slice(0, 12)}-${rest.join("").slice(0, 1)}` : head.slice(0, 12);
+  });
+  [af.holder, af.note, af.branch, af.number].forEach((input) => input.addEventListener("input", () => accountTried && renderAccountErrors(accountErrors())));
+  /* Enter dentro da conta salva a conta, não o cadastro inteiro. */
+  accountForm.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    saveAccount();
+  });
+
   $("[data-pro-accounts]").addEventListener("click", (event) => {
+    const star = event.target.closest?.("[data-pro-account-favorite-set]");
+    if (star) {
+      setMainAccount(star.dataset.proAccountFavoriteSet);
+      return;
+    }
+    const edit = event.target.closest?.("[data-pro-account-edit]");
+    if (edit) {
+      openAccountForm(work.accounts.find((account) => account.id === edit.dataset.proAccountEdit));
+      return;
+    }
     const button = event.target.closest?.("[data-pro-account-remove]");
     if (!button) return;
     const removed = work.accounts.find((account) => account.id === button.dataset.proAccountRemove);
+    if (removed?.id === editingAccountId) closeAccountForm({ focus: false });
     work.accounts = work.accounts.filter((account) => account !== removed);
-    if (removed?.main && work.accounts[0]) work.accounts[0].main = true;
-    renderAccounts();
-  });
-  $("[data-pro-account-add]").addEventListener("click", () => {
-    const doc = $("[data-pro-account-doc]").value.trim();
-    const holder = $("[data-pro-account-holder]").value.trim() || form.elements.name.value.trim();
-    const bank = $("[data-pro-account-bank]").value.trim();
-    const pix = accountType.value === "PIX";
-    if (!doc || (!pix && !bank)) {
-      showToast(pix ? "Informe a chave PIX." : "Informe o documento do titular e o banco, a agência e a conta.", { tone: "error" });
-      return;
+    if (removed?.main && work.accounts[0]) {
+      work.accounts[0].main = true;
+      showToast(`A conta principal foi removida. Agora a principal é ${accountLabel(work.accounts[0])}.`, { tone: "warning" });
     }
-    work.accounts.push({ id: localId("a"), main: work.accounts.length === 0, type: accountType.value, doc, holder, bank: pix ? "" : bank });
-    ["[data-pro-account-doc]", "[data-pro-account-holder]", "[data-pro-account-bank]"].forEach((selector) => ($(selector).value = ""));
     renderAccounts();
   });
 
-  /* Documentos */
+  /* ------------------------------------------------------- Documentos */
+  /* Como a tela atual: a coluna Ações tem Enviar (não enviado) ou Reenviar,
+     Ver e Baixar. Aprovar e Recusar ficam no modal do documento (Ver ou o
+     nome do documento). Enviar/Reenviar abre o mesmo modal no modo de envio.
+     Tudo muda o cadastro em edição e vale ao salvar o profissional. */
+  const DOC_VALIDITY = new Set(["Certificado ACLS", "Documento de identidade"]);
+  const DOC_STATUS_LINE = {
+    aguardando: "Aguardando aprovação",
+    aprovado: "Documento aprovado",
+    recusado: "Documento recusado",
+    vencido: "Documento vencido",
+    pendente: "Não enviado",
+  };
+  const REJECTION_REASONS = ["Arquivo ilegível. Envie uma foto mais nítida.", "Documento de outra pessoa.", "Falta o verso do documento."];
+  const ME = "você";
+  const pad = (number) => String(number).padStart(2, "0");
+  const isoNow = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  };
+  const brDateTime = (iso) => (iso ? `${brDate(iso.slice(0, 10))}, às ${iso.slice(11, 16)} (GMT -4)` : "");
+  const fileNameFor = (title) => `${slug(title)}${title === "Foto 3x4" ? ".jpg" : ".pdf"}`;
+
+  /* Documentos de cadastros antigos (só situação): completa arquivo, envio,
+     validade, aprovação e histórico, sempre do mesmo jeito para a mesma
+     pessoa. */
+  function normalizeDocument(doc, personName) {
+    if (doc.v === 2) return doc;
+    const seed = hash(`${personName}|${doc.id}|doc`);
+    const sent = doc.status !== "pendente";
+    const year = new Date().getFullYear();
+    let sentAt = sent ? `${year - (seed % 2)}-${pad(1 + (seed % 12))}-${pad(1 + ((seed >>> 4) % 28))}T${pad(8 + ((seed >>> 8) % 10))}:${pad(((seed >>> 12) % 4) * 15)}` : "";
+    /* Nunca no futuro. */
+    if (sentAt && sentAt.slice(0, 10) >= isoNow().slice(0, 10)) sentAt = `${year - 1}${sentAt.slice(4)}`;
+    const hasValidity = DOC_VALIDITY.has(doc.title);
+    const validity = !sent || !hasValidity ? "" : doc.status === "vencido" ? `${year - 1}-${pad(1 + ((seed >>> 6) % 12))}-15` : `${year + 1 + ((seed >>> 3) % 2)}-${pad(1 + ((seed >>> 6) % 12))}-15`;
+    const moderated = ["aprovado", "vencido", "recusado"].includes(doc.status);
+    return {
+      ...doc,
+      v: 2,
+      fileName: sent ? fileNameFor(doc.title) : "",
+      sentAt,
+      sentBy: sent ? personName : "",
+      validity,
+      hasValidity,
+      note: sent && seed % 5 === 0 ? "Enviado pelo aplicativo." : "",
+      moderatedBy: moderated ? "Pega Plantão" : "",
+      moderatedAt: moderated ? sentAt.replace(/T(\d\d)/, (_, hour) => `T${pad(Math.min(23, Number(hour) + 2))}`) : "",
+      rejectionReason: doc.status === "recusado" ? REJECTION_REASONS[seed % REJECTION_REASONS.length] : "",
+      history:
+        moderated && doc.status !== "recusado" && seed % 3 === 0
+          ? [{ date: `${year - 2}-${pad(1 + (seed % 12))}-10T09:00`, fileName: fileNameFor(doc.title).replace(/(\.\w+)$/, "-antigo$1"), validity: hasValidity ? `${year - 1}-${pad(1 + (seed % 12))}-10` : "", note: "" }]
+          : [],
+    };
+  }
+
+  const docButton = (attr, id, label, extra = "") => `<button type="button" class="pp-btn pp-btn--md pp-btn--outline ${extra}" ${attr}="${id}">${label}</button>`;
   function renderDocuments() {
+    const personName = form.elements.name.value.trim() || work.name || "Profissional";
+    work.documents = work.documents.map((doc) => normalizeDocument(doc, personName));
     $("[data-pro-documents]").innerHTML = work.documents
       .map((doc) => {
         const [label, tone] = DOC_STATUS[doc.status];
-        const actions =
-          doc.status === "aguardando"
-            ? `<button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc="${doc.id}" data-pro-doc-status="aprovado">Aprovar</button>
-               <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--red" data-pro-doc="${doc.id}" data-pro-doc-status="recusado">Recusar</button>`
-            : "";
-        return `<tr><td class="text-muted">${escape(doc.category)}</td><td>${escape(doc.title)}</td><td><span class="pp-search-tag pp-search-tag--${tone}">${label}</span></td><td class="text-right"><span class="pp-pro-actions">${actions}</span></td></tr>`;
+        const sent = Boolean(doc.fileName);
+        const actions = sent
+          ? `${docButton("data-pro-doc-send", doc.id, "Reenviar")}${docButton("data-pro-doc-open", doc.id, "Ver")}${docButton("data-pro-doc-download-row", doc.id, "Baixar")}`
+          : docButton("data-pro-doc-send", doc.id, "Enviar");
+        return `<tr><td class="text-muted">${escape(doc.category)}</td>
+          <td><button type="button" class="pp-pro-doc-link" data-pro-doc-open="${doc.id}">${escape(doc.title)}</button></td>
+          <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-search-tag pp-search-tag--${tone}">${label}</span></span></td>
+          <td class="text-right"><span class="pp-pro-actions pp-pro-doc-actions">${actions}</span></td></tr>`;
       })
       .join("");
   }
+  const downloadToast = (fileName) => showToast(`Download de “${fileName}” iniciado.`, { tone: "info" });
   $("[data-pro-documents]").addEventListener("click", (event) => {
-    const button = event.target.closest?.("[data-pro-doc]");
-    if (!button) return;
-    const doc = work.documents.find((item) => item.id === button.dataset.proDoc);
-    if (doc) doc.status = button.dataset.proDocStatus;
+    const target = event.target instanceof Element ? event.target : null;
+    const open = target?.closest("[data-pro-doc-open]");
+    if (open) return openDocument(open.dataset.proDocOpen);
+    const send = target?.closest("[data-pro-doc-send]");
+    if (send) return openDocument(send.dataset.proDocSend, { mode: "send" });
+    const download = target?.closest("[data-pro-doc-download-row]");
+    if (download) downloadToast(work.documents.find((doc) => doc.id === download.dataset.proDocDownloadRow)?.fileName);
+  });
+
+  /* Modal do documento */
+  const docModal = $("#pro-doc-modal");
+  const dm = (name) => docModal.querySelector(`[data-pro-doc-${name}]`);
+  let currentDoc = null;
+  let docOpener = null;
+
+  function renderDocumentModal(mode) {
+    const doc = currentDoc;
+    const sent = Boolean(doc.fileName);
+    const [, tone] = DOC_STATUS[doc.status];
+    dm("person").textContent = form.elements.name.value.trim() || "Profissional";
+    dm("title").textContent = doc.title;
+    const status = dm("status");
+    status.textContent = DOC_STATUS_LINE[doc.status];
+    status.className = `pp-pro-doc-modal__status pp-pro-doc-modal__status--${tone}`;
+    dm("category").textContent = doc.category;
+    dm("file").textContent = doc.fileName || "—";
+    dm("validity").textContent = doc.validity ? brDate(doc.validity) : "Não";
+    const note = dm("note");
+    note.textContent = doc.note || "Não há observação.";
+    note.classList.toggle("pp-pro-doc-modal__empty", !doc.note);
+    const sending = mode === "send";
+    dm("attach").hidden = !sent || sending;
+    dm("reason").hidden = !(doc.status === "recusado" && doc.rejectionReason) || sending;
+    dm("reason-text").textContent = doc.rejectionReason || "";
+    dm("reject-box").hidden = true;
+    dm("send").hidden = !sending;
+    /* Aprovar/Recusar no cabeçalho, conforme a situação. */
+    dm("approve").hidden = sending || !["aguardando", "recusado"].includes(doc.status);
+    dm("reject").hidden = sending || !["aguardando", "aprovado", "vencido"].includes(doc.status);
+    dm("sent").textContent = doc.sentAt ? `Enviado por ${doc.sentBy} em ${brDateTime(doc.sentAt)}` : "Ainda não enviado";
+    dm("moderated").textContent = doc.moderatedAt ? `${doc.status === "recusado" ? "Recusado" : "Aprovado"} por ${doc.moderatedBy} em ${brDateTime(doc.moderatedAt)}` : "";
+    const history = doc.history || [];
+    dm("history-list").innerHTML = history.length
+      ? history
+          .map(
+            (item, index) => `<li class="pp-pro-doc-history__item">
+              <span class="min-w-0"><span class="pp-pro-doc-history__file">${escape(item.fileName)}</span>
+              <span class="pp-pro-account-sub">${brDateTime(item.date)}${item.validity ? ` · validade ${brDate(item.validity)}` : ""}</span></span>
+              <span class="pp-pro-actions">${docButton("data-pro-doc-history-view", index, "Ver")}${docButton("data-pro-doc-history-download", index, "Baixar")}</span>
+            </li>`
+          )
+          .join("")
+      : '<li class="pp-pro-empty px-0">Nenhum arquivo aprovado anteriormente.</li>';
+    if (sending) {
+      dm("pick-name").textContent = "Nenhum arquivo selecionado";
+      dm("file-input").value = "";
+      dm("send-validity-field").hidden = !doc.hasValidity;
+      dm("send-validity").value = "";
+      dm("send-note").value = "";
+      dm("send-error").hidden = true;
+    }
+  }
+
+  function openDocument(id, { mode = "view" } = {}) {
+    currentDoc = work.documents.find((doc) => doc.id === id);
+    if (!currentDoc) return;
+    docOpener = document.activeElement;
+    dm("history").hidden = true;
+    dm("history-toggle").setAttribute("aria-expanded", "false");
+    renderDocumentModal(mode);
+    docModal.showModal();
+    (mode === "send" ? dm("pick") : dm("approve").hidden ? dm("close") : dm("approve")).focus();
+  }
+  function closeDocument(message) {
+    docModal.close();
     renderDocuments();
+    if (message) showToast(message, { tone: "info" });
+  }
+  docModal.addEventListener("close", () => {
+    currentDoc = null;
+    if (docOpener?.isConnected) docOpener.focus({ preventScroll: true });
+  });
+  dm("close").addEventListener("click", () => docModal.close());
+
+  dm("approve").addEventListener("click", () => {
+    const title = currentDoc.title;
+    Object.assign(currentDoc, { status: currentDoc.validity && currentDoc.validity < isoNow().slice(0, 10) ? "vencido" : "aprovado", moderatedBy: ME, moderatedAt: isoNow(), rejectionReason: "" });
+    closeDocument(`Documento aprovado: ${title}. Salve o cadastro para manter.`);
+  });
+  dm("reject").addEventListener("click", () => {
+    dm("reject-box").hidden = false;
+    dm("reject-reason").value = "";
+    dm("reject-error").hidden = true;
+    dm("reject-reason").focus();
+  });
+  dm("reject-cancel").addEventListener("click", () => {
+    dm("reject-box").hidden = true;
+    dm("reject").focus();
+  });
+  dm("reject-confirm").addEventListener("click", () => {
+    const reason = dm("reject-reason").value.trim();
+    if (!reason) {
+      dm("reject-error").hidden = false;
+      dm("reject-reason").focus();
+      return;
+    }
+    const title = currentDoc.title;
+    Object.assign(currentDoc, { status: "recusado", moderatedBy: ME, moderatedAt: isoNow(), rejectionReason: reason });
+    closeDocument(`Documento recusado: ${title}. Salve o cadastro para manter.`);
+  });
+
+  /* Anexo e histórico: no protótipo não há arquivo de verdade. */
+  dm("view").addEventListener("click", () => showToast(`Abrindo “${currentDoc.fileName}” em outra aba.`, { tone: "info" }));
+  dm("download").addEventListener("click", () => downloadToast(currentDoc.fileName));
+  dm("history-toggle").addEventListener("click", () => {
+    const open = dm("history").hidden;
+    dm("history").hidden = !open;
+    dm("history-toggle").setAttribute("aria-expanded", String(open));
+    if (open) dm("history").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  dm("history-list").addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const view = target?.closest("[data-pro-doc-history-view]");
+    const download = target?.closest("[data-pro-doc-history-download]");
+    const item = currentDoc.history[Number((view || download)?.dataset.proDocHistoryView ?? (view || download)?.dataset.proDocHistoryDownload)];
+    if (!item) return;
+    if (view) showToast(`Abrindo “${item.fileName}” em outra aba.`, { tone: "info" });
+    else downloadToast(item.fileName);
+  });
+
+  /* Envio pela coordenação: arquivo (PDF ou imagem), validade quando o
+     documento tem, observação. Enviado pela coordenação já entra aprovado;
+     o arquivo aprovado anterior vai para o histórico. */
+  let pickedFile = "";
+  dm("pick").addEventListener("click", () => dm("file-input").click());
+  dm("send-validity").addEventListener("input", () => (dm("send-error").hidden = true));
+  dm("file-input").addEventListener("change", () => {
+    dm("send-error").hidden = true;
+    pickedFile = dm("file-input").files[0]?.name || "";
+    dm("pick-name").textContent = pickedFile || "Nenhum arquivo selecionado";
+    dm("pick-name").classList.toggle("pp-pro-doc-send__name--set", Boolean(pickedFile));
+  });
+  dm("send-cancel").addEventListener("click", () => docModal.close());
+  dm("send-confirm").addEventListener("click", () => {
+    const errors = [];
+    if (!pickedFile) errors.push("Selecione um arquivo.");
+    const validity = dm("send-validity").value;
+    if (currentDoc.hasValidity && !validity) errors.push("Informe a validade.");
+    else if (currentDoc.hasValidity && validity < isoNow().slice(0, 10)) errors.push("A validade não pode ser uma data passada.");
+    dm("send-error").textContent = errors.join(" ");
+    dm("send-error").hidden = !errors.length;
+    if (errors.length) return;
+    const doc = currentDoc;
+    if (doc.fileName && ["aprovado", "vencido"].includes(doc.status)) {
+      doc.history = [{ date: doc.moderatedAt || doc.sentAt, fileName: doc.fileName, validity: doc.validity, note: doc.note }, ...(doc.history || [])];
+    }
+    const resend = Boolean(doc.fileName);
+    Object.assign(doc, {
+      fileName: pickedFile,
+      sentAt: isoNow(),
+      sentBy: ME,
+      validity: doc.hasValidity ? validity : "",
+      note: dm("send-note").value.trim(),
+      status: "aprovado",
+      moderatedBy: ME,
+      moderatedAt: isoNow(),
+      rejectionReason: "",
+    });
+    pickedFile = "";
+    closeDocument(`${resend ? "Documento reenviado" : "Documento enviado"}: ${doc.title}. Salve o cadastro para manter.`);
+  });
+
+  /* Legenda "Situação dos documentos" (ícone de informação no título da aba):
+     popover preso ao ícone, por cima do modal; fecha com Esc, clique fora ou
+     no X. */
+  const docLegend = $("[data-pro-doc-legend]");
+  const docLegendToggle = $("[data-pro-doc-legend-toggle]");
+  $("[data-pro-doc-legend-list]").innerHTML = ["aprovado", "aguardando", "vencido", "pendente", "recusado"]
+    .map((status) => {
+      const [label, tone] = DOC_STATUS[status];
+      const [icon, text] = DOC_STATUS_INFO[status];
+      return `<li class="pp-pro-legend-pop__item"><pp-icon type="documents" name="${icon}" aria-hidden="true"></pp-icon>
+        <span class="min-w-0"><span class="pp-search-tag pp-search-tag--${tone}">${label}</span><span class="pp-pro-legend-pop__text">${text}</span></span></li>`;
+    })
+    .join("");
+  function placeDocLegend() {
+    if (!docLegend.matches(":popover-open")) return;
+    const margin = 8;
+    const rect = docLegendToggle.getBoundingClientRect();
+    const scale = docLegend.getBoundingClientRect().width / docLegend.offsetWidth || 1;
+    const width = docLegend.offsetWidth * scale;
+    const height = docLegend.offsetHeight * scale;
+    const left = Math.min(Math.max(rect.right - width, margin), window.innerWidth - width - margin);
+    const below = rect.bottom + 6 + height <= window.innerHeight - margin;
+    const top = below ? rect.bottom + 6 : Math.max(rect.top - 6 - height, margin);
+    docLegend.style.left = `${left / scale}px`;
+    docLegend.style.top = `${top / scale}px`;
+  }
+  docLegend.addEventListener("toggle", (event) => {
+    docLegendToggle.setAttribute("aria-expanded", String(event.newState === "open"));
+    if (event.newState === "open") {
+      placeDocLegend();
+      docLegend.querySelector(".pp-pro-legend-pop__close")?.focus();
+    } else if (modal.open && !docLegendToggle.closest("[hidden]")) docLegendToggle.focus({ preventScroll: true });
+  });
+  window.addEventListener("resize", placeDocLegend);
+  document.addEventListener("scroll", placeDocLegend, true);
+  /* Esc fecha só a legenda, não o cadastro. */
+  docLegend.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    docLegend.hidePopover();
   });
 
   /* Contratação */
