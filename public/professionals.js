@@ -1142,7 +1142,7 @@
   });
 
   /* ------------------------------------------------------- Documentos */
-  /* Como a tela atual: a coluna Ações tem Enviar (não enviado) ou Reenviar,
+  /* Como a tela atual: a coluna Opções tem Enviar (não enviado) ou Reenviar,
      Ver e Baixar. Aprovar e Recusar ficam no modal do documento (Ver ou o
      nome do documento). Enviar/Reenviar abre o mesmo modal no modo de envio.
      Tudo muda o cadastro em edição e vale ao salvar o profissional. */

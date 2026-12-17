@@ -70,33 +70,55 @@
                  abertura para a animação de entrada tocar de novo. Decorativa; some em telas estreitas. -->
             <div class="pp-pro-doc-modal__art" aria-hidden="true" data-pro-doc-art></div>
 
-            <div class="pp-pro-doc-modal__content">
-            <div>
+            <!-- data-modal-alert-host: as mensagens (showToast) aparecem no alto desta coluna, não ao lado da ilustração. -->
+            <div class="pp-pro-doc-modal__content" data-modal-alert-host>
+            <div class="pp-pro-doc-modal__heading">
               <h2 id="pro-doc-title" class="pp-pro-doc-modal__title" data-pro-doc-title></h2>
               <p class="pp-pro-doc-modal__status" data-pro-doc-status></p>
             </div>
 
             <div class="pp-pro-doc-modal__grid" data-pro-doc-info>
               <dl class="pp-pro-doc-modal__facts">
-                <div><dt>Classificação</dt><dd data-pro-doc-category></dd></div>
+                <div class="pp-pro-doc-modal__fade"><dt>Classificação</dt><dd data-pro-doc-category></dd></div>
                 <div><dt>Arquivo</dt><dd data-pro-doc-file></dd></div>
-                <div><dt>Validade</dt><dd data-pro-doc-validity></dd></div>
+                <div>
+                  <dt><label for="pro-doc-edit-validity" class="cursor-[inherit]">Validade</label></dt>
+                  <dd data-pro-doc-validity></dd>
+                  <!-- Editar: a validade vira campo de data (só nos documentos que vencem) -->
+                  <dd class="pp-pro-doc-modal__edit-validity" data-pro-doc-edit-validity-wrap hidden>
+                    <input id="pro-doc-edit-validity" type="date" class="pp-input" data-pro-doc-edit-validity />
+                  </dd>
+                </div>
               </dl>
-              <div class="pp-pro-doc-modal__note">
+              <div class="pp-pro-doc-modal__note pp-pro-doc-modal__fade">
                 <p class="pp-pro-doc-modal__label">Observação</p>
                 <p data-pro-doc-note></p>
               </div>
             </div>
 
+            <!-- Anexo (Ver/Baixar) e Editar. Editando: "Ações" com Substituir (novo arquivo) e Ok. -->
             <div class="pp-pro-doc-modal__attach" data-pro-doc-attach>
-              <span class="pp-pro-doc-modal__label">Anexo</span>
+              <span class="pp-pro-doc-modal__label" data-pro-doc-attach-label>Anexo</span>
               <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-view>
                 <pp-icon type="tools" name="eyeOpen" tone="solid" color="currentColor" class="size-4"></pp-icon>Ver
               </button>
               <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-download>
                 <pp-icon type="tools" name="download" tone="solid" color="currentColor" class="size-4"></pp-icon>Baixar
               </button>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-replace hidden>
+                <pp-icon type="tools" name="upload" tone="solid" color="currentColor" class="size-4"></pp-icon>Substituir
+              </button>
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" hidden data-pro-doc-replace-input />
+              <span class="pp-pro-doc-modal__attach-end">
+                <button type="button" class="pp-btn py-2" data-pro-doc-edit>
+                  <pp-icon type="tools" name="edit" monochrome="true" class="size-4"></pp-icon>Editar
+                </button>
+                <button type="button" class="pp-btn py-2 pp-btn--green" data-pro-doc-edit-ok hidden>
+                  <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon>Ok
+                </button>
+              </span>
             </div>
+            <p class="pp-model-modal__error" role="alert" data-pro-doc-edit-error hidden></p>
 
             <!-- Recusado: justificativa do coordenador -->
             <div class="pp-shift-notice pp-pro-doc-reason" data-pro-doc-reason hidden>
@@ -156,6 +178,65 @@
   let docOpener = null;
   let options = {};
   let pickedFile = "";
+  let editing = false;
+  let replacedFile = "";
+
+  /* Editar: mostra o campo de validade (se o documento vence), troca
+     Ver/Baixar por Substituir e Editar por Ok, e apaga um pouco o
+     resto. Aprovar/Recusar somem enquanto edita. */
+  function syncEditing() {
+    const doc = currentDoc;
+    const content = docModal.querySelector(".pp-pro-doc-modal__content");
+    content.toggleAttribute("data-editing", editing);
+    dm("attach-label").textContent = editing ? "Ações" : "Anexo";
+    dm("view").hidden = editing;
+    dm("download").hidden = editing;
+    dm("replace").hidden = !editing;
+    dm("edit").hidden = editing;
+    dm("edit-ok").hidden = !editing;
+    dm("edit-error").hidden = true;
+    const editValidity = editing && doc.hasValidity;
+    dm("validity").hidden = editValidity;
+    dm("edit-validity-wrap").hidden = !editValidity;
+    dm("file").textContent = replacedFile || doc.fileName || "—";
+    dm("file").classList.toggle("pp-pro-doc-modal__file--new", Boolean(replacedFile));
+    if (editing) {
+      dm("approve").hidden = true;
+      dm("reject").hidden = true;
+      dm("reject-box").hidden = true;
+    }
+  }
+  function startEditing() {
+    editing = true;
+    replacedFile = "";
+    dm("edit-validity").value = currentDoc.validity || "";
+    syncEditing();
+    (currentDoc.hasValidity ? dm("edit-validity") : dm("replace")).focus();
+  }
+  function stopEditing() {
+    renderDocumentModal("view");
+    dm("edit").focus();
+  }
+  function saveEditing() {
+    const doc = currentDoc;
+    const validity = doc.hasValidity ? dm("edit-validity").value : doc.validity;
+    const errors = [];
+    if (doc.hasValidity && !validity) errors.push("Informe a validade.");
+    else if (doc.hasValidity && validity < isoNow().slice(0, 10)) errors.push("A validade não pode ser uma data passada.");
+    dm("edit-error").textContent = errors.join(" ");
+    dm("edit-error").hidden = !errors.length;
+    if (errors.length) return;
+    const changed = validity !== doc.validity || Boolean(replacedFile);
+    if (!changed) {
+      stopEditing();
+      return;
+    }
+    doc.validity = validity;
+    if (replacedFile) Object.assign(doc, { fileName: replacedFile, sentAt: isoNow(), sentBy: ME });
+    /* Continua aberto (para aprovar em seguida); a página guarda a mudança. */
+    options.onCommit({ doc, kind: "edited", message: `Documento alterado: ${doc.title}.` });
+    stopEditing();
+  }
 
   function renderDocumentModal(mode) {
     const doc = currentDoc;
@@ -181,6 +262,11 @@
     dm("reason-text").textContent = doc.rejectionReason || "";
     dm("reject-box").hidden = true;
     dm("send").hidden = !sending;
+    /* Editar (como na tela atual): só nos documentos aguardando análise. */
+    editing = false;
+    replacedFile = "";
+    syncEditing();
+    dm("edit").hidden = sending || !sent || doc.status !== "aguardando";
     /* Aprovar/Recusar no cabeçalho, conforme a situação. */
     dm("approve").hidden = sending || !["aguardando", "recusado"].includes(doc.status);
     dm("reject").hidden = sending || !["aguardando", "aprovado", "vencido"].includes(doc.status);
@@ -228,7 +314,8 @@
 
   /* Abre o documento. O objeto é alterado no lugar (aprovar, recusar,
      enviar); depois o modal fecha e chama onCommit({ doc, kind, message }),
-     com kind "approved" | "rejected" | "sent" | "resent". */
+     com kind "approved" | "rejected" | "sent" | "resent" | "edited" ("edited":
+     validade ou arquivo trocados em Editar; nesse caso o modal continua aberto). */
   function open(doc, { mode = "view", personName = "", onCommit = () => {} } = {}) {
     mount();
     currentDoc = doc;
@@ -297,6 +384,18 @@
 
     /* Anexo e histórico: no protótipo não há arquivo de verdade. */
     dm("view").addEventListener("click", () => showToast(`Abrindo “${currentDoc.fileName}” em outra aba.`, { tone: "info" }));
+    dm("edit").addEventListener("click", startEditing);
+    dm("edit-ok").addEventListener("click", saveEditing);
+    dm("edit-validity").addEventListener("input", () => (dm("edit-error").hidden = true));
+    dm("replace").addEventListener("click", () => dm("replace-input").click());
+    dm("replace-input").addEventListener("change", () => {
+      const name = dm("replace-input").files[0]?.name;
+      dm("replace-input").value = "";
+      if (!name) return;
+      replacedFile = name;
+      syncEditing();
+      dm("replace").focus();
+    });
     dm("download").addEventListener("click", () => downloadToast(currentDoc.fileName));
     /* O histórico abre num pp-dialog-menu (app.js), ligado ao ícone do cabeçalho;
        o X fecha o painel e devolve o foco ao ícone. */

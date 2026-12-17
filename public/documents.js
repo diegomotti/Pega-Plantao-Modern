@@ -44,7 +44,7 @@
     rows = ProData.people.flatMap((person) =>
       (person.documents || []).map((raw) => {
         const doc = normalizeDocument(raw, person.name);
-        return { key: `${person.id}|${doc.id}`, person, doc, required: DOC_REQUIRED.has(doc.title) };
+        return { key: `${person.id}|${doc.id}`, person, doc, required: ProData.isRequired(doc) };
       })
     );
     rows.sort((a, b) => (b.doc.sentAt || "").localeCompare(a.doc.sentAt || "") || a.person.name.localeCompare(b.person.name, "pt-BR"));
@@ -117,9 +117,6 @@
     applied = readFilters();
     applyFilters();
   });
-  $("[data-docs-types]").addEventListener("click", () =>
-    showToast("A página Tipos de documentos ainda não existe no protótipo.", { tone: "info" })
-  );
   $("[data-docs-print]").addEventListener("click", () => window.print());
 
   /* Linha de filtros rolável (como em Relatórios): a rolagem cortaria as
@@ -281,8 +278,9 @@
     applyFilters({ keepPage });
   }
   window.addEventListener("storage", (event) => {
-    if (event.key !== ProData.STORAGE_KEY) return;
-    ProData.reload();
+    if (event.key === ProData.TYPES_KEY) ProData.reloadDocTypes();
+    else if (event.key === ProData.STORAGE_KEY) ProData.reload();
+    else return;
     refresh({ keepPage: true });
   });
 

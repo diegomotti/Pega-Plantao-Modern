@@ -226,7 +226,7 @@
   /* ------------------------------------------------------- documentos */
   const DOC_VALIDITY = new Set(["Certificado ACLS", "Documento de identidade"]);
   const DOC_STATUS_LINE = {
-    aguardando: "Aguardando aprovação",
+    aguardando: "Aguardando análise",
     aprovado: "Documento aprovado",
     recusado: "Documento recusado",
     vencido: "Documento vencido",
@@ -276,8 +276,66 @@
   }
 
 
-  /* Obrigatórios (coluna e filtro da página Documentos). */
+  /* Obrigatórios (coluna e filtro da página Documentos): vêm dos tipos de
+     documentos abaixo. O Set fica para quem ainda o usa. */
   const DOC_REQUIRED = new Set(["Contrato de prestação de serviço", "Foto 3x4", "Documento de identidade"]);
+
+  /* ------------------------------------------------ tipos de documentos */
+  /* Credenciamento › Tipos de documentos (document-types.js). Os tipos da
+     tela atual (sem os de teste), guardados em localStorage
+     "pp-tipos-documentos". Cada tipo: ativo, título, validade, obrigatório,
+     envio pelo profissional, classificação, modelo (arquivo), se o modelo
+     tem variáveis, locais/setores (vazio = todos) e descrição. */
+  const TYPES_KEY = "pp-tipos-documentos";
+  const DOC_CATEGORIES = ["Certificação", "Contrato", "Declaração", "Documento pessoal", "Documento profissional", "Geração"];
+  const docType = (id, title, category, validity, required, professionalCanSend, template, extra = {}) => ({
+    id, active: true, title, category, validity, required, professionalCanSend,
+    template, templateHasVariables: Boolean(template) && /contrato|rqe/i.test(title), places: [], description: "", ...extra,
+  });
+  const DEFAULT_DOC_TYPES = [
+    docType("acls", "ACLS (Advanced Cardiovascular Life Support)", "Certificação", true, false, true, "modelo-acls.pdf", { description: "Certificado válido do curso de suporte avançado de vida em cardiologia." }),
+    docType("atls", "ATLS (Advanced Trauma Life Support)", "Certificação", true, false, true, "modelo-atls.pdf"),
+    docType("bls", "BLS (Basic Life Support)", "Certificação", true, false, true, ""),
+    docType("pals", "PALS (Pediatric Advanced Life Support)", "Certificação", true, false, true, ""),
+    docType("contrato-2023", "Contrato de prestação de serviços 2023", "Contrato", true, true, true, "", { active: false }),
+    docType("contrato-2024", "Contrato de prestação de serviços 2024", "Contrato", true, true, true, "", { active: false }),
+    docType("contrato-2025", "Contrato de prestação de serviços 2025", "Contrato", false, true, true, "contrato-2025.docx", { active: false }),
+    docType("contrato-2026", "Contrato de prestação de serviços 2026", "Contrato", false, true, true, "contrato-2026.docx", { description: "Assinado digitalmente pelo profissional." }),
+    docType("nao-vinculo", "Declaração de não vínculo empregatício", "Declaração", false, true, true, ""),
+    docType("vacinacao", "Carteira de vacinação", "Documento pessoal", false, true, true, ""),
+    docType("casamento", "Certidão de casamento / união estável", "Documento pessoal", true, false, true, ""),
+    docType("alistamento", "Certificado de alistamento militar", "Documento pessoal", true, true, true, ""),
+    docType("comprovante-residencia", "Comprovante de residência", "Documento pessoal", false, true, true, "", { description: "Conta de água, luz ou telefone dos últimos 3 meses." }),
+    docType("identidade", "Documento de identidade", "Documento pessoal", false, true, true, ""),
+    docType("foto-3x4", "Foto 3x4", "Documento pessoal", false, true, true, ""),
+    docType("crm", "CRM (registro profissional)", "Documento profissional", false, true, true, ""),
+    docType("diploma", "Diploma de graduação em Medicina", "Documento profissional", false, false, true, ""),
+    docType("nada-consta", "Nada consta CRM", "Documento profissional", false, true, true, ""),
+    docType("rqe", "RQE (registro de qualificação de especialidade)", "Documento profissional", false, true, true, "modelo-rqe.pdf"),
+  ];
+  function loadDocTypes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(TYPES_KEY));
+      if (Array.isArray(saved)) return saved;
+    } catch {
+      /* sem localStorage: usa os de exemplo */
+    }
+    return structuredClone(DEFAULT_DOC_TYPES);
+  }
+  let docTypes = loadDocTypes();
+  function saveDocTypes(list) {
+    docTypes = list;
+    try {
+      localStorage.setItem(TYPES_KEY, JSON.stringify(list));
+    } catch {
+      /* vale até recarregar */
+    }
+  }
+  /* Os 5 documentos de exemplo de cada profissional (DOCUMENTS, ids d0 a d4)
+     e o tipo de cada um: "Obrigatório" na página Documentos vem daqui. */
+  const SAMPLE_DOC_TYPE = { d0: "acls", d1: "contrato-2026", d2: "foto-3x4", d3: "identidade", d4: "comprovante-residencia" };
+  const docTypeOf = (doc) => docTypes.find((type) => type.id === SAMPLE_DOC_TYPE[doc.id]);
+  const isRequired = (doc) => Boolean(docTypeOf(doc)?.required);
 
   loadPeople();
 
@@ -287,6 +345,17 @@
     PLACES, membershipLabel, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder, registerText,
     DOC_VALIDITY, DOC_STATUS_LINE, DOC_REQUIRED, REJECTION_REASONS, ME, pad, isoNow, brDateTime, fileNameFor, normalizeDocument,
     seedProfessional,
+    /* Tipos de documentos */
+    TYPES_KEY, DOC_CATEGORIES,
+    get docTypes() {
+      return docTypes;
+    },
+    saveDocTypes,
+    reloadDocTypes() {
+      docTypes = loadDocTypes();
+    },
+    docTypeOf,
+    isRequired,
     /* Lista atual (já com o que mudou no navegador). */
     get people() {
       return people;

@@ -187,7 +187,10 @@
       search.focus();
     }
 
-    /* Lado e altura máxima a partir do espaço livre na janela (8px de folga). */
+    /* Lado e altura máxima a partir do espaço livre na janela (8px de folga).
+       Dentro de um modal, o espaço conta só até as bordas do corpo do modal
+       (que corta o que passa dele), para a lista não abrir para cima e
+       sumir atrás do cabeçalho. */
     const GAP = 8;
     const MIN_HEIGHT = 180;
     function place() {
@@ -195,8 +198,11 @@
       menu.style.maxHeight = "";
       const natural = menu.getBoundingClientRect();
       const field = trigger.getBoundingClientRect();
-      const below = window.innerHeight - field.bottom - GAP;
-      const above = field.top - GAP;
+      const clip = trigger.closest("dialog")?.querySelector(".pp-modal__body")?.getBoundingClientRect();
+      const top = clip ? Math.max(clip.top, 0) : 0;
+      const bottom = clip ? Math.min(clip.bottom, window.innerHeight) : window.innerHeight;
+      const below = bottom - field.bottom - GAP;
+      const above = field.top - top - GAP;
       const up = natural.height > below && above > below;
       if (up) menu.classList.add("pp-select-menu--above");
       menu.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.floor(up ? above : below))}px`;

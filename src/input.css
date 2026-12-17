@@ -4945,6 +4945,30 @@
     @apply mr-1;
   }
 
+  /* Editar (como na tela atual): o resto do documento fica apagado, a
+     validade vira campo de data e o arquivo novo aparece em destaque. */
+  .pp-pro-doc-modal__content[data-editing] :is(.pp-pro-doc-modal__heading, .pp-pro-doc-modal__fade) {
+    @apply opacity-40;
+  }
+
+  .pp-pro-doc-modal__edit-validity .pp-input {
+    @apply h-9 w-40 text-right;
+  }
+
+  .pp-pro-doc-modal__file--new {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-pro-doc-modal__attach-end {
+    @apply ml-auto flex items-center gap-2;
+  }
+
+  .pp-pro-doc-modal__attach [hidden],
+  .pp-pro-doc-modal__facts [hidden] {
+    @apply hidden;
+  }
+
   .pp-shift-notice.pp-pro-doc-reason {
     @apply flex-col items-start gap-1 border-red-200 bg-red-50 text-red-800;
   }
@@ -5065,6 +5089,156 @@
   .pp-docs-required {
     @apply font-semibold;
     color: var(--pp-theme-accent);
+  }
+
+  /* Credenciamento › Tipos de documentos (credenciamento/tipos-de-documentos.html).
+     Lista na estrutura da Busca; "Ativado" é um interruptor (padrão novo: o
+     Lumen ainda não tem switch). O modal reaproveita o do documento
+     (ilustração à esquerda) com um formulário; as perguntas Sim/Não são um
+     controle segmentado (padrão novo), com o "i" de ajuda ao lado. */
+  .pp-shift-notice.pp-dt-news {
+    @apply mt-3 items-start gap-2 border-cyan-200 bg-cyan-50 text-sm leading-5 text-primary-800;
+  }
+
+  .pp-dt-link {
+    @apply font-semibold underline underline-offset-2 hover:no-underline;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-field.pp-dt-search {
+    @apply ml-2;
+  }
+
+  .pp-search-table.pp-dt-table {
+    @apply min-w-250;
+  }
+
+  .pp-dt-table tr.pp-dt-row--off td:not(:first-child) {
+    @apply opacity-55;
+  }
+
+  .pp-dt-switch {
+    @apply inline-flex cursor-pointer;
+  }
+
+  .pp-dt-switch__track {
+    @apply relative inline-flex h-5.5 w-10 items-center rounded-full bg-gray-200 transition-colors;
+  }
+
+  .pp-dt-switch__thumb {
+    @apply absolute left-0.5 size-4.5 rounded-full bg-white shadow-sm transition-transform;
+  }
+
+  .pp-dt-switch input:checked + .pp-dt-switch__track {
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-dt-switch input:checked + .pp-dt-switch__track .pp-dt-switch__thumb {
+    @apply translate-x-4.5;
+  }
+
+  .pp-dt-switch input:focus-visible + .pp-dt-switch__track {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
+
+  .pp-dt-help {
+    @apply inline-grid size-7 cursor-help place-items-center rounded-full align-middle hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-dt-help--empty {
+    @apply opacity-35;
+  }
+
+  /* Modal */
+  .pp-modal.pp-dt-modal {
+    @apply max-w-200;
+  }
+
+  .pp-dt-form {
+    @apply gap-4;
+  }
+
+  .pp-dt-grid {
+    @apply grid grid-cols-1 gap-x-3 gap-y-6 pt-3 sm:grid-cols-2;
+  }
+
+  .pp-dt-grid > .pp-field {
+    @apply w-full min-w-0;
+  }
+
+  .pp-dt-grid__wide {
+    @apply sm:col-span-2;
+  }
+
+  .pp-dt-template {
+    @apply -mt-2 flex flex-wrap items-center gap-3;
+  }
+
+  .pp-dt-template__name {
+    @apply min-w-0 flex-1 truncate text-sm text-muted italic;
+  }
+
+  .pp-dt-template__name--set {
+    @apply font-medium not-italic;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-dt-template [hidden] {
+    @apply hidden;
+  }
+
+  .pp-dt-yesno-list {
+    @apply grid grid-cols-1 gap-x-6 border-y border-gray-100 py-1 sm:grid-cols-2;
+  }
+
+  .pp-dt-yesno {
+    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2 last:border-b-0 sm:nth-last-2:border-b-0;
+  }
+
+  .pp-dt-yesno__label {
+    @apply flex items-center gap-0.5 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-dt-segment {
+    @apply inline-flex shrink-0 rounded-lg border border-gray-200 bg-white p-0.5;
+  }
+
+  .pp-dt-segment label {
+    @apply cursor-pointer;
+  }
+
+  .pp-dt-segment input {
+    @apply sr-only;
+  }
+
+  .pp-dt-segment span {
+    @apply block rounded-md px-3 py-1 text-xs font-semibold text-gray-500 transition-colors;
+  }
+
+  .pp-dt-segment input:checked + span {
+    @apply text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-dt-segment input:focus-visible + span {
+    @apply outline-2 outline-offset-1 outline-primary-500;
+  }
+
+  .pp-dt-segment input:disabled + span {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .pp-dt-segment label:has(input:disabled) {
+    @apply cursor-not-allowed;
+  }
+
+  .pp-modal__footer.pp-dt-footer {
+    @apply justify-end gap-2;
+  }
+
+  .pp-dt-delete-list {
+    @apply mx-auto mt-2 w-fit list-disc space-y-1 pl-5 text-left text-sm text-ink;
   }
 
   .pp-pro-skills {

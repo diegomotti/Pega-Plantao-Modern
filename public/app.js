@@ -238,8 +238,12 @@ function setToastTone(tone) {
    a barra do topo. showToast(texto, { global: true }) força a barra. */
 const modalAlerts = new WeakMap();
 
+/* Onde a mensagem aparece dentro do modal: o elemento com
+   data-modal-alert-host (quando o corpo é dividido em colunas, como no
+   modal do documento), senão o painel do pp-shift-modal ou o corpo. */
 function modalAlertHost(dialog) {
   return (
+    dialog.querySelector("[data-modal-alert-host]") ||
     dialog.querySelector(".pp-shift-panel") ||
     dialog.querySelector(".pp-modal__layout > :not(.pp-modal__header, .pp-modal__footer)") ||
     dialog.querySelector(".pp-modal__layout")

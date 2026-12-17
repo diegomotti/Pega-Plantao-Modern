@@ -344,7 +344,7 @@
     });
     const actions = document.createElement("th");
     actions.scope = "col";
-    actions.innerHTML = '<span class="sr-only">Ações</span>';
+    actions.innerHTML = '<span class="sr-only">Opções</span>';
     configHead.append(actions);
 
     configBody.replaceChildren();
