@@ -4825,10 +4825,10 @@
     @apply mt-1 block text-xs leading-4 text-muted;
   }
 
-  /* Documentos: coluna Ações (Enviar ou Reenviar, Ver, Baixar) e nome do
+  /* Documentos: coluna Ações (Enviar ou Reenviar, Baixar, Ver) e nome do
      documento como link para o modal. */
-  .pp-pro-doc-actions .pp-btn {
-    @apply h-8 px-3 py-0 text-xs;
+  .pp-pro-actions.pp-pro-doc-actions {
+    @apply justify-end gap-1;
   }
 
   .pp-pro-doc-link {
@@ -7629,5 +7629,130 @@
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+/* ── Abertura com o logo (Escala Semanal) ──────────────────────────────
+   Por enquanto toca em toda carga (decidido no <head> da página: html[data-intro="play"]).
+   Animação CSS pura (transform/opacity): segue fluida enquanto a página
+   carrega e se esconde sozinha mesmo sem JS. Linha do tempo:
+   0–400ms quadrado entra · 160–540ms a cruz encaixa · 420–900ms o símbolo
+   desliza para a esquerda e "desenrola" as letras (o til sobe junto com
+   o "Ã") · 1450–1770ms a camada some revelando a página.
+   page-intro.js só permite pular e remove o elemento no fim. */
+.pp-intro {
+  --pp-intro-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pp-intro-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  place-items: center;
+  background-color: var(--color-primary);
+  color: var(--color-white, #fff);
+  cursor: pointer;
+  animation: pp-intro-exit 320ms var(--pp-intro-ease-out) 1450ms both;
+}
+
+html[data-intro="play"] .pp-intro {
+  display: grid;
+}
+
+/* Pular: a mesma saída, já e mais curta. */
+.pp-intro.is-skipping {
+  animation: pp-intro-exit 200ms var(--pp-intro-ease-out) both;
+}
+
+.pp-intro__logo {
+  width: min(70vw, 26rem);
+  height: auto;
+  overflow: visible;
+}
+
+.pp-intro__logo :is(.pp-intro__mark, .pp-intro__ring, .pp-intro__bar, .pp-intro__letter) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* O símbolo começa no centro do logo inteiro (84.2 unidades à direita). */
+.pp-intro__mark {
+  animation: pp-intro-mark-slide 480ms var(--pp-intro-ease-in-out) 420ms both;
+}
+
+.pp-intro__ring {
+  animation: pp-intro-ring-in 400ms var(--pp-intro-ease-out) both;
+}
+
+.pp-intro__bar--v {
+  animation: pp-intro-bar-v-in 320ms var(--pp-intro-ease-out) 160ms both;
+}
+
+.pp-intro__bar--h {
+  animation: pp-intro-bar-h-in 320ms var(--pp-intro-ease-out) 220ms both;
+}
+
+/* Da direita para a esquerda, seguindo o símbolo (--i = posição a partir do "O"). */
+.pp-intro__letter {
+  animation: pp-intro-letter-in 420ms var(--pp-intro-ease-out) calc(460ms + var(--i) * 45ms) both;
+}
+
+@keyframes pp-intro-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes pp-intro-mark-slide {
+  from {
+    transform: translateX(84.2px);
+  }
+}
+
+@keyframes pp-intro-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-90deg);
+  }
+}
+
+@keyframes pp-intro-bar-v-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pp-intro-bar-h-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes pp-intro-letter-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes pp-intro-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Movimento reduzido: sem deslocamentos; o logo só aparece e a camada some. */
+@media (prefers-reduced-motion: reduce) {
+  .pp-intro__logo * {
+    animation: none;
+  }
+
+  .pp-intro__logo {
+    animation: pp-intro-fade-in 240ms ease-out both;
+  }
+
+  .pp-intro {
+    animation-delay: 900ms;
   }
 }

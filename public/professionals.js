@@ -1385,7 +1385,15 @@
     };
   }
 
-  const docButton = (attr, id, label, extra = "") => `<button type="button" class="pp-btn pp-btn--md pp-btn--outline ${extra}" ${attr}="${id}">${label}</button>`;
+  /* Ações da linha: botões só de ícone, com o nome no balão (hover/foco) e
+     no aria-label. O último usa o balão alinhado à direita para não sair da
+     tabela. */
+  const docButton = (attr, id, label, icon, doc, { end = false } = {}) => `<span class="pp-tooltip${end ? " pp-tooltip--end" : ""}">
+      <button type="button" class="pp-pro-info-btn" ${attr}="${id}" aria-label="${escape(`${label} ${doc.title}`)}">
+        <pp-icon type="tools" name="${icon}" tone="solid" color="currentColor" class="size-4.5" aria-hidden="true"></pp-icon>
+      </button>
+      <span class="pp-tooltip__bubble" aria-hidden="true">${label}</span>
+    </span>`;
   function renderDocuments() {
     const personName = form.elements.name.value.trim() || work.name || "Profissional";
     work.documents = work.documents.map((doc) => normalizeDocument(doc, personName));
@@ -1394,8 +1402,8 @@
         const [label, tone] = DOC_STATUS[doc.status];
         const sent = Boolean(doc.fileName);
         const actions = sent
-          ? `${docButton("data-pro-doc-send", doc.id, "Reenviar")}${docButton("data-pro-doc-open", doc.id, "Ver")}${docButton("data-pro-doc-download-row", doc.id, "Baixar")}`
-          : docButton("data-pro-doc-send", doc.id, "Enviar");
+          ? `${docButton("data-pro-doc-send", doc.id, "Reenviar", "upload", doc)}${docButton("data-pro-doc-download-row", doc.id, "Baixar", "download", doc)}${docButton("data-pro-doc-open", doc.id, "Ver", "eyeOpen", doc, { end: true })}`
+          : docButton("data-pro-doc-send", doc.id, "Enviar", "upload", doc, { end: true });
         return `<tr><td class="text-muted">${escape(doc.category)}</td>
           <td><button type="button" class="pp-pro-doc-link" data-pro-doc-open="${doc.id}">${escape(doc.title)}</button></td>
           <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-search-tag pp-search-tag--${tone}">${label}</span></span></td>
