@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Credenciamento | Documentos | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Credenciamento"},{"label":"Documentos"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Credenciamento › Documentos (atual: alpha.pegaplantao.com.br/Documentos): todos os documentos de
+             todos os profissionais, com filtros (vencimento, profissional, classificação, situação, local-setor,
+             nome do documento, obrigatório) e a lista paginada. Por padrão mostra os que aguardam análise.
+             Cada linha abre o mesmo modal do documento da aba Documentos do profissional (/document-modal.js);
+             aqui aprovar, recusar ou enviar já fica salvo. Lógica em /documents.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Documentos">
+          <h1 class="sr-only">Documentos</h1>
+
+          <!-- Filtros: aplicam ao clicar em Filtrar (ou Enter num campo de texto), como nas outras listas.
+               Ficam numa linha só, que rola na horizontal quando não cabe (como em Relatórios);
+               o Filtrar fica fixo à direita do cartão. -->
+          <form class="pp-search-filters pp-docs-filters" aria-label="Filtros dos documentos" data-docs-filters novalidate>
+            <div class="pp-docs-filters__line">
+            <div class="pp-report-form__row pp-docs-filters__row" data-docs-filter-row>
+              <label class="pp-field w-40"><span>Vencimento de</span><input type="date" name="vencimentoDe" data-docs-from /></label>
+              <label class="pp-field w-40"><span>Até</span><input type="date" name="vencimentoAte" data-docs-to /></label>
+              <div class="relative">
+                <label for="docs-filter-person" class="pp-select-label">Profissional</label>
+                <select id="docs-filter-person" name="profissional" class="pp-select w-56" data-docs-person>
+                  <option value="">Todos os profissionais</option>
+                </select>
+              </div>
+              <div class="relative">
+                <label for="docs-filter-category" class="pp-select-label">Classificação</label>
+                <select id="docs-filter-category" name="classificacao" class="pp-select w-48" data-docs-category>
+                  <option value="">Todas</option>
+                </select>
+              </div>
+              <div class="relative">
+                <label for="docs-filter-status" class="pp-select-label">Situação</label>
+                <select id="docs-filter-status" name="situacao" class="pp-select w-48" data-docs-status>
+                  <option value="">Todas</option>
+                  <option value="aguardando" selected>Aguardando análise</option>
+                  <option value="aprovado">Aprovado</option>
+                  <option value="recusado">Recusado</option>
+                  <option value="pendente">Não enviado</option>
+                  <option value="vencido">Vencido</option>
+                </select>
+              </div>
+              <div class="relative pp-pro-filter-group">
+                <label for="docs-filter-group" class="pp-select-label">Local - setor</label>
+                <select id="docs-filter-group" name="local" class="pp-select w-56" data-docs-group>
+                  <option value="">Todos os locais, setores e grupos</option>
+                </select>
+              </div>
+              <label class="pp-field w-40">
+                <span>Nome do documento</span>
+                <input type="search" name="documento" autocomplete="off" placeholder="Ex.: ACLS" data-docs-name />
+              </label>
+              <div class="pp-field w-24">
+                <label for="docs-filter-required" class="pp-select-label">Obrigatório</label>
+                <select id="docs-filter-required" name="obrigatorio" class="pp-select" data-docs-required>
+                  <option value="">Todos</option>
+                  <option value="sim">Sim</option>
+                  <option value="nao">Não</option>
+                </select>
+              </div>
+            </div>
+            <div class="pp-docs-filters__submit">
+              <button type="submit" class="pp-btn pp-btn--md">
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
+            </div>
+            </div>
+          </form>
+
+          <section class="pp-search-results" aria-labelledby="docs-summary">
+            <div class="pp-search-toolbar">
+              <div class="pp-search-toolbar__lead">
+                <p id="docs-summary" class="pp-search-summary" aria-live="polite" data-docs-summary></p>
+              </div>
+              <div class="pp-search-toolbar__end">
+                <nav class="pp-pagination" aria-label="Páginas da lista" data-docs-pagination></nav>
+                <div class="pp-search-toolbar__actions">
+                  <a href="/credenciamento/tipos-de-documentos" class="pp-btn pp-btn--md pp-btn--outline">
+                    <pp-icon type="tools" name="settings" tone="solid" color="currentColor" class="size-4"></pp-icon>Tipos de documentos
+                  </a>
+                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-docs-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pp-search-panel scrollbar-slim" data-docs-scroll>
+              <table class="pp-search-table pp-docs-table">
+                <caption class="sr-only">Documentos dos profissionais</caption>
+                <colgroup>
+                  <col class="w-56" />
+                  <col />
+                  <col class="w-40" />
+                  <col class="w-28" />
+                  <col class="w-26" />
+                  <col class="w-48" />
+                  <col class="w-36" />
+                  <col class="w-28" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Profissional</th>
+                    <th scope="col">Documento</th>
+                    <th scope="col">Classificação</th>
+                    <th scope="col">Vencimento</th>
+                    <th scope="col">Obrigatório</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Enviado em</th>
+                    <th scope="col" class="text-right">Opções</th>
+                  </tr>
+                </thead>
+                <tbody data-docs-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-docs-empty hidden>Nenhum documento encontrado com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- O modal do documento é criado por /document-modal.js (o mesmo da aba Documentos do profissional). -->
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/document-modal.js"></script>
+    <script src="/documents.js"></script>
+  </body>
+</html>

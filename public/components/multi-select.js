@@ -15,7 +15,11 @@
    selectedOptions). O campo mostra o placeholder sem nada marcado, "Todos"
    com tudo marcado, o nome com um só ou "N selecionados". A lista tem busca,
    "Selecionar todos" (só as opções visíveis na busca) e cabeçalhos para os
-   <optgroup>. data-color="…" na <option> mostra a bolinha de cor. O rodapé
+   <optgroup>. Cada <optgroup> com mais de uma opção começa com "Todos os
+   setores", que marca ou desmarca as opções daquele grupo (traço quando só
+   parte está marcada); data-group-all-label="…" no select troca o texto e
+   data-group-all="false" tira a linha. data-color="…" na <option> mostra
+   a bolinha de cor. O rodapé
    tem "Recolher", que fecha a lista.
    Altura automática: a lista abre para baixo ou, se couber mais, para
    cima, e cabe no espaço da janela; só as opções rolam, então a busca,
@@ -40,6 +44,8 @@
     root.classList.add("pp-multi-select");
     const label = select.labels[0];
     const placeholder = select.dataset.placeholder || "Todos";
+    const groupAll = select.dataset.groupAll !== "false";
+    const groupAllLabel = select.dataset.groupAllLabel || "Todos os setores";
 
     select.classList.add("sr-only");
     select.tabIndex = -1;
@@ -101,19 +107,36 @@
     menu.append(search, all, list, empty, footer);
     root.append(trigger, chevron, menu);
 
-    const items = () => Array.from(list.querySelectorAll('[role="option"]'));
+    /* items: as opções de verdade; groupRows: os "Todos os setores" de cada
+       grupo; rows: tudo o que o teclado percorre. */
+    const items = () => Array.from(list.querySelectorAll('[role="option"][data-index]'));
     const visibleItems = () => items().filter((item) => !item.hidden);
+    const groupRows = () => Array.from(list.querySelectorAll('[role="option"][data-group]'));
+    const visibleRows = () => Array.from(list.querySelectorAll('[role="option"]')).filter((item) => !item.hidden);
+    const groupItems = (row) => items().filter((item) => item.dataset.inGroup === row.dataset.group);
 
     function build() {
       const rows = [];
-      Array.from(select.children).forEach((child) => {
-        const options = child instanceof HTMLOptGroupElement ? Array.from(child.children) : [child];
-        if (child instanceof HTMLOptGroupElement) {
+      Array.from(select.children).forEach((child, groupIndex) => {
+        const isGroup = child instanceof HTMLOptGroupElement;
+        const options = isGroup ? Array.from(child.children) : [child];
+        if (isGroup) {
           const header = document.createElement("li");
           header.className = "pp-select-group";
           header.setAttribute("role", "presentation");
           header.textContent = child.label;
           rows.push(header);
+          if (groupAll && options.filter((option) => option instanceof HTMLOptionElement).length > 1) {
+            const row = document.createElement("li");
+            row.className = "pp-select-option pp-multi-select__option pp-multi-select__group-all";
+            row.id = `${select.id}-group-${groupIndex}`;
+            row.dataset.group = String(groupIndex);
+            row.tabIndex = -1;
+            row.setAttribute("role", "option");
+            row.setAttribute("aria-label", `${groupAllLabel}: ${child.label}`);
+            row.innerHTML = `${checkMarkup()}<span class="truncate">${groupAllLabel}</span>`;
+            rows.push(row);
+          }
         }
         options.forEach((option) => {
           if (!(option instanceof HTMLOptionElement)) return;
@@ -121,6 +144,7 @@
           item.className = "pp-select-option pp-multi-select__option";
           item.id = `${select.id}-option-${option.index}`;
           item.dataset.index = String(option.index);
+          if (isGroup) item.dataset.inGroup = String(groupIndex);
           item.tabIndex = -1;
           item.setAttribute("role", "option");
           item.innerHTML = checkMarkup();
@@ -149,6 +173,12 @@
       trigger.classList.toggle("pp-multi-select__trigger--empty", selected.length === 0);
       trigger.title = selected.length > 1 && selected.length < total ? selected.map((option) => option.textContent.trim()).join(", ") : "";
       items().forEach((item) => item.setAttribute("aria-selected", String(select.options[Number(item.dataset.index)].selected)));
+      groupRows().forEach((row) => {
+        const members = groupItems(row);
+        const checked = members.filter((item) => item.getAttribute("aria-selected") === "true").length;
+        row.setAttribute("aria-selected", String(checked === members.length));
+        row.toggleAttribute("data-mixed", checked > 0 && checked < members.length);
+      });
       const visible = visibleItems();
       const checked = visible.filter((item) => item.getAttribute("aria-selected") === "true").length;
       all.setAttribute("aria-pressed", checked === 0 ? "false" : checked === visible.length ? "true" : "mixed");
@@ -169,6 +199,7 @@
         if (!item.hidden) count += 1;
       });
       list.querySelectorAll(".pp-select-group").forEach((header) => (header.hidden = Boolean(term)));
+      groupRows().forEach((row) => (row.hidden = Boolean(term)));
       empty.hidden = count > 0;
       sync();
     }
@@ -187,7 +218,10 @@
       search.focus();
     }
 
-    /* Lado e altura máxima a partir do espaço livre na janela (8px de folga). */
+    /* Lado e altura máxima a partir do espaço livre na janela (8px de folga).
+       Dentro de um modal, o espaço conta só até as bordas do corpo do modal
+       (que corta o que passa dele), para a lista não abrir para cima e
+       sumir atrás do cabeçalho. */
     const GAP = 8;
     const MIN_HEIGHT = 180;
     function place() {
@@ -195,8 +229,11 @@
       menu.style.maxHeight = "";
       const natural = menu.getBoundingClientRect();
       const field = trigger.getBoundingClientRect();
-      const below = window.innerHeight - field.bottom - GAP;
-      const above = field.top - GAP;
+      const clip = trigger.closest("dialog")?.querySelector(".pp-modal__body")?.getBoundingClientRect();
+      const top = clip ? Math.max(clip.top, 0) : 0;
+      const bottom = clip ? Math.min(clip.bottom, window.innerHeight) : window.innerHeight;
+      const below = bottom - field.bottom - GAP;
+      const above = field.top - top - GAP;
       const up = natural.height > below && above > below;
       if (up) menu.classList.add("pp-select-menu--above");
       menu.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.floor(up ? above : below))}px`;
@@ -217,6 +254,14 @@
     root.ppMultiSelectClose = () => close();
 
     function toggleItem(item) {
+      if (item.dataset.group !== undefined) {
+        const members = groupItems(item);
+        const value = members.some((member) => member.getAttribute("aria-selected") !== "true");
+        members.forEach((member) => (select.options[Number(member.dataset.index)].selected = value));
+        sync();
+        changed();
+        return;
+      }
       const option = select.options[Number(item.dataset.index)];
       option.selected = !option.selected;
       sync();
@@ -244,7 +289,7 @@
       if (item) toggleItem(item);
     });
     menu.addEventListener("keydown", (event) => {
-      const visible = visibleItems();
+      const visible = visibleRows();
       const index = visible.indexOf(document.activeElement);
       if (event.key === "Escape") {
         event.preventDefault();

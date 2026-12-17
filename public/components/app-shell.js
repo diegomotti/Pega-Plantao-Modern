@@ -412,8 +412,8 @@
     <pp-icon type="sidebar" name="documents" class="size-6"></pp-icon>
   </button>
   <div id="rail-credenciamento" class="pp-sidebar-menu" aria-label="Credenciamento" hidden>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Documentos</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Tipos de Documentos</a>
+    <a href="/credenciamento/documentos" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Documentos</a>
+    <a href="/credenciamento/tipos-de-documentos" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Tipos de Documentos</a>
   </div>
   <a href="#" title="Comunicados" aria-label="Comunicados" class="pp-sidebar-link">
     <pp-icon type="topbar" name="post" class="size-6"></pp-icon>

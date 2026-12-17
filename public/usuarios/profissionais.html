@@ -456,7 +456,7 @@
                 <p class="pp-pro-hint">Clique no nome do documento ou no ícone de olho para abrir, aprovar ou recusar.</p>
                 <div class="pp-shift-box p-0">
                   <table class="pp-pro-subtable">
-                    <thead><tr><th scope="col">Categoria</th><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col" class="text-right">Ações</th></tr></thead>
+                    <thead><tr><th scope="col">Categoria</th><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col" class="text-right">Opções</th></tr></thead>
                     <tbody data-pro-documents></tbody>
                   </table>
                 </div>
@@ -610,138 +610,7 @@
       </form>
     </dialog>
 
-    <!-- Documento: como o modal de documento da tela atual. Dados do arquivo, anexo (Ver/Baixar), histórico de
-         arquivos aprovados (painel no ícone ao lado do nome) e, no cabeçalho, Aprovar/Recusar. Recusar pede a justificativa. "Enviar"/"Reenviar"
-         abre o mesmo modal no modo de envio (arquivo, validade e observação). -->
-    <dialog id="pro-doc-modal" class="pp-modal pp-pro-doc-modal" aria-labelledby="pro-doc-title">
-      <div class="pp-modal__layout">
-        <div class="pp-modal__header">
-          <div class="pp-pro-doc-modal__who">
-            <pp-icon type="tools" name="docs" class="size-7 shrink-0" aria-hidden="true"></pp-icon>
-            <span class="pp-pro-doc-modal__person" data-pro-doc-person></span>
-            <!-- Histórico de arquivos aprovados: painel pequeno no ícone, como a legenda "Tipos de Plantão" da Escala Semanal. -->
-            <div class="pp-dialog-menu-anchor" data-dialog-menu="click" data-dialog-menu-fixed>
-              <span class="pp-tooltip">
-                <button type="button" class="pp-pro-info-btn" aria-expanded="false" aria-controls="pro-doc-history" aria-label="Histórico de arquivos aprovados" data-dialog-menu-trigger data-pro-doc-history-toggle>
-                  <pp-icon type="tools" name="history" class="size-5" aria-hidden="true"></pp-icon>
-                </button>
-                <span class="pp-tooltip__bubble" aria-hidden="true">Histórico</span>
-              </span>
-              <div id="pro-doc-history" class="pp-dialog-menu pp-dialog-menu--fixed pp-pro-doc-history" role="dialog" aria-labelledby="pro-doc-history-title" data-pro-doc-history hidden>
-                <div class="pp-pro-doc-history__head">
-                  <p id="pro-doc-history-title" class="pp-pro-legend-pop__title">Histórico de arquivos aprovados</p>
-                  <button type="button" class="pp-pro-icon-btn pp-pro-legend-pop__close" aria-label="Fechar" data-pro-doc-history-close>
-                    <pp-icon type="appbar" name="close" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>
-                  </button>
-                </div>
-                <div class="pp-dialog-menu__section">
-                  <ul class="pp-pro-doc-history__list scrollbar-slim" data-pro-doc-history-list></ul>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="pp-pro-doc-modal__actions">
-            <span class="pp-tooltip pp-tooltip--end">
-              <button type="button" class="pp-pro-lgpd-btn" aria-describedby="pro-doc-lgpd-tip">
-                <pp-icon type="tools" name="lock" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>LGPD
-              </button>
-              <span role="tooltip" id="pro-doc-lgpd-tip" class="pp-tooltip__bubble w-72 whitespace-normal">O conteúdo dos documentos anexados é de responsabilidade exclusiva do seu login de usuário. A segurança dos dados pessoais ou sensíveis que podem estar nesta documentação é garantida nos termos da Lei Geral de Proteção de Dados.</span>
-            </span>
-            <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--red" data-pro-doc-reject>
-              <pp-icon type="appbar" name="close" tone="solid" color="currentColor" class="size-4"></pp-icon>Recusar
-            </button>
-            <button type="button" class="pp-btn pp-btn--md pp-btn--green" data-pro-doc-approve>
-              <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon>Aprovar
-            </button>
-          </div>
-          <button type="button" class="pp-modal__close" aria-label="Fechar" data-pro-doc-close>
-            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
-          </button>
-        </div>
-
-        <div class="pp-modal__body pp-pro-doc-modal__body">
-          <!-- Ilustração animada à esquerda (como no sistema atual). professionals.js injeta o SVG a cada
-               abertura para a animação de entrada tocar de novo. Decorativa; some em telas estreitas. -->
-          <div class="pp-pro-doc-modal__art" aria-hidden="true" data-pro-doc-art></div>
-
-          <div class="pp-pro-doc-modal__content">
-          <div>
-            <h2 id="pro-doc-title" class="pp-pro-doc-modal__title" data-pro-doc-title></h2>
-            <p class="pp-pro-doc-modal__status" data-pro-doc-status></p>
-          </div>
-
-          <div class="pp-pro-doc-modal__grid" data-pro-doc-info>
-            <dl class="pp-pro-doc-modal__facts">
-              <div><dt>Classificação</dt><dd data-pro-doc-category></dd></div>
-              <div><dt>Arquivo</dt><dd data-pro-doc-file></dd></div>
-              <div><dt>Validade</dt><dd data-pro-doc-validity></dd></div>
-            </dl>
-            <div class="pp-pro-doc-modal__note">
-              <p class="pp-pro-doc-modal__label">Observação</p>
-              <p data-pro-doc-note></p>
-            </div>
-          </div>
-
-          <div class="pp-pro-doc-modal__attach" data-pro-doc-attach>
-            <span class="pp-pro-doc-modal__label">Anexo</span>
-            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-view>
-              <pp-icon type="tools" name="eyeOpen" tone="solid" color="currentColor" class="size-4"></pp-icon>Ver
-            </button>
-            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-download>
-              <pp-icon type="tools" name="download" tone="solid" color="currentColor" class="size-4"></pp-icon>Baixar
-            </button>
-          </div>
-
-          <!-- Recusado: justificativa do coordenador -->
-          <div class="pp-shift-notice pp-pro-doc-reason" data-pro-doc-reason hidden>
-            <p class="font-semibold">Documento não aprovado conforme justificativa do coordenador abaixo:</p>
-            <p data-pro-doc-reason-text></p>
-          </div>
-
-          <!-- Recusar: pede a justificativa antes de confirmar -->
-          <div class="pp-shift-box pp-pro-doc-reject" data-pro-doc-reject-box hidden>
-            <label class="pp-field">
-              <span>Para confirmar, informe sua justificativa abaixo. *</span>
-              <textarea rows="3" maxlength="600" class="pp-textarea" data-pro-doc-reject-reason></textarea>
-            </label>
-            <p class="pp-model-modal__error" role="alert" data-pro-doc-reject-error hidden>Informe a justificativa para recusar.</p>
-            <div class="pp-pro-actions justify-end">
-              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-reject-cancel>Cancelar e voltar</button>
-              <button type="button" class="pp-btn pp-btn--md pp-btn--red" data-pro-doc-reject-confirm>Confirmar e recusar</button>
-            </div>
-          </div>
-
-          <!-- Enviar / reenviar pela coordenação -->
-          <div class="pp-shift-box pp-pro-doc-send" data-pro-doc-send hidden>
-            <div class="pp-pro-doc-send__file">
-              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-pick>
-                <pp-icon type="tools" name="upload" tone="solid" color="currentColor" class="size-4"></pp-icon>Selecionar arquivo
-              </button>
-              <span class="pp-pro-doc-send__name" data-pro-doc-pick-name>Nenhum arquivo selecionado</span>
-              <input type="file" accept=".pdf,.png,.jpg,.jpeg" hidden data-pro-doc-file-input />
-            </div>
-            <div class="pp-pro-doc-send__fields">
-              <label class="pp-field" data-pro-doc-send-validity-field><span>Validade *</span><input type="date" data-pro-doc-send-validity /></label>
-              <label class="pp-field pp-pro-doc-send__note"><span>Observação</span><textarea rows="2" maxlength="600" class="pp-textarea" placeholder="Opcional" data-pro-doc-send-note></textarea></label>
-            </div>
-            <p class="pp-model-modal__error" role="alert" data-pro-doc-send-error hidden></p>
-            <div class="pp-pro-actions justify-end">
-              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-doc-send-cancel>Cancelar</button>
-              <button type="button" class="pp-btn pp-btn--md" data-pro-doc-send-confirm>
-                <pp-icon type="tools" name="upload" monochrome="true" class="size-4"></pp-icon>Enviar documento
-              </button>
-            </div>
-          </div>
-          </div>
-
-        </div>
-
-        <div class="pp-modal__footer pp-pro-doc-modal__footer">
-          <span data-pro-doc-sent></span>
-          <span data-pro-doc-moderated></span>
-        </div>
-      </div>
-    </dialog>
+    <!-- O modal do documento é criado por /document-modal.js (o mesmo da página Credenciamento › Documentos). -->
 
     <!-- support chat -->
     <button
@@ -757,6 +626,8 @@
     <script src="/app.js"></script>
     <script src="/components/date-picker.js"></script>
     <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/document-modal.js"></script>
     <script src="/professionals.js"></script>
   </body>
 </html>

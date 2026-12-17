@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Credenciamento | Tipos de documentos | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Credenciamento"},{"label":"Tipos de documentos"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Credenciamento › Tipos de documentos (atual: alpha.pegaplantao.com.br/TiposDeDocumentos): os tipos que os
+             profissionais enviam. Lista com "Ativado" (liga/desliga na hora), título, validade, obrigatório, envio
+             pelo profissional, classificação, modelo, descrição e opções (editar, apagar). "Adicionar tipo" e o
+             lápis abrem o mesmo modal. Dados em /professionals-data.js; lógica em /document-types.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Tipos de documentos">
+          <h1 class="sr-only">Tipos de documentos</h1>
+
+          <!-- Barra da página (ações e busca), fora do resultado. -->
+          <div class="pp-search-toolbar">
+            <div class="pp-search-toolbar__lead">
+              <button type="button" class="pp-btn pp-btn--md" data-dt-add>
+                <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar tipo
+              </button>
+              <label class="pp-field w-64 pp-document--type-search"><span>Buscar tipo</span><input type="search" autocomplete="off" placeholder="Título ou classificação" data-dt-search /></label>
+              <p id="dt-summary" class="pp-search-summary" aria-live="polite" data-dt-summary></p>
+            </div>
+            <!-- Novidade: à direita da barra, como aviso curto. -->
+            <div class="pp-search-toolbar__end">
+              <div class="pp-shift-notice pp-document--type-news pp-document--type-news--toolbar" role="note">
+                <pp-icon type="tools" name="info" class="size-5 shrink-0" aria-hidden="true"></pp-icon>
+                <p><strong>Novidade:</strong> documentos inteligentes com variáveis dinâmicas. <a href="#" class="pp-document--type-link">Saiba como funciona</a></p>
+              </div>
+            </div>
+          </div>
+
+          <section class="pp-search-results" aria-labelledby="dt-summary">
+            <div class="pp-search-panel scrollbar-slim" data-dt-scroll>
+              <table class="pp-search-table pp-document--type-table">
+                <caption class="sr-only">Tipos de documentos</caption>
+                <colgroup>
+                  <col class="w-24" />
+                  <col />
+                  <col class="w-24" />
+                  <col class="w-28" />
+                  <col class="w-36" />
+                  <col class="w-48" />
+                  <col class="w-24" />
+                  <col class="w-24" />
+                  <col class="w-28" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Ativado</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Validade</th>
+                    <th scope="col">Obrigatório</th>
+                    <th scope="col">Envio pelo profissional</th>
+                    <th scope="col">Classificação</th>
+                    <th scope="col">Modelo</th>
+                    <th scope="col" class="text-center">Descrição</th>
+                    <th scope="col" class="text-right">Opções</th>
+                  </tr>
+                </thead>
+                <tbody data-dt-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-dt-empty hidden>Nenhum tipo de documento encontrado.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Adicionar / editar tipo (como o modal da tela atual): ilustração à esquerda e as configurações do documento. -->
+    <dialog id="dt-modal" class="pp-modal pp-pro-doc-modal pp-document--type-modal" aria-labelledby="dt-modal-title">
+      <form class="pp-modal__layout" data-dt-form novalidate>
+        <div class="pp-modal__header">
+          <div class="pp-pro-doc-modal__who">
+            <pp-icon type="tools" name="docs" class="size-7 shrink-0" aria-hidden="true"></pp-icon>
+            <h2 id="dt-modal-title" class="pp-pro-doc-modal__person" data-dt-modal-title>Adicionar tipo de documento</h2>
+          </div>
+          <div class="pp-pro-doc-modal__actions">
+            <span class="pp-tooltip pp-tooltip--end">
+              <button type="button" class="pp-pro-lgpd-btn" aria-describedby="dt-lgpd-tip">
+                <pp-icon type="tools" name="lock" class="size-4" aria-hidden="true"></pp-icon>LGPD
+              </button>
+              <span role="tooltip" id="dt-lgpd-tip" class="pp-tooltip__bubble w-72 whitespace-normal">O conteúdo dos documentos anexados é de responsabilidade exclusiva do seu login de usuário. A segurança dos dados pessoais ou sensíveis que podem estar nesta documentação é garantida nos termos da Lei Geral de Proteção de Dados.</span>
+            </span>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-dt-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-modal__body pp-pro-doc-modal__body">
+          <!-- Coluna da esquerda: ilustração, Novidade e o Modelo. -->
+          <div class="pp-document--type-side">
+            <div class="pp-pro-doc-modal__art mb-4" aria-hidden="true">
+              <img src="/assets/illustrations/pp-documents-guy-animated.svg" alt="" />
+            </div>
+
+            <div class="pp-shift-notice pp-document--type-news" role="note">
+              <pp-icon type="tools" name="info" class="size-5 shrink-0" aria-hidden="true"></pp-icon>
+              <p><strong>Novidade:</strong> agora é possível gerar documentos com variáveis dinâmicas. Acesse a <a href="#" class="pp-document--type-link">Central de Ajuda</a> e saiba como funciona.</p>
+            </div>
+
+            <!-- Modelo: arquivo que o profissional baixa para preencher (opcional). -->
+            <div class="pp-document--type-template">
+              <span class="pp-pro-doc-modal__label">Modelo</span>
+              <span class="pp-document--type-template__name" data-dt-template-name>Nenhum modelo</span>
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-dt-template-pick>
+                <pp-icon type="tools" name="upload" tone="solid" color="currentColor" class="size-4"></pp-icon><span data-dt-template-pick-label>Enviar</span>
+              </button>
+              <button type="button" class="pp-pro-icon-btn" aria-label="Apagar modelo" title="Apagar modelo" data-dt-template-remove hidden>
+                <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>
+              </button>
+              <input type="file" accept=".pdf,.doc,.docx" hidden data-dt-template-input />
+            </div>
+          </div>
+
+          <div class="pp-pro-doc-modal__content pp-document--type-form" data-modal-alert-host>
+            <p class="pp-pro-doc-modal__label">Configurações do documento</p>
+            <div class="pp-document--type-grid">
+              <label class="pp-field pp-document--type-grid__wide"><span>Nome do documento *</span><input name="title" maxlength="120" placeholder="Ex.: RG ou Contrato" autocomplete="off" required /></label>
+
+              <div class="relative pp-field pp-document--type-grid__wide">
+                <label for="dt-places" class="pp-select-label">Locais e setores</label>
+                <!-- O multi-select é ligado por /document-types.js depois de preencher os locais. -->
+                <select id="dt-places" name="places" multiple data-placeholder="Todos os locais e setores" data-dt-places></select>
+              </div>
+
+              <div class="relative pp-field">
+                <label for="dt-category" class="pp-select-label">Classificação *</label>
+                <select id="dt-category" name="category" class="pp-select" data-dt-category>
+                  <option value="">Selecione</option>
+                </select>
+              </div>
+              <label class="pp-field"><span>…ou crie uma nova</span><input name="newCategory" maxlength="60" placeholder="Digite aqui…" autocomplete="off" data-dt-new-category /></label>
+            </div>
+
+            <div class="pp-document--type-yesno-list">
+                    <div class="pp-document--type-yesno">
+                      <span class="pp-document--type-yesno__label" id="dt-templateHasVariables-label">O modelo possui variáveis?
+                        <span class="pp-tooltip pp-tooltip--start">
+                          <button type="button" class="pp-document--type-help" aria-label="Sobre: Modelo possui variáveis?" aria-describedby="dt-tip-vars"><pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon></button>
+                          <span role="tooltip" id="dt-tip-vars" class="pp-tooltip__bubble w-72 whitespace-normal">Indica se o modelo do documento usa variáveis dinâmicas para preenchimento.</span>
+                        </span>
+                      </span>
+                      <span class="pp-document--type-segment" role="radiogroup" aria-labelledby="dt-templateHasVariables-label">
+                        <label><input type="radio" name="templateHasVariables" value="nao" /><span>Não</span></label>
+                        <label><input type="radio" name="templateHasVariables" value="sim" /><span>Sim</span></label>
+                      </span>
+                    </div>
+                    <div class="pp-document--type-yesno">
+                      <span class="pp-document--type-yesno__label" id="dt-professionalCanSend-label">Profissional pode enviar?
+                        <span class="pp-tooltip pp-tooltip--start">
+                          <button type="button" class="pp-document--type-help" aria-label="Sobre: Profissional pode enviar?" aria-describedby="dt-tip-send"><pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon></button>
+                          <span role="tooltip" id="dt-tip-send" class="pp-tooltip__bubble w-72 whitespace-normal">Diferencia os documentos que os profissionais podem ver ou enviar daqueles que são de controle restrito da empresa.</span>
+                        </span>
+                      </span>
+                      <span class="pp-document--type-segment" role="radiogroup" aria-labelledby="dt-professionalCanSend-label">
+                        <label><input type="radio" name="professionalCanSend" value="nao" /><span>Não</span></label>
+                        <label><input type="radio" name="professionalCanSend" value="sim" /><span>Sim</span></label>
+                      </span>
+                    </div>
+                    <div class="pp-document--type-yesno">
+                      <span class="pp-document--type-yesno__label" id="dt-validity-label">Possui validade?
+                        <span class="pp-tooltip pp-tooltip--start">
+                          <button type="button" class="pp-document--type-help" aria-label="Sobre: Possui validade?" aria-describedby="dt-tip-validity"><pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon></button>
+                          <span role="tooltip" id="dt-tip-validity" class="pp-tooltip__bubble w-72 whitespace-normal">Se possuir, será pedida uma data de validade para o documento. Depois, os documentos a vencer passam a ser controlados.</span>
+                        </span>
+                      </span>
+                      <span class="pp-document--type-segment" role="radiogroup" aria-labelledby="dt-validity-label">
+                        <label><input type="radio" name="validity" value="nao" /><span>Não</span></label>
+                        <label><input type="radio" name="validity" value="sim" /><span>Sim</span></label>
+                      </span>
+                    </div>
+                    <div class="pp-document--type-yesno">
+                      <span class="pp-document--type-yesno__label" id="dt-required-label">É obrigatório?
+                        <span class="pp-tooltip pp-tooltip--start">
+                          <button type="button" class="pp-document--type-help" aria-label="Sobre: É obrigatório?" aria-describedby="dt-tip-required"><pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon></button>
+                          <span role="tooltip" id="dt-tip-required" class="pp-tooltip__bubble w-72 whitespace-normal">O cadastro do profissional só fica válido quando todos os documentos obrigatórios forem enviados e aprovados pelos coordenadores. Profissionais sem a documentação obrigatória completa podem ser bloqueados da escala.</span>
+                        </span>
+                      </span>
+                      <span class="pp-document--type-segment" role="radiogroup" aria-labelledby="dt-required-label">
+                        <label><input type="radio" name="required" value="nao" /><span>Não</span></label>
+                        <label><input type="radio" name="required" value="sim" /><span>Sim</span></label>
+                      </span>
+                    </div>
+            </div>
+
+            <label class="pp-field"><span>Descrição / observação</span><textarea name="description" rows="2" maxlength="600" class="pp-textarea" placeholder="Opcional"></textarea></label>
+
+            <p class="pp-model-modal__error" role="alert" data-dt-error hidden></p>
+          </div>
+        </div>
+
+        <div class="pp-modal__footer pp-document--type-footer">
+          <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-dt-cancel>Cancelar</button>
+          <button type="submit" class="pp-btn pp-btn--md">
+            <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon><span data-dt-submit-label>Adicionar novo tipo</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Apagar tipo: confirmação (texto da tela atual). -->
+    <dialog id="dt-delete-modal" class="pp-modal pp-confirm-modal" aria-labelledby="dt-delete-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="dt-delete-title" class="pp-confirm-modal__title">Apagar tipo de documento</h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading">Tem certeza que deseja apagar <span data-dt-delete-name></span>?</p>
+          <ul class="pp-document--type-delete-list">
+            <li>Esta ação <strong>não</strong> poderá ser desfeita.</li>
+            <li>Sugerimos apenas <strong>desativar</strong> o tipo.</li>
+          </ul>
+        </div>
+        <div class="pp-modal__footer">
+          <button type="submit" value="disable" class="pp-btn pp-btn--md pp-btn--outline" data-dt-delete-disable>Desativar</button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--md pp-btn--red">Apagar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/document-types.js"></script>
+  </body>
+</html>

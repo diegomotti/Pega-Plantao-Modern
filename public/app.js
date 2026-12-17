@@ -238,8 +238,12 @@ function setToastTone(tone) {
    a barra do topo. showToast(texto, { global: true }) força a barra. */
 const modalAlerts = new WeakMap();
 
+/* Onde a mensagem aparece dentro do modal: o elemento com
+   data-modal-alert-host (quando o corpo é dividido em colunas, como no
+   modal do documento), senão o painel do pp-shift-modal ou o corpo. */
 function modalAlertHost(dialog) {
   return (
+    dialog.querySelector("[data-modal-alert-host]") ||
     dialog.querySelector(".pp-shift-panel") ||
     dialog.querySelector(".pp-modal__layout > :not(.pp-modal__header, .pp-modal__footer)") ||
     dialog.querySelector(".pp-modal__layout")
@@ -1770,6 +1774,51 @@ document.addEventListener(
     },
     true
   );
+});
+
+/* Balões dentro de modais: o corpo do modal rola e corta o que passa da
+   borda (o balão escondido criava rolagem horizontal e, aberto, ficava
+   cortado). Ali o balão é fixo na tela (CSS: dialog .pp-tooltip__bubble) e
+   é posicionado aqui, junto do ícone, ao passar o mouse ou focar: abaixo,
+   ou acima se não couber; sempre dentro do modal (que corta o que passa
+   da sua borda) e da janela. Funciona com o zoom do
+   tamanho do texto (divide pela escala real do balão). */
+function placeDialogTooltip(tooltip) {
+  const bubble = tooltip.querySelector(".pp-tooltip__bubble");
+  if (!bubble) return;
+  const trigger = tooltip.querySelector("button, a, [tabindex]") || tooltip;
+  bubble.style.setProperty("--pp-tip-left", "0px");
+  bubble.style.setProperty("--pp-tip-top", "0px");
+  const origin = bubble.getBoundingClientRect();
+  const scale = origin.width / bubble.offsetWidth || 1;
+  const width = origin.width;
+  const height = origin.height;
+  const anchor = trigger.getBoundingClientRect();
+  const margin = 8;
+  const box = tooltip.closest("dialog").getBoundingClientRect();
+  const minX = Math.max(box.left, 0) + margin;
+  const maxX = Math.min(box.right, window.innerWidth) - margin;
+  const minY = Math.max(box.top, 0) + margin;
+  const maxY = Math.min(box.bottom, window.innerHeight) - margin;
+  let left = tooltip.classList.contains("pp-tooltip--start")
+    ? anchor.left - 4
+    : tooltip.classList.contains("pp-tooltip--end")
+      ? anchor.right + 4 - width
+      : anchor.left + anchor.width / 2 - width / 2;
+  left = Math.max(Math.min(left, maxX - width), minX);
+  const above = anchor.bottom + 8 + height > maxY && anchor.top - 8 - height >= minY;
+  const top = above ? anchor.top - 8 - height : anchor.bottom + 8;
+  bubble.toggleAttribute("data-above", above);
+  bubble.style.setProperty("--pp-tip-left", `${(left - origin.left) / scale}px`);
+  bubble.style.setProperty("--pp-tip-top", `${(top - origin.top) / scale}px`);
+  const arrow = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 12), width - 12);
+  bubble.style.setProperty("--pp-tip-arrow", `${arrow / scale}px`);
+}
+["pointerover", "focusin"].forEach((type) => {
+  document.addEventListener(type, (event) => {
+    const tooltip = event.target instanceof Element ? event.target.closest("dialog .pp-tooltip") : null;
+    if (tooltip) placeDialogTooltip(tooltip);
+  });
 });
 
 /* ---------------------------------------------------------------- select */
