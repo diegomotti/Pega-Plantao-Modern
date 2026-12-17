@@ -29,11 +29,11 @@
   /* ------------------------------------------------------------- lista */
   function rowMarkup(type) {
     const tipId = `dt-desc-${type.id}`;
-    return `<tr class="pp-search-row${type.active ? "" : " pp-dt-row--off"}" data-dt-row="${escape(type.id)}">
+    return `<tr class="pp-search-row${type.active ? "" : " pp-document--type-row--off"}" data-dt-row="${escape(type.id)}">
       <td>
-        <label class="pp-dt-switch" title="${type.active ? "Desativar" : "Ativar"}">
+        <label class="pp-document--type-switch" title="${type.active ? "Desativar" : "Ativar"}">
           <input type="checkbox" role="switch" class="sr-only" data-dt-active="${escape(type.id)}" ${type.active ? "checked" : ""} aria-label="Ativado: ${escape(type.title)}" />
-          <span class="pp-dt-switch__track" aria-hidden="true"><span class="pp-dt-switch__thumb"></span></span>
+          <span class="pp-document--type-switch__track" aria-hidden="true"><span class="pp-document--type-switch__thumb"></span></span>
         </label>
       </td>
       <td><button type="button" class="pp-pro-doc-link" data-dt-edit="${escape(type.id)}">${escape(type.title)}</button></td>
@@ -44,7 +44,7 @@
       <td>${type.template ? `<span class="pp-docs-required" title="${escape(type.template)}">Sim</span>` : '<span class="text-muted">Não</span>'}</td>
       <td class="text-center">
         <span class="pp-tooltip pp-tooltip--end">
-          <button type="button" class="pp-dt-help${type.description ? "" : " pp-dt-help--empty"}" aria-label="Descrição de ${escape(type.title)}" aria-describedby="${tipId}">
+          <button type="button" class="pp-document--type-help${type.description ? "" : " pp-document--type-help--empty"}" aria-label="Descrição de ${escape(type.title)}" aria-describedby="${tipId}">
             <pp-icon type="tools" name="info" class="size-5" aria-hidden="true"></pp-icon>
           </button>
           <span role="tooltip" id="${tipId}" class="pp-tooltip__bubble w-64 whitespace-normal">${escape(type.description || "Sem descrição.")}</span>
@@ -152,7 +152,7 @@
   /* Sem modelo, "Modelo possui variáveis?" fica em Não e desabilitado. */
   function syncTemplate() {
     $("[data-dt-template-name]").textContent = template || "Nenhum modelo";
-    $("[data-dt-template-name]").classList.toggle("pp-dt-template__name--set", Boolean(template));
+    $("[data-dt-template-name]").classList.toggle("pp-document--type-template__name--set", Boolean(template));
     $("[data-dt-template-pick-label]").textContent = template ? "Substituir" : "Enviar";
     $("[data-dt-template-remove]").hidden = !template;
     form.querySelectorAll('input[name="templateHasVariables"]').forEach((input) => (input.disabled = !template));

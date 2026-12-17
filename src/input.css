@@ -1206,6 +1206,22 @@
     content: "";
   }
 
+  /* "Todos os setores" no topo de cada grupo: em destaque, e com traço
+     quando só parte dos setores do grupo está marcada. */
+  .pp-multi-select__group-all {
+    @apply font-semibold text-primary-900;
+  }
+
+  .pp-multi-select__group-all[data-mixed] .pp-check {
+    border-color: var(--pp-theme-accent-selected);
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-multi-select__group-all[data-mixed] .pp-check::after {
+    @apply absolute h-0.5 w-2.5 rounded-full bg-white;
+    content: "";
+  }
+
   .pp-multi-select__option .pp-select-dot {
     @apply mr-0;
   }
@@ -1306,7 +1322,15 @@
   }
 
   .pp-search-toolbar {
-    @apply mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-3;
+    @apply my-2.5 flex shrink-0 flex-wrap items-end justify-between gap-3;
+  }
+
+  .pp-search-toolbar .pp-shift-notice {
+    margin-bottom: 0;
+  }
+
+  .pp-search-toolbar + .pp-search-results {
+    @apply mt-0;
   }
 
   .pp-search-toolbar__actions {
@@ -1321,7 +1345,7 @@
   }
 
   .pp-search-toolbar__lead {
-    @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap;
+    @apply flex min-w-0 flex-wrap items-end gap-x-4 lg:flex-nowrap;
   }
 
   .pp-search-toolbar__lead > .pp-search-summary {
@@ -1339,7 +1363,7 @@
   }
 
   .pp-search-toolbar__end {
-    @apply ml-auto flex shrink-0 flex-wrap items-center justify-end gap-3 lg:flex-nowrap;
+    @apply ml-auto flex shrink-0 flex-wrap items-end justify-end gap-3 lg:flex-nowrap;
   }
 
   /* Na barra, Anterior/Próximo só com a seta (o nome fica no aria-label),
@@ -5096,148 +5120,185 @@
      Lumen ainda não tem switch). O modal reaproveita o do documento
      (ilustração à esquerda) com um formulário; as perguntas Sim/Não são um
      controle segmentado (padrão novo), com o "i" de ajuda ao lado. */
-  .pp-shift-notice.pp-dt-news {
+  .pp-shift-notice.pp-document--type-news {
     @apply mt-3 items-start gap-2 border-cyan-200 bg-cyan-50 text-sm leading-5 text-primary-800;
   }
 
-  .pp-dt-link {
+  /* Na barra da lista (à direita): sem margem de cima, em uma linha. */
+  .pp-shift-notice.pp-document--type-news.pp-document--type-news--toolbar {
+    @apply mt-0 items-center py-2 text-xs leading-4;
+  }
+
+  .pp-document--type-link {
     @apply font-semibold underline underline-offset-2 hover:no-underline;
     color: var(--pp-theme-accent);
   }
 
-  .pp-field.pp-dt-search {
+  .pp-field.pp-document--type-search {
     @apply ml-2;
   }
 
-  .pp-search-table.pp-dt-table {
+  .pp-search-table.pp-document--type-table {
     @apply min-w-250;
   }
 
-  .pp-dt-table tr.pp-dt-row--off td:not(:first-child) {
+  .pp-document--type-table tr.pp-document--type-row--off td:not(:first-child) {
     @apply opacity-55;
   }
 
-  .pp-dt-switch {
-    @apply inline-flex cursor-pointer;
+  /* relative: o checkbox escondido (sr-only, absoluto) fica preso ao
+     interruptor; sem isso ele escapava da rolagem da tabela e esticava a
+     página. */
+  .pp-document--type-switch {
+    @apply relative inline-flex cursor-pointer;
   }
 
-  .pp-dt-switch__track {
+  .pp-document--type-switch__track {
     @apply relative inline-flex h-5.5 w-10 items-center rounded-full bg-gray-200 transition-colors;
   }
 
-  .pp-dt-switch__thumb {
+  .pp-document--type-switch__thumb {
     @apply absolute left-0.5 size-4.5 rounded-full bg-white shadow-sm transition-transform;
   }
 
-  .pp-dt-switch input:checked + .pp-dt-switch__track {
+  .pp-document--type-switch input:checked + .pp-document--type-switch__track {
     background-color: var(--pp-theme-accent);
   }
 
-  .pp-dt-switch input:checked + .pp-dt-switch__track .pp-dt-switch__thumb {
+  .pp-document--type-switch input:checked + .pp-document--type-switch__track .pp-document--type-switch__thumb {
     @apply translate-x-4.5;
   }
 
-  .pp-dt-switch input:focus-visible + .pp-dt-switch__track {
+  .pp-document--type-switch input:focus-visible + .pp-document--type-switch__track {
     @apply outline-2 outline-offset-2 outline-primary-500;
   }
 
-  .pp-dt-help {
+  .pp-document--type-help {
     @apply inline-grid size-7 cursor-help place-items-center rounded-full align-middle hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
     color: var(--pp-theme-accent);
   }
 
-  .pp-dt-help--empty {
+  .pp-document--type-help--empty {
     @apply opacity-35;
   }
 
   /* Modal */
-  .pp-modal.pp-dt-modal {
+  .pp-modal.pp-document--type-modal {
     @apply max-w-200;
   }
 
-  .pp-dt-form {
-    @apply gap-4;
+  /* Container: as perguntas Sim/Não ficam em 2 colunas só quando o
+     formulário tem largura para isso. */
+  .pp-document--type-form {
+    @apply @container gap-4 self-stretch; /* largura cheia ao empilhar (o container não mede pelo conteúdo) */
   }
 
-  .pp-dt-grid {
+  /* Coluna da esquerda do modal: ilustração, Novidade e Modelo. Abaixo de
+     md o corpo empilha (a ilustração some, como no modal do documento). */
+  .pp-pro-doc-modal__body:has(> .pp-document--type-side) {
+    @apply flex-col md:flex-row;
+  }
+
+  .pp-document--type-side {
+    @apply flex w-full shrink-0 flex-col md:w-60;
+  }
+
+  .pp-document--type-side .pp-pro-doc-modal__art {
+    @apply mx-auto w-48 self-auto;
+  }
+
+  .pp-document--type-side .pp-shift-notice.pp-document--type-news {
+    @apply mt-0 text-xs leading-4;
+  }
+
+  .pp-document--type-side .pp-document--type-template {
+    @apply mt-0 gap-2 rounded-xl border border-gray-100 bg-white p-3;
+  }
+
+  .pp-document--type-side .pp-document--type-template > .pp-pro-doc-modal__label,
+  .pp-document--type-side .pp-document--type-template__name {
+    @apply w-full flex-none;
+  }
+
+  .pp-document--type-grid {
     @apply grid grid-cols-1 gap-x-3 gap-y-6 pt-3 sm:grid-cols-2;
   }
 
-  .pp-dt-grid > .pp-field {
+  .pp-document--type-grid > .pp-field {
     @apply w-full min-w-0;
   }
 
-  .pp-dt-grid__wide {
+  .pp-document--type-grid__wide {
     @apply sm:col-span-2;
   }
 
-  .pp-dt-template {
+  .pp-document--type-template {
     @apply -mt-2 flex flex-wrap items-center gap-3;
   }
 
-  .pp-dt-template__name {
+  .pp-document--type-template__name {
     @apply min-w-0 flex-1 truncate text-sm text-muted italic;
   }
 
-  .pp-dt-template__name--set {
+  .pp-document--type-template__name--set {
     @apply font-medium not-italic;
     color: var(--pp-theme-accent);
   }
 
-  .pp-dt-template [hidden] {
+  .pp-document--type-template [hidden] {
     @apply hidden;
   }
 
-  .pp-dt-yesno-list {
-    @apply grid grid-cols-1 gap-x-6 border-y border-gray-100 py-1 sm:grid-cols-2;
+  .pp-document--type-yesno-list {
+    @apply grid grid-cols-1 gap-x-6 py-1 @xl:grid-cols-2;
   }
 
-  .pp-dt-yesno {
-    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2 last:border-b-0 sm:nth-last-2:border-b-0;
+  .pp-document--type-yesno {
+    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2;
   }
 
-  .pp-dt-yesno__label {
+  .pp-document--type-yesno__label {
     @apply flex items-center gap-0.5 text-xs font-semibold tracking-wide text-muted uppercase;
   }
 
-  .pp-dt-segment {
+  .pp-document--type-segment {
     @apply inline-flex shrink-0 rounded-lg border border-gray-200 bg-white p-0.5;
   }
 
-  .pp-dt-segment label {
+  .pp-document--type-segment label {
     @apply cursor-pointer;
   }
 
-  .pp-dt-segment input {
+  .pp-document--type-segment input {
     @apply sr-only;
   }
 
-  .pp-dt-segment span {
+  .pp-document--type-segment span {
     @apply block rounded-md px-3 py-1 text-xs font-semibold text-gray-500 transition-colors;
   }
 
-  .pp-dt-segment input:checked + span {
+  .pp-document--type-segment input:checked + span {
     @apply text-white;
     background-color: var(--pp-theme-accent);
   }
 
-  .pp-dt-segment input:focus-visible + span {
+  .pp-document--type-segment input:focus-visible + span {
     @apply outline-2 outline-offset-1 outline-primary-500;
   }
 
-  .pp-dt-segment input:disabled + span {
+  .pp-document--type-segment input:disabled + span {
     @apply cursor-not-allowed opacity-50;
   }
 
-  .pp-dt-segment label:has(input:disabled) {
+  .pp-document--type-segment label:has(input:disabled) {
     @apply cursor-not-allowed;
   }
 
-  .pp-modal__footer.pp-dt-footer {
+  .pp-modal__footer.pp-document--type-footer {
     @apply justify-end gap-2;
   }
 
-  .pp-dt-delete-list {
+  .pp-document--type-delete-list {
     @apply mx-auto mt-2 w-fit list-disc space-y-1 pl-5 text-left text-sm text-ink;
   }
 
@@ -5634,6 +5695,35 @@
 
   .pp-tooltip--end .pp-tooltip__bubble::before {
     @apply right-3 left-auto;
+  }
+
+  /* Dentro de um modal o balão é fixo na tela e posicionado por app.js
+     (placeDialogTooltip): fora do fluxo, não cria rolagem horizontal no
+     corpo do modal nem é cortado por ele. Escondido, fica fora da tela. */
+  dialog .pp-tooltip .pp-tooltip__bubble {
+    position: fixed;
+    top: var(--pp-tip-top, -9999px);
+    left: var(--pp-tip-left, -9999px);
+    right: auto;
+    translate: none;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  dialog .pp-tooltip .pp-tooltip__bubble::before {
+    left: var(--pp-tip-arrow, 50%);
+    right: auto;
+    translate: -50% 0;
+  }
+
+  dialog .pp-tooltip .pp-tooltip__bubble[data-above]::before {
+    top: auto;
+    bottom: -4px;
+  }
+
+  dialog .pp-tooltip .pp-tooltip__bubble[data-above]::after {
+    top: auto;
+    bottom: -10px;
   }
 
   .pp-tooltip:hover .pp-tooltip__bubble,
