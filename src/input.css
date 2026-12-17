@@ -5032,6 +5032,41 @@
     @apply text-right;
   }
 
+  /* Credenciamento › Documentos (credenciamento/documentos.html): lista de
+     todos os documentos, na estrutura da Busca. Reaproveita a situação com
+     ícone, o link do documento e os botões da aba Documentos do cadastro. */
+  /* Filtros numa linha que rola na horizontal (pp-report-form__row, como
+     em Relatórios) e o Filtrar fixo à direita do cartão, separado por um
+     fio. O pb-2 do botão acompanha o da linha, para alinhar pela base. */
+  .pp-docs-filters__line {
+    @apply flex min-w-0 items-end gap-3;
+  }
+
+  .pp-docs-filters__line > .pp-docs-filters__row {
+    @apply min-w-0 flex-1;
+  }
+
+  .pp-docs-filters__submit {
+    @apply shrink-0 border-l border-gray-100 pb-2 pl-3;
+  }
+
+  .pp-search-table.pp-docs-table {
+    @apply min-w-270;
+  }
+
+  .pp-docs-table tbody tr {
+    @apply cursor-pointer;
+  }
+
+  .pp-search-open.pp-docs-person {
+    @apply min-w-0 truncate no-underline hover:underline;
+  }
+
+  .pp-docs-required {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
   .pp-pro-skills {
     @apply flex flex-wrap gap-2;
   }

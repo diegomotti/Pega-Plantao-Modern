@@ -18,221 +18,33 @@
 
 (() => {
   const PAGE_SIZE = 30;
-  const STORAGE_KEY = "pp-profissionais";
+  const STORAGE_KEY = ProData.STORAGE_KEY;
   const BASE = "/usuarios/profissionais";
 
-  const PROFESSIONS = [
-    "Médico(a)", "Enfermeiro(a)", "Téc/Aux. de Enfermagem", "Fisioterapeuta", "Psicólogo(a)", "Nutricionista",
-    "Farmacêutico(a)", "Fonoaudiólogo(a)", "Biomédico(a)", "Dentista", "Assistente social", "Técnico de radiologia",
-    "Terapeuta ocupacional", "Veterinário(a)", "Acadêmico(a)", "Condutor(a)", "Outros",
-  ];
-  const COUNCIL = {
-    "Médico(a)": "CRM", "Enfermeiro(a)": "COREN", "Téc/Aux. de Enfermagem": "COREN", Fisioterapeuta: "CREFITO",
-    "Psicólogo(a)": "CRP", Nutricionista: "CRN", "Farmacêutico(a)": "CRF", "Fonoaudiólogo(a)": "CRFa",
-    "Biomédico(a)": "CRBM", Dentista: "CRO", "Assistente social": "CRESS", "Técnico de radiologia": "CRTR",
-    "Terapeuta ocupacional": "CREFITO", "Veterinário(a)": "CRMV",
-  };
-  const councilOf = (profession) => COUNCIL[profession] || "Registro";
-  const UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
-  const GROUPS = ["Bloqueio - Pagamentos", "Bloqueio - Plantões", "Coringas", "Inativos", "Intervalo Interjornada", "Web Check-In"];
-  const SKILLS = [
-    "ACLS", "ATLS", "PALS", "Ultrassonografia", "Intubação orotraqueal", "Sedação", "Ventilação mecânica",
-    "Neonatologia", "Transporte inter-hospitalar", "Faz plantões consecutivos", "Trabalha com sono",
-  ];
-  const DOCUMENTS = [
-    ["Certificação", "Certificado ACLS"],
-    ["Contrato", "Contrato de prestação de serviço"],
-    ["Documento pessoal", "Foto 3x4"],
-    ["Documento pessoal", "Documento de identidade"],
-    ["Documento pessoal", "Comprovante de residência"],
-  ];
-  const DOC_STATUS = {
-    aprovado: ["Aprovado", "green"],
-    aguardando: ["Aguardando análise", "yellow"],
-    vencido: ["Vencido", "red"],
-    recusado: ["Recusado", "red"],
-    pendente: ["Não enviado", "gray"],
-  };
-  /* Ícone (família "documents") e explicação de cada situação: usados na
-     tabela da aba Documentos e na legenda do ícone de informação. */
-  const DOC_STATUS_INFO = {
-    aprovado: ["fileApproved", "Conferido e aceito. Nada a fazer."],
-    aguardando: ["fileSended", "Enviado pelo profissional. Aprove ou recuse."],
-    vencido: ["fileExpired", "Passou da validade. Peça um novo envio."],
-    pendente: ["fileNotSended", "O profissional ainda não enviou."],
-    recusado: ["fileRecused", "Recusado na análise. O profissional precisa enviar de novo."],
-  };
-  const EXTRA_NAMES = [
-    "Adriana Larissa", "Alessandro Mamede", "Ana Malheiros", "Antony Viana", "Beatriz Caroline", "Beatriz Veron",
-    "Christian Bakargy", "Cycero Adame", "Daniela Prado", "Eduardo Tavares", "Elisa Montenegro", "Fábio Queiroz",
-    "Fernanda Lacerda", "Gabriel Antunes", "Helena Bastos", "Igor Sampaio", "Isadora Lins", "Júlia Castanho",
-    "Leonardo Brito", "Luana Medeiros", "Marcela Vilela", "Marcos Paiva", "Mirela Torres", "Nathan Coelho",
-    "Olívia Pacheco", "Patrícia Moura", "Pedro Henrique Lobo", "Rafaela Damasceno", "Renan Guedes", "Sabrina Dantas",
-    "Samuel Fontes", "Tatiane Rezende", "Thiago Assunção", "Valéria Nogueira", "Vanessa Olivio", "Vinícius Amaral",
-    "Yasmin Falcão",
-  ];
-  /* Bancos mais usados (código com 3 dígitos + nome, como na tela atual). */
-  const BANKS = [
-    "001 - BCO DO BRASIL S.A.", "033 - BCO SANTANDER (BRASIL) S.A.", "077 - BANCO INTER", "104 - CAIXA ECONOMICA FEDERAL",
-    "197 - STONE IP S.A.", "212 - BANCO ORIGINAL", "237 - BCO BRADESCO S.A.", "260 - NU PAGAMENTOS - IP",
-    "290 - PAGSEGURO INTERNET IP S.A.", "323 - MERCADO PAGO IP LTDA.", "336 - BCO C6 S.A.", "341 - ITAÚ UNIBANCO S.A.",
-    "380 - PICPAY", "422 - BCO SAFRA S.A.", "512 - FINVEST DTVM", "748 - BCO COOPERATIVO SICREDI S.A.", "756 - BANCO SICOOB S.A.",
-  ];
-
+  /* Dados, situações dos documentos e o que muda no navegador ficam em
+     professionals-data.js (compartilhado com a página Documentos). */
+  const {
+    PROFESSIONS, councilOf, UFS, GROUPS, SKILLS, DOCUMENTS, DOC_STATUS, DOC_STATUS_INFO, BANKS,
+    escape, normalize, slug, initialsOf, pad2, brDate, number, hash,
+    PLACES, membershipLabel, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder, registerText,
+    normalizeDocument,
+  } = ProData;
   const $ = (selector, root = document) => root.querySelector(selector);
-  const escape = (value) =>
-    String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  const normalize = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const slug = (text) => normalize(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const initialsOf = (name) =>
-    String(name || "?").split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const pad2 = (number) => String(number).padStart(2, "0");
-  const brDate = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
-  const number = (value) => value.toLocaleString("pt-BR");
-  function hash(text) {
-    let value = 2166136261;
-    for (let index = 0; index < text.length; index += 1) {
-      value ^= text.charCodeAt(index);
-      value = Math.imul(value, 16777619);
-    }
-    return value >>> 0;
-  }
-
-  /* Vínculos: "g:<grupo>", "l:<local>", "s:<setor>". */
-  const PLACES = ShiftData.places;
-  const membershipLabel = (id) => id.slice(2);
-  const membershipKind = (id) => ({ g: "grupo", l: "local", s: "setor" })[id[0]];
-  const KIND_LABEL = { grupo: "Grupo", local: "Local", setor: "Setor" };
-  const ALL_MEMBERSHIPS = [
-    ...GROUPS.map((group) => `g:${group}`),
-    ...PLACES.flatMap(({ place, sectors }) => [`l:${place}`, ...sectors.map((sector) => `s:${sector}`)]),
-  ];
-  const membershipOrder = (id) => ALL_MEMBERSHIPS.indexOf(id);
-
-  /* ------------------------------------------------------------- dados */
-  function seedProfessional(name, register) {
-    const seed = hash(name);
-    const roll = (shift, mod) => (seed >>> shift) % mod;
-    const fromSchedule = Boolean(register);
-    const profession = fromSchedule || roll(3, 10) < 7 ? "Médico(a)" : PROFESSIONS[1 + roll(7, 12)];
-    const [registerNumber, uf] = (register || `${10000 + roll(4, 89999)}/${UFS[roll(9, UFS.length)]}`).split("/");
-    const first = slug(name.split(" ")[0]);
-    const places = [PLACES[roll(2, PLACES.length)]];
-    if (roll(6, 3) === 0) places.push(PLACES[(PLACES.indexOf(places[0]) + 1) % PLACES.length]);
-    const memberships = new Set();
-    places.forEach(({ place, sectors }) => {
-      memberships.add(`l:${place}`);
-      const count = 1 + roll(11, Math.min(3, sectors.length));
-      for (let index = 0; index < count; index += 1) memberships.add(`s:${sectors[(roll(13, sectors.length) + index) % sectors.length]}`);
-    });
-    if (roll(15, 3) === 0) memberships.add(`g:${GROUPS[roll(17, GROUPS.length)]}`);
-    if (roll(19, 5) === 0) memberships.add("g:Web Check-In");
-    const cpf = `${pad2(roll(3, 99))}${roll(5, 9)}.${100 + roll(7, 899)}.${100 + roll(9, 899)}-${pad2(roll(11, 99))}`;
-    const year = 1960 + roll(5, 38);
-    /* Documentos: a maioria aprovada; alguns aguardando, vencidos, recusados
-       ou não enviados (esses três aparecem como ícones na lista). */
-    const docStatus = (index) => {
-      const roll = hash(`${name}|doc|${index}`) % 40;
-      return roll < 30 ? "aprovado" : roll < 33 ? "aguardando" : roll < 35 ? "vencido" : roll < 37 ? "recusado" : "pendente";
-    };
-    return {
-      id: `p-${slug(name)}`,
-      name,
-      email: `${first}.${slug(name.split(" ").slice(-1)[0])}@email.com`,
-      phone1: `(${pad2(11 + roll(3, 80))}) 9${1000 + roll(5, 8999)}-${1000 + roll(9, 8999)}`,
-      phone2: "",
-      birth: `${year}-${pad2(1 + roll(7, 12))}-${pad2(1 + roll(11, 28))}`,
-      profession,
-      register: registerNumber,
-      uf,
-      rqe: profession === "Médico(a)" && roll(13, 2) ? `${1000 + roll(15, 8999)}` : "",
-      cns: roll(17, 2) ? `${700000000000000 + (seed % 99999999)}` : "",
-      admission: `${2015 + roll(3, 11)}-${pad2(1 + roll(5, 12))}-${pad2(1 + roll(7, 28))}`,
-      code: `${first.slice(0, 5).toUpperCase()}${roll(9, 99999)}`,
-      details: "",
-      gender: "",
-      race: "",
-      turn: ["", "Diurno", "Noturno"][roll(21, 3)],
-      weeklyHours: [24, 36, 40, 44, 60][roll(23, 5)],
-      cep: `${pad2(roll(3, 99))}${100 + roll(5, 899)}-${100 + roll(7, 899)}`,
-      street: ["Rua das Flores", "Avenida Afonso Pena", "Rua 14 de Julho", "Avenida Mato Grosso", "Rua Maracaju"][roll(9, 5)],
-      number: `${10 + roll(11, 2000)}`,
-      district: ["Centro", "Jardim dos Estados", "Vila Planalto", "Santa Fé", "Monte Castelo"][roll(13, 5)],
-      complement: roll(15, 3) === 0 ? `Apto ${10 + roll(17, 300)}` : "",
-      addressUf: uf,
-      city: { MS: "Campo Grande", MT: "Cuiabá", SP: "São Paulo", RJ: "Rio de Janeiro", PR: "Curitiba", GO: "Goiânia", BA: "Salvador" }[uf] || "",
-      memberships: [...memberships].sort((a, b) => membershipOrder(a) - membershipOrder(b)),
-      accounts:
-        roll(25, 6) === 0
-          ? []
-          : [
-              { id: "a1", main: true, type: "PIX", keyType: "cpf", doc: cpf, holder: name, holderDoc: "", note: "", bank: "", branch: "", number: "", operation: "" },
-              ...(roll(27, 2)
-                ? [{ id: "a2", main: false, type: "TED", keyType: "cpf", doc: cpf, holder: name, holderDoc: "", note: "", bank: BANKS[roll(29, BANKS.length)], branch: `${1000 + roll(3, 8999)}`, number: `${10000 + roll(5, 89999)}-${roll(7, 9)}`, operation: roll(9, 4) ? "corrente" : "poupanca" }]
-                : []),
-            ],
-      documents: DOCUMENTS.map(([category, title], index) => ({
-        id: `d${index}`,
-        category,
-        title,
-        status: docStatus(index),
-      })),
-      contracts: [{ id: "c1", type: ["CLT", "PJ", "Cooperado"][roll(31 % 29, 3)], from: `${2015 + roll(3, 11)}-01-01`, to: "" }],
-      leaves:
-        roll(8, 4) === 0
-          ? [{ id: "f1", from: `${new Date().getFullYear()}-${pad2(1 + roll(10, 12))}-01`, to: `${new Date().getFullYear()}-${pad2(1 + roll(10, 12))}-15`, type: "Férias", place: "" }]
-          : [],
-      skills: SKILLS.filter((_, index) => hash(`${name}|skill|${index}`) % 4 === 0),
-      attachments: [],
-    };
-  }
-
-  function loadStore() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      return { edits: saved.edits || {}, added: saved.added || [], removed: saved.removed || [] };
-    } catch {
-      return { edits: {}, added: [], removed: [] };
-    }
-  }
-  let store = loadStore();
-  function persist() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    } catch {
-      /* sem localStorage: vale até recarregar */
-    }
-  }
 
   let people = [];
   let peopleById = new Map();
   function loadPeople() {
-    const seeds = [...ShiftData.professionals.map(([name, crm]) => seedProfessional(name, crm)), ...EXTRA_NAMES.map((name) => seedProfessional(name))];
-    const removed = new Set(store.removed);
-    people = [...seeds.map((person) => store.edits[person.id] || person), ...store.added]
-      .filter((person) => !removed.has(person.id))
-      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    peopleById = new Map(people.map((person) => [person.id, person]));
+    people = ProData.people;
+    peopleById = ProData.peopleById;
   }
   function savePerson(person) {
-    if (person.id.startsWith("n-")) {
-      const index = store.added.findIndex((item) => item.id === person.id);
-      if (index >= 0) store.added[index] = person;
-      else store.added.push(person);
-    } else store.edits[person.id] = person;
-    persist();
+    ProData.savePerson(person);
     loadPeople();
   }
   function removePerson(id) {
-    if (id.startsWith("n-")) store.added = store.added.filter((item) => item.id !== id);
-    else {
-      delete store.edits[id];
-      store.removed.push(id);
-    }
-    persist();
+    ProData.removePerson(id);
     loadPeople();
   }
-  const registerText = (person) => (person.register ? `${councilOf(person.profession)} ${person.register}${person.uf ? `/${person.uf}` : ""}` : "—");
   loadPeople();
 
   /* ------------------------------------------------------------- lista */
@@ -1334,56 +1146,8 @@
      Ver e Baixar. Aprovar e Recusar ficam no modal do documento (Ver ou o
      nome do documento). Enviar/Reenviar abre o mesmo modal no modo de envio.
      Tudo muda o cadastro em edição e vale ao salvar o profissional. */
-  const DOC_VALIDITY = new Set(["Certificado ACLS", "Documento de identidade"]);
-  const DOC_STATUS_LINE = {
-    aguardando: "Aguardando aprovação",
-    aprovado: "Documento aprovado",
-    recusado: "Documento recusado",
-    vencido: "Documento vencido",
-    pendente: "Não enviado",
-  };
-  const REJECTION_REASONS = ["Arquivo ilegível. Envie uma foto mais nítida.", "Documento de outra pessoa.", "Falta o verso do documento."];
-  const ME = "você";
-  const pad = (number) => String(number).padStart(2, "0");
-  const isoNow = () => {
-    const now = new Date();
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  };
-  const brDateTime = (iso) => (iso ? `${brDate(iso.slice(0, 10))}, às ${iso.slice(11, 16)} (GMT -4)` : "");
-  const fileNameFor = (title) => `${slug(title)}${title === "Foto 3x4" ? ".jpg" : ".pdf"}`;
-
-  /* Documentos de cadastros antigos (só situação): completa arquivo, envio,
-     validade, aprovação e histórico, sempre do mesmo jeito para a mesma
-     pessoa. */
-  function normalizeDocument(doc, personName) {
-    if (doc.v === 2) return doc;
-    const seed = hash(`${personName}|${doc.id}|doc`);
-    const sent = doc.status !== "pendente";
-    const year = new Date().getFullYear();
-    let sentAt = sent ? `${year - (seed % 2)}-${pad(1 + (seed % 12))}-${pad(1 + ((seed >>> 4) % 28))}T${pad(8 + ((seed >>> 8) % 10))}:${pad(((seed >>> 12) % 4) * 15)}` : "";
-    /* Nunca no futuro. */
-    if (sentAt && sentAt.slice(0, 10) >= isoNow().slice(0, 10)) sentAt = `${year - 1}${sentAt.slice(4)}`;
-    const hasValidity = DOC_VALIDITY.has(doc.title);
-    const validity = !sent || !hasValidity ? "" : doc.status === "vencido" ? `${year - 1}-${pad(1 + ((seed >>> 6) % 12))}-15` : `${year + 1 + ((seed >>> 3) % 2)}-${pad(1 + ((seed >>> 6) % 12))}-15`;
-    const moderated = ["aprovado", "vencido", "recusado"].includes(doc.status);
-    return {
-      ...doc,
-      v: 2,
-      fileName: sent ? fileNameFor(doc.title) : "",
-      sentAt,
-      sentBy: sent ? personName : "",
-      validity,
-      hasValidity,
-      note: sent && seed % 5 === 0 ? "Enviado pelo aplicativo." : "",
-      moderatedBy: moderated ? "Pega Plantão" : "",
-      moderatedAt: moderated ? sentAt.replace(/T(\d\d)/, (_, hour) => `T${pad(Math.min(23, Number(hour) + 2))}`) : "",
-      rejectionReason: doc.status === "recusado" ? REJECTION_REASONS[seed % REJECTION_REASONS.length] : "",
-      history:
-        moderated && doc.status !== "recusado" && seed % 3 === 0
-          ? [{ date: `${year - 2}-${pad(1 + (seed % 12))}-10T09:00`, fileName: fileNameFor(doc.title).replace(/(\.\w+)$/, "-antigo$1"), validity: hasValidity ? `${year - 1}-${pad(1 + (seed % 12))}-10` : "", note: "" }]
-          : [],
-    };
-  }
+  /* Situações, envio e normalizeDocument: professionals-data.js. O modal
+     do documento é o de document-modal.js (o mesmo da página Documentos). */
 
   const docButton = (attr, id, label, extra = "") => `<button type="button" class="pp-btn pp-btn--md pp-btn--outline ${extra}" ${attr}="${id}">${label}</button>`;
   function renderDocuments() {
@@ -1414,193 +1178,20 @@
     if (download) downloadToast(work.documents.find((doc) => doc.id === download.dataset.proDocDownloadRow)?.fileName);
   });
 
-  /* Modal do documento */
-  const docModal = $("#pro-doc-modal");
-  const dm = (name) => docModal.querySelector(`[data-pro-doc-${name}]`);
-  let currentDoc = null;
-  let docOpener = null;
-
-  function renderDocumentModal(mode) {
-    const doc = currentDoc;
-    const sent = Boolean(doc.fileName);
-    const [, tone] = DOC_STATUS[doc.status];
-    dm("person").textContent = `Documentos de ${form.elements.name.value.trim() || "Profissional"}`;
-    dm("title").textContent = doc.title;
-    const status = dm("status");
-    status.textContent = DOC_STATUS_LINE[doc.status];
-    status.className = `pp-pro-doc-modal__status pp-pro-doc-modal__status--${tone}`;
-    dm("category").textContent = doc.category;
-    dm("file").textContent = doc.fileName || "—";
-    dm("validity").textContent = doc.validity ? brDate(doc.validity) : "Não";
-    const note = dm("note");
-    note.textContent = doc.note || "Não há observação.";
-    note.classList.toggle("pp-pro-doc-modal__empty", !doc.note);
-    const sending = mode === "send";
-    /* No envio fica só o título e o cartão de envio: os dados do arquivo
-       atual (classificação, arquivo, validade, observação) somem. */
-    dm("info").hidden = sending;
-    dm("attach").hidden = !sent || sending;
-    dm("reason").hidden = !(doc.status === "recusado" && doc.rejectionReason) || sending;
-    dm("reason-text").textContent = doc.rejectionReason || "";
-    dm("reject-box").hidden = true;
-    dm("send").hidden = !sending;
-    /* Aprovar/Recusar no cabeçalho, conforme a situação. */
-    dm("approve").hidden = sending || !["aguardando", "recusado"].includes(doc.status);
-    dm("reject").hidden = sending || !["aguardando", "aprovado", "vencido"].includes(doc.status);
-    /* Rodapé: quem na 1ª linha, quando na 2ª (cabe em modal estreito). */
-    const footerLines = (who, when) => `<span class="block">${escape(who)}</span><span class="block">em ${escape(when)}</span>`;
-    dm("sent").innerHTML = doc.sentAt ? footerLines(`Enviado por ${doc.sentBy}`, brDateTime(doc.sentAt)) : "Ainda não enviado";
-    dm("moderated").innerHTML = doc.moderatedAt ? footerLines(`${doc.status === "recusado" ? "Recusado" : "Aprovado"} por ${doc.moderatedBy}`, brDateTime(doc.moderatedAt)) : "";
-    const history = doc.history || [];
-    dm("history-list").innerHTML = history.length
-      ? history
-          .map(
-            (item, index) => `<li class="pp-pro-doc-history__item">
-              <a class="pp-pro-doc-history__file" href="#" target="_blank" rel="noopener" data-pro-doc-history-view="${index}">${escape(item.fileName)}<span class="sr-only"> (abre em nova aba)</span></a>
-              <span class="pp-pro-account-sub">${brDateTime(item.date)}</span>${item.validity ? `<span class="pp-pro-account-sub">Validade ${brDate(item.validity)}</span>` : ""}
-            </li>`
-          )
-          .join("")
-      : '<li class="pp-pro-empty px-0">Nenhum arquivo aprovado anteriormente.</li>';
-    if (sending) {
-      dm("pick-name").textContent = "Nenhum arquivo selecionado";
-      dm("file-input").value = "";
-      dm("send-validity-field").hidden = !doc.hasValidity;
-      dm("send-validity").value = "";
-      dm("send-note").value = "";
-      dm("send-error").hidden = true;
-    }
-  }
-
-  /* Ilustração animada à esquerda: a animação de entrada completa toca só na
-     primeira abertura do modal nesta visita à página. O SVG fica no <dialog>
-     depois disso, já montado (os documentos seguem flutuando), para quem
-     revisa vários documentos seguidos não ver a entrada toda vez. */
-  const DOC_ART_URL = "/assets/illustrations/pp-documents-guy-animated.svg";
-  let docArtRequested = false;
-  function playDocumentArt() {
-    if (docArtRequested) return;
-    docArtRequested = true;
-    fetch(DOC_ART_URL)
-      .then((response) => (response.ok ? response.text() : ""))
-      .then((svg) => {
-        if (svg) dm("art").innerHTML = svg.replace(/\s(role|aria-label)="[^"]*"/g, "");
-      })
-      .catch(() => {});
-  }
-
+  /* Modal do documento (document-modal.js). Aqui a mudança fica no cadastro
+     em edição e vale ao salvar o profissional. */
   function openDocument(id, { mode = "view" } = {}) {
-    currentDoc = work.documents.find((doc) => doc.id === id);
-    if (!currentDoc) return;
-    docOpener = document.activeElement;
-    dm("history").dispatchEvent(new CustomEvent("dialog-menu-close"));
-    renderDocumentModal(mode);
-    docModal.showModal();
-    playDocumentArt();
-    (mode === "send" ? dm("pick") : dm("approve").hidden ? dm("close") : dm("approve")).focus();
-  }
-  function closeDocument(message) {
-    docModal.close();
-    renderDocuments();
-    if (message) showToast(message, { tone: "info" });
-  }
-  docModal.addEventListener("close", () => {
-    currentDoc = null;
-    /* O <dialog> fechado tem display:none, e o navegador reinicia as
-       animações CSS ao reabrir: ppi-static desliga a entrada (fica só a
-       flutuação dos documentos). */
-    dm("art").querySelector("svg")?.classList.add("ppi-static");
-    if (docOpener?.isConnected) docOpener.focus({ preventScroll: true });
-  });
-  dm("close").addEventListener("click", () => docModal.close());
-
-  dm("approve").addEventListener("click", () => {
-    const title = currentDoc.title;
-    Object.assign(currentDoc, { status: currentDoc.validity && currentDoc.validity < isoNow().slice(0, 10) ? "vencido" : "aprovado", moderatedBy: ME, moderatedAt: isoNow(), rejectionReason: "" });
-    closeDocument(`Documento aprovado: ${title}. Salve o cadastro para manter.`);
-  });
-  dm("reject").addEventListener("click", () => {
-    dm("reject-box").hidden = false;
-    dm("reject-reason").value = "";
-    dm("reject-error").hidden = true;
-    dm("reject-reason").focus();
-  });
-  dm("reject-cancel").addEventListener("click", () => {
-    dm("reject-box").hidden = true;
-    dm("reject").focus();
-  });
-  dm("reject-confirm").addEventListener("click", () => {
-    const reason = dm("reject-reason").value.trim();
-    if (!reason) {
-      dm("reject-error").hidden = false;
-      dm("reject-reason").focus();
-      return;
-    }
-    const title = currentDoc.title;
-    Object.assign(currentDoc, { status: "recusado", moderatedBy: ME, moderatedAt: isoNow(), rejectionReason: reason });
-    closeDocument(`Documento recusado: ${title}. Salve o cadastro para manter.`);
-  });
-
-  /* Anexo e histórico: no protótipo não há arquivo de verdade. */
-  dm("view").addEventListener("click", () => showToast(`Abrindo “${currentDoc.fileName}” em outra aba.`, { tone: "info" }));
-  dm("download").addEventListener("click", () => downloadToast(currentDoc.fileName));
-  /* O histórico abre num pp-dialog-menu (app.js), ligado ao ícone do cabeçalho;
-     o X fecha o painel e devolve o foco ao ícone. */
-  dm("history-close").addEventListener("click", () => dm("history").dispatchEvent(new CustomEvent("dialog-menu-close")));
-  dm("history-list").addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    /* O nome do arquivo é um link para ele em outra aba; no protótipo não há
-       arquivo de verdade, então só avisa. */
-    const link = target?.closest("[data-pro-doc-history-view]");
-    const item = link && currentDoc.history[Number(link.dataset.proDocHistoryView)];
-    if (!item) return;
-    event.preventDefault();
-    /* Fecha o painel para o aviso do modal ficar à vista. */
-    dm("history").dispatchEvent(new CustomEvent("dialog-menu-close"));
-    showToast(`Abrindo “${item.fileName}” em outra aba.`, { tone: "info" });
-  });
-
-  /* Envio pela coordenação: arquivo (PDF ou imagem), validade quando o
-     documento tem, observação. Enviado pela coordenação já entra aprovado;
-     o arquivo aprovado anterior vai para o histórico. */
-  let pickedFile = "";
-  dm("pick").addEventListener("click", () => dm("file-input").click());
-  dm("send-validity").addEventListener("input", () => (dm("send-error").hidden = true));
-  dm("file-input").addEventListener("change", () => {
-    dm("send-error").hidden = true;
-    pickedFile = dm("file-input").files[0]?.name || "";
-    dm("pick-name").textContent = pickedFile || "Nenhum arquivo selecionado";
-    dm("pick-name").classList.toggle("pp-pro-doc-send__name--set", Boolean(pickedFile));
-  });
-  dm("send-cancel").addEventListener("click", () => docModal.close());
-  dm("send-confirm").addEventListener("click", () => {
-    const errors = [];
-    if (!pickedFile) errors.push("Selecione um arquivo.");
-    const validity = dm("send-validity").value;
-    if (currentDoc.hasValidity && !validity) errors.push("Informe a validade.");
-    else if (currentDoc.hasValidity && validity < isoNow().slice(0, 10)) errors.push("A validade não pode ser uma data passada.");
-    dm("send-error").textContent = errors.join(" ");
-    dm("send-error").hidden = !errors.length;
-    if (errors.length) return;
-    const doc = currentDoc;
-    if (doc.fileName && ["aprovado", "vencido"].includes(doc.status)) {
-      doc.history = [{ date: doc.moderatedAt || doc.sentAt, fileName: doc.fileName, validity: doc.validity, note: doc.note }, ...(doc.history || [])];
-    }
-    const resend = Boolean(doc.fileName);
-    Object.assign(doc, {
-      fileName: pickedFile,
-      sentAt: isoNow(),
-      sentBy: ME,
-      validity: doc.hasValidity ? validity : "",
-      note: dm("send-note").value.trim(),
-      status: "aprovado",
-      moderatedBy: ME,
-      moderatedAt: isoNow(),
-      rejectionReason: "",
+    const doc = work.documents.find((item) => item.id === id);
+    if (!doc) return;
+    DocumentModal.open(doc, {
+      mode,
+      personName: form.elements.name.value.trim() || "Profissional",
+      onCommit: ({ message }) => {
+        renderDocuments();
+        showToast(`${message} Salve o cadastro para manter.`, { tone: "info" });
+      },
     });
-    pickedFile = "";
-    closeDocument(`${resend ? "Documento reenviado" : "Documento enviado"}: ${doc.title}. Salve o cadastro para manter.`);
-  });
+  }
 
   /* Legenda "Situação dos documentos" (ícone de informação no título da aba):
      popover preso ao ícone, por cima do modal; fecha com Esc, clique fora ou
@@ -1751,7 +1342,7 @@
   window.addEventListener("popstate", applyRoute);
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY) return;
-    store = loadStore();
+    ProData.reload();
     loadPeople();
     applyFilters();
   });
