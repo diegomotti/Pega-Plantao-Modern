@@ -1240,6 +1240,382 @@
     background-color: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
   }
 
+  /* ------------------------------------------------- pagamentos à vista */
+  /* financeiro/pagamentos-a-vista.html: destaque da parceria com o doban
+     (texto + app de exemplo em HTML), benefícios numa linha curva e o aviso
+     de novidade. */
+  .pp-cash-hero {
+    @apply relative flex shrink-0 items-center gap-6 overflow-hidden rounded-2xl px-6 pt-6 text-white md:h-64 md:px-10 md:pt-0;
+    background:
+      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--pp-palette-cyan-400) 55%, transparent), transparent 60%),
+      linear-gradient(110deg, var(--pp-palette-primary-900) 0%, var(--pp-palette-primary-800) 55%, var(--pp-palette-primary-600) 100%);
+  }
+
+  .pp-cash-hero__text {
+    @apply flex max-w-xl min-w-0 flex-1 flex-col gap-3 pb-6 md:pb-0;
+  }
+
+  .pp-cash-hero__brands {
+    @apply flex items-baseline gap-2 text-sm font-semibold tracking-wide text-white/85 uppercase;
+  }
+
+  .pp-cash-hero__amp {
+    @apply font-serif text-xl text-tertiary-400 normal-case italic;
+  }
+
+  .pp-cash-hero__doban {
+    @apply text-base font-bold tracking-normal text-white lowercase;
+  }
+
+  .pp-cash-hero__title {
+    @apply font-red-hat-display text-2xl leading-tight font-medium text-balance md:text-3xl;
+  }
+
+  .pp-cash-hero__title strong {
+    @apply font-bold text-tertiary-300;
+  }
+
+  .pp-cash-hero__lead {
+    @apply max-w-md text-sm leading-5 text-white/80;
+  }
+
+  /* App de exemplo: celular cortado pela borda de baixo do destaque. */
+  .pp-cash-phone {
+    @apply hidden shrink-0 self-end md:block;
+  }
+
+  .pp-cash-phone__screen {
+    @apply mr-4 flex h-60 w-60 flex-col gap-2 overflow-hidden rounded-t-[2rem] border-[6px] border-b-0 border-primary-950 bg-cyan-50 px-3 pt-4 text-[10px] leading-3 text-primary-900 shadow-[0_-8px_32px_rgb(0_0_0/0.25)] lg:mr-10;
+  }
+
+  .pp-cash-phone__bar {
+    @apply flex items-center justify-between;
+  }
+
+  .pp-cash-phone__logo {
+    @apply grid size-6 place-items-center rounded-full bg-primary-900 font-bold text-tertiary-300;
+  }
+
+  .pp-cash-phone__user {
+    @apply rounded-full bg-white px-2 py-1 font-semibold shadow-sm;
+  }
+
+  .pp-cash-phone__tabs {
+    @apply flex gap-1;
+  }
+
+  .pp-cash-phone__tab {
+    @apply rounded-full border border-gray-200 bg-white px-2 py-1 font-semibold whitespace-nowrap text-gray-500;
+  }
+
+  .pp-cash-phone__tab--active {
+    @apply border-primary-900 bg-primary-900 text-white;
+  }
+
+  .pp-cash-phone__list {
+    @apply flex flex-col gap-2;
+  }
+
+  .pp-cash-phone__card {
+    @apply flex flex-col gap-0.5 rounded-xl bg-white p-2.5 shadow-sm;
+  }
+
+  .pp-cash-phone__row {
+    @apply flex items-center justify-between text-[9px] font-semibold text-gray-500 uppercase;
+  }
+
+  .pp-cash-phone__row--strong {
+    @apply text-[11px] text-primary-900 normal-case;
+  }
+
+  .pp-cash-phone__time {
+    @apply text-[9px] text-primary-600;
+  }
+
+  .pp-cash-phone__place {
+    @apply mb-1 truncate font-semibold text-primary-900;
+  }
+
+  .pp-cash-phone__status {
+    @apply text-green-700;
+  }
+
+  .pp-cash-phone__btn {
+    @apply rounded-full border border-gray-300 px-2 py-0.5 text-primary-900 normal-case;
+  }
+
+  /* Conteúdo abaixo do destaque. */
+  .pp-cash-panel {
+    @apply mt-4 flex flex-col items-center rounded-2xl border border-gray-100 bg-white px-4 py-8 text-center md:px-10;
+  }
+
+  .pp-cash-panel__title {
+    @apply max-w-2xl font-red-hat-display text-xl leading-snug font-medium text-balance text-primary-900 md:text-2xl;
+  }
+
+  .pp-cash-panel__title strong {
+    @apply font-bold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-cash-panel__eyebrow {
+    @apply mt-3 text-xs font-bold tracking-[0.18em] text-tertiary-800 uppercase;
+  }
+
+  /* Benefícios. Em md+: uma faixa de 100px com a curva (SVG esticado na
+     largura, traço sem distorção) e cada item posicionado sobre ela
+     (--x na largura, --y na altura da curva); ícone acima do ponto, texto
+     abaixo. O ponto fica a 64px do topo do item (ícone 56 + 8). */
+  .pp-cash-benefits {
+    @apply relative mt-6 w-full max-w-4xl;
+  }
+
+  .pp-cash-benefits__line {
+    @apply absolute inset-x-0 top-16 hidden h-25 w-full md:block;
+  }
+
+  .pp-cash-benefits__line path {
+    @apply fill-none stroke-tertiary-500;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pp-cash-benefits__list {
+    @apply grid grid-cols-1 gap-3 text-left sm:grid-cols-2 md:block md:h-60;
+  }
+
+  .pp-cash-benefit {
+    @apply flex items-center gap-3 md:absolute md:w-32 md:-translate-x-1/2 md:flex-col md:gap-2 md:text-center;
+  }
+
+  .pp-cash-benefit {
+    @variant md {
+      left: var(--x);
+      top: var(--y);
+    }
+  }
+
+  .pp-cash-benefit__icon {
+    @apply grid size-14 shrink-0 place-items-center rounded-full border-2 border-tertiary-200 bg-white;
+  }
+
+  .pp-cash-benefit__dot {
+    @apply hidden size-3 rounded-full border-2 border-white bg-tertiary-500 shadow-[0_0_0_1px_var(--pp-palette-tertiary-500)] md:-mt-1.5 md:block;
+  }
+
+  .pp-cash-benefit__label {
+    @apply text-sm leading-5 font-semibold text-primary-900;
+  }
+
+  /* Aviso de novidade (amarelo, como no atual). */
+  .pp-cash-news {
+    @apply mt-8 flex w-full max-w-3xl flex-col gap-2 rounded-2xl border border-tertiary-200 bg-tertiary-50 px-6 py-5 text-left md:flex-row md:items-center md:gap-8 md:px-8;
+  }
+
+  .pp-cash-news__title {
+    @apply shrink-0 font-red-hat-display text-2xl leading-tight font-bold tracking-[0.12em] text-tertiary-700 uppercase md:w-52;
+  }
+
+  .pp-cash-news__text {
+    @apply text-sm leading-5 text-primary-900;
+  }
+
+  .pp-cash-panel__note {
+    @apply mt-6 max-w-2xl text-xs leading-4 text-gray-500;
+  }
+
+  /* ---------------------------------------------------------- comunicados */
+  /* comunicados.html (+ announcements.js): filtros numa linha, os
+     comunicados em cartões (data, "Novo", título, prévia e "Ver") e o modal
+     com o corpo do comunicado (.pp-news-body). */
+  /* Página: linha do tempo + filtros à direita (lg+), que ficam à vista ao
+     rolar (sticky). Abaixo de lg os filtros vêm antes, em 2 colunas (sm). */
+  .pp-news-page {
+    @apply mt-3 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6;
+  }
+
+  .pp-search-filters.pp-news-filters {
+    @apply mt-0 gap-4 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1;
+  }
+
+  .pp-news-filters__heading {
+    @apply -mt-2 text-sm font-semibold text-primary-900;
+  }
+
+  .pp-news-filters__fields {
+    @apply grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-1;
+  }
+
+  .pp-news-filters__fields .pp-field,
+  .pp-news-filters__fields .pp-field input,
+  .pp-news-filters__fields [data-select-trigger] {
+    @apply w-full;
+  }
+
+  .pp-news-filters__wide {
+    @apply sm:col-span-2 lg:col-span-1;
+  }
+
+  .pp-news-filters__submit {
+    @apply w-full justify-center;
+  }
+
+  .pp-news-results {
+    @apply flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-1;
+  }
+
+  /* Linha do tempo dos comunicados: usa o .pp-timeline do Histórico do
+     plantão (linha, ponto na cor do tipo e cartão); o rótulo do mês fica
+     sobre a linha. */
+  .pp-news-month {
+    @apply relative pt-2 text-xs font-bold tracking-wider text-gray-500 uppercase first:pt-0;
+  }
+
+  .pp-news-month span {
+    @apply relative -left-7 inline-flex items-center gap-2 bg-transparent;
+  }
+
+  .pp-news-month span::before {
+    @apply size-4 shrink-0 rounded-full border-4 border-gray-200 bg-white;
+    content: "";
+  }
+
+  .pp-news-entry__card {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 rounded-2xl border-gray-100 p-4 transition-colors;
+  }
+
+  .pp-news-entry__card:hover {
+    @apply border-primary-100;
+  }
+
+  /* Não lido: borda na cor do tema. */
+  .pp-news-entry--new .pp-news-entry__card {
+    border-color: color-mix(in srgb, var(--pp-theme-accent) 35%, transparent);
+  }
+
+  .pp-news-entry__header {
+    @apply col-start-1 flex min-w-0 flex-col gap-1;
+  }
+
+  .pp-news-entry__time strong {
+    @apply font-semibold text-primary-900;
+  }
+
+  .pp-news-entry__kind {
+    @apply ml-1.5 rounded-full px-2 py-0.5 font-medium text-gray-700;
+    background-color: color-mix(in srgb, var(--pp-timeline-tone) 14%, var(--pp-palette-white));
+  }
+
+  .pp-news-entry__new {
+    @apply ml-1 rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-news-entry__title {
+    @apply truncate text-base font-semibold text-primary-900;
+  }
+
+  .pp-news-entry__text {
+    @apply col-start-1 line-clamp-2 text-sm leading-5 text-gray-500;
+  }
+
+  .pp-news-entry__open {
+    @apply col-start-2 row-span-2 row-start-1 self-center;
+  }
+
+  /* O mais recente, aberto: título maior, imagem (se houver) e resumo
+     maior; o botão vai para baixo do texto. */
+  .pp-news-entry--open .pp-news-entry__card {
+    @apply grid-cols-1 gap-y-3 p-5;
+  }
+
+  .pp-news-entry--open .pp-news-entry__title {
+    @apply font-red-hat-display text-xl leading-tight font-bold whitespace-normal;
+  }
+
+  .pp-news-entry__image {
+    @apply max-h-72 w-full rounded-xl border border-gray-100 object-cover object-top;
+  }
+
+  .pp-news-entry--open .pp-news-entry__text {
+    @apply line-clamp-4 leading-6 text-gray-600;
+  }
+
+  .pp-news-entry--open .pp-news-entry__open {
+    @apply col-start-1 row-span-1 row-start-auto justify-self-start;
+  }
+
+  .pp-news-empty {
+    @apply rounded-2xl border border-gray-100 bg-white px-4 py-10 text-center text-sm text-gray-500;
+  }
+
+  /* Modal do comunicado. */
+  .pp-modal.pp-news-modal {
+    @apply max-w-180;
+  }
+
+  .pp-news-modal__title {
+    @apply truncate font-red-hat-display text-lg font-bold text-primary-900;
+  }
+
+  .pp-news-modal__date {
+    @apply text-xs text-gray-500;
+  }
+
+  .pp-news-modal__actions {
+    @apply flex flex-wrap items-center justify-center gap-3;
+  }
+
+  .pp-news-modal__actions[hidden] {
+    @apply hidden;
+  }
+
+  /* Corpo do comunicado: texto corrido, caixas em azul-claro com título,
+     listas, imagens e a assinatura da equipe. */
+  .pp-news-body {
+    @apply flex flex-col gap-4 text-sm leading-6 text-gray-700;
+  }
+
+  .pp-news-body > p,
+  .pp-news-body__box p {
+    @apply m-0;
+  }
+
+  .pp-news-body a {
+    @apply underline underline-offset-2;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-news-body ul {
+    @apply m-0 list-disc pl-5;
+  }
+
+  .pp-news-body hr {
+    @apply my-2 border-0 border-t border-gray-100;
+  }
+
+  .pp-news-body__box {
+    @apply flex flex-col gap-2 rounded-xl p-4;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 7%, var(--pp-palette-white));
+  }
+
+  .pp-news-body__box--center {
+    @apply items-center text-center;
+  }
+
+  .pp-news-body__heading {
+    @apply font-red-hat-display text-base font-bold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-news-body__image {
+    @apply w-full rounded-lg border border-gray-100;
+  }
+
+  .pp-news-body__sign {
+    @apply flex items-center gap-2 text-sm text-gray-500;
+  }
+
   /* ---------------------------------------------------- busca de plantões */
   /* escala/busca.html: título, painel de filtros, barra do resultado (resumo
      + ações em massa), lista em tabela e paginação. */
@@ -1322,7 +1698,7 @@
   }
 
   .pp-search-toolbar {
-    @apply my-2.5 flex shrink-0 flex-wrap items-end justify-between gap-3;
+    @apply my-2.5 flex shrink-0 flex-wrap items-center justify-between gap-3;
   }
 
   .pp-search-toolbar .pp-shift-notice {
@@ -1345,6 +1721,9 @@
   }
 
   .pp-search-toolbar__lead {
+    @apply flex min-w-0 flex-wrap items-center gap-x-4 lg:flex-nowrap;
+  }
+  .pp-search-toolbar__filters {
     @apply flex min-w-0 flex-wrap items-end gap-x-4 lg:flex-nowrap;
   }
 
@@ -7364,7 +7743,7 @@
   }
 
   .pp-textarea {
-    @apply block min-h-28 w-full resize-y rounded-lg border border-line bg-white px-3 py-2 text-sm text-gray-700 outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
+    @apply block min-h-24 w-full resize-y rounded-lg border border-line bg-white px-3 py-2 text-sm text-gray-700 outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-100;
   }
 
   .pp-shift-hint {

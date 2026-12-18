@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Financeiro | Pagamentos à vista | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Financeiro"},{"label":"Pagamentos à vista"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Pagamentos à vista (atual: alpha.pegaplantao.com.br/PagamentosAVista):
+             página da parceria com o doban, que antecipa aos profissionais o
+             valor dos plantões. Por enquanto é informativa: destaque com o
+             app (exemplo em HTML, sem imagens), os benefícios numa linha
+             curva e o aviso de que o acompanhamento dos pagamentos e a
+             relação de profissionais cadastrados chegam em breve.
+             Estilos: .pp-cash-* em src/input.css. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Pagamentos à vista">
+          <!-- Destaque: Pega Plantão & doban, com o app de exemplo à direita. -->
+          <section class="pp-cash-hero" aria-labelledby="cash-hero-title">
+            <div class="pp-cash-hero__text">
+              <p class="pp-cash-hero__brands">
+                <span>Pega Plantão</span>
+                <span class="pp-cash-hero__amp" aria-hidden="true">&amp;</span>
+                <span class="sr-only">e</span>
+                <span class="pp-cash-hero__doban">doban</span>
+              </p>
+              <h1 id="cash-hero-title" class="pp-cash-hero__title">Proporcione <strong>liberdade financeira</strong> para seus profissionais</h1>
+              <p class="pp-cash-hero__lead">Com o doban, o profissional recebe à vista o valor dos plantões que já fez, direto pelo celular, sem esperar o fechamento.</p>
+            </div>
+
+            <!-- App de exemplo (decorativo para leitores de tela: a descrição
+                 fica no aria-label). -->
+            <div class="pp-cash-phone" role="img" aria-label="Exemplo do app doban: lista de plantões disponíveis para adiantamento">
+              <div class="pp-cash-phone__screen" aria-hidden="true">
+                <div class="pp-cash-phone__bar">
+                  <span class="pp-cash-phone__logo">d</span>
+                  <span class="pp-cash-phone__user">Amanda</span>
+                </div>
+                <div class="pp-cash-phone__tabs">
+                  <span class="pp-cash-phone__tab pp-cash-phone__tab--active">Disponíveis para adiantamento</span>
+                  <span class="pp-cash-phone__tab">Pagos</span>
+                </div>
+                <ul class="pp-cash-phone__list">
+                  <li class="pp-cash-phone__card">
+                    <span class="pp-cash-phone__row"><span>Plantão</span><span>Valor</span></span>
+                    <span class="pp-cash-phone__row pp-cash-phone__row--strong"><span>14/12/2026</span><span>R$ 1.440,00</span></span>
+                    <span class="pp-cash-phone__time">19:00 – 07:00 (12h)</span>
+                    <span class="pp-cash-phone__place">HMPP · UTI Neonatal</span>
+                    <span class="pp-cash-phone__row"><span class="pp-cash-phone__status">Disponível</span><span class="pp-cash-phone__btn">Detalhes</span></span>
+                  </li>
+                  <li class="pp-cash-phone__card">
+                    <span class="pp-cash-phone__row"><span>Plantão</span><span>Valor</span></span>
+                    <span class="pp-cash-phone__row pp-cash-phone__row--strong"><span>12/12/2026</span><span>R$ 1.440,00</span></span>
+                    <span class="pp-cash-phone__time">19:00 – 07:00 (12h)</span>
+                    <span class="pp-cash-phone__place">HMPP · Pediatria</span>
+                    <span class="pp-cash-phone__row"><span class="pp-cash-phone__status">Disponível</span><span class="pp-cash-phone__btn">Detalhes</span></span>
+                  </li>
+                  <li class="pp-cash-phone__card">
+                    <span class="pp-cash-phone__row"><span>Plantão</span><span>Valor</span></span>
+                    <span class="pp-cash-phone__row pp-cash-phone__row--strong"><span>10/12/2026</span><span>R$ 720,00</span></span>
+                    <span class="pp-cash-phone__time">07:00 – 13:00 (6h)</span>
+                    <span class="pp-cash-phone__place">HMPP · Pronto-socorro</span>
+                    <span class="pp-cash-phone__row"><span class="pp-cash-phone__status">Disponível</span><span class="pp-cash-phone__btn">Detalhes</span></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Conteúdo: título, benefícios e o aviso de novidade. -->
+          <section class="pp-cash-panel" aria-labelledby="cash-title">
+            <h2 id="cash-title" class="pp-cash-panel__title">Que bom saber que você já utiliza o <strong>doban</strong> para agilizar o pagamento dos seus profissionais!</h2>
+            <p class="pp-cash-panel__eyebrow" id="cash-benefits-title">Sabia que você já está usufruindo desses benefícios?</p>
+
+            <!-- Benefícios numa linha curva: cada item fica sobre a curva
+                 (--x: posição na largura; --y: altura da curva ali, em px, na
+                 faixa de 100px do SVG). Abaixo de md vira lista simples. -->
+            <div class="pp-cash-benefits">
+              <svg class="pp-cash-benefits__line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M0 30 C17 30.3 50 29.3 100 32 C150 34.7 233 39.3 300 46 C367 52.7 433 69.3 500 72 C567 74.7 633 69 700 62 C767 55 850 37.3 900 30 C950 22.7 983 20 1000 18" />
+              </svg>
+              <ol class="pp-cash-benefits__list" aria-labelledby="cash-benefits-title">
+                <li class="pp-cash-benefit" style="--x: 10%; --y: 32px">
+                  <span class="pp-cash-benefit__icon"><pp-icon type="services" name="fav" class="size-7" aria-hidden="true"></pp-icon></span>
+                  <span class="pp-cash-benefit__dot" aria-hidden="true"></span>
+                  <span class="pp-cash-benefit__label">Qualidade nos atendimentos</span>
+                </li>
+                <li class="pp-cash-benefit" style="--x: 30%; --y: 46px">
+                  <span class="pp-cash-benefit__icon"><pp-icon type="services" name="duty" class="size-7" aria-hidden="true"></pp-icon></span>
+                  <span class="pp-cash-benefit__dot" aria-hidden="true"></span>
+                  <span class="pp-cash-benefit__label">Aumento da cobertura de plantões</span>
+                </li>
+                <li class="pp-cash-benefit" style="--x: 50%; --y: 72px">
+                  <span class="pp-cash-benefit__icon"><pp-icon type="sidebarFinance" name="advance" class="size-7" aria-hidden="true"></pp-icon></span>
+                  <span class="pp-cash-benefit__dot" aria-hidden="true"></span>
+                  <span class="pp-cash-benefit__label">Flexibilidade financeira ao profissional</span>
+                </li>
+                <li class="pp-cash-benefit" style="--x: 70%; --y: 62px">
+                  <span class="pp-cash-benefit__icon"><pp-icon type="modalProfessionals" name="medic" class="size-7" aria-hidden="true"></pp-icon></span>
+                  <span class="pp-cash-benefit__dot" aria-hidden="true"></span>
+                  <span class="pp-cash-benefit__label">Bem-estar profissional</span>
+                </li>
+                <li class="pp-cash-benefit" style="--x: 90%; --y: 30px">
+                  <span class="pp-cash-benefit__icon"><pp-icon type="sidebarProfessionals" name="professionalShield" class="size-7" aria-hidden="true"></pp-icon></span>
+                  <span class="pp-cash-benefit__dot" aria-hidden="true"></span>
+                  <span class="pp-cash-benefit__label">Fidelização de talentos</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="pp-cash-news" role="note" aria-labelledby="cash-news-title">
+              <p id="cash-news-title" class="pp-cash-news__title">Vem novidade por aqui!</p>
+              <p class="pp-cash-news__text">Em breve será possível <strong>acompanhar os pagamentos à vista</strong> dos plantões e também a relação de <strong>profissionais cadastrados</strong>.</p>
+            </div>
+
+            <p class="pp-cash-panel__note">O Pega Plantão assegura o não compartilhamento das informações de contato dos profissionais sem prévia autorização, garantindo a privacidade dos dados.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

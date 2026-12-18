@@ -31,13 +31,13 @@
 
           <!-- Barra da página (ações e busca), fora do resultado. -->
           <div class="pp-search-toolbar">
-            <div class="pp-search-toolbar__lead">
+            <div class="pp-search-toolbar__filters">
               <button type="button" class="pp-btn pp-btn--md" data-dt-add>
                 <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar tipo
               </button>
               <label class="pp-field w-64 pp-document--type-search"><span>Buscar tipo</span><input type="search" autocomplete="off" placeholder="Título ou classificação" data-dt-search /></label>
-              <p id="dt-summary" class="pp-search-summary" aria-live="polite" data-dt-summary></p>
             </div>
+            <p id="dt-summary" class="pp-search-summary" aria-live="polite" data-dt-summary></p>
             <!-- Novidade: à direita da barra, como aviso curto. -->
             <div class="pp-search-toolbar__end">
               <div class="pp-shift-notice pp-document--type-news pp-document--type-news--toolbar" role="note">
@@ -95,7 +95,7 @@
           <div class="pp-pro-doc-modal__actions">
             <span class="pp-tooltip pp-tooltip--end">
               <button type="button" class="pp-pro-lgpd-btn" aria-describedby="dt-lgpd-tip">
-                <pp-icon type="tools" name="lock" class="size-4" aria-hidden="true"></pp-icon>LGPD
+                <pp-icon type="tools" name="lock" class="size-4" tone="solid" color="currentColor" aria-hidden="true"></pp-icon>LGPD
               </button>
               <span role="tooltip" id="dt-lgpd-tip" class="pp-tooltip__bubble w-72 whitespace-normal">O conteúdo dos documentos anexados é de responsabilidade exclusiva do seu login de usuário. A segurança dos dados pessoais ou sensíveis que podem estar nesta documentação é garantida nos termos da Lei Geral de Proteção de Dados.</span>
             </span>
@@ -132,7 +132,6 @@
           </div>
 
           <div class="pp-pro-doc-modal__content pp-document--type-form" data-modal-alert-host>
-            <p class="pp-pro-doc-modal__label">Configurações do documento</p>
             <div class="pp-document--type-grid">
               <label class="pp-field pp-document--type-grid__wide"><span>Nome do documento *</span><input name="title" maxlength="120" placeholder="Ex.: RG ou Contrato" autocomplete="off" required /></label>
 
@@ -143,7 +142,7 @@
               </div>
 
               <div class="relative pp-field">
-                <label for="dt-category" class="pp-select-label">Classificação *</label>
+                <label for="dt-category" class="pp-select-label">Selecione uma classificação *</label>
                 <select id="dt-category" name="category" class="pp-select" data-dt-category>
                   <option value="">Selecione</option>
                 </select>

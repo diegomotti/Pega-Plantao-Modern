@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Comunicados | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Comunicados"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Comunicados (atual: alpha.pegaplantao.com.br/Comunicados): avisos e
+             novidades do Pega Plantão para o gestor, do mais novo ao mais
+             antigo. Filtros (título, período, situação) valem ao clicar em
+             Filtrar; "Ver" abre o comunicado no modal. Lógica e textos em
+             /posts.js; estilos .pp-news-* em src/input.css. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Comunicados">
+          <h1 class="sr-only">Comunicados</h1>
+
+          <!-- Linha do tempo à esquerda e filtros à direita (fixos ao rolar).
+               Abaixo de lg os filtros ficam em cima. -->
+          <div class="pp-news-page">
+            <form class="pp-search-filters pp-news-filters" aria-labelledby="news-filters-title" data-news-filters novalidate>
+              <h2 id="news-filters-title" class="pp-news-filters__heading">Filtros</h2>
+              <div class="pp-news-filters__fields">
+                <label class="pp-field pp-news-filters__wide">
+                  <span>Título</span>
+                  <input type="search" name="titulo" autocomplete="off" placeholder="Ex.: Novidades" />
+                </label>
+                <label class="pp-field"><span>De</span><input type="date" name="de" id="news-from" data-date-max="#news-to" /></label>
+                <label class="pp-field"><span>Até</span><input type="date" name="ate" id="news-to" data-date-min="#news-from" /></label>
+                <div class="relative pp-news-filters__wide">
+                  <label for="news-status" class="pp-select-label">Situação</label>
+                  <select id="news-status" name="situacao" class="pp-select w-full">
+                    <option value="">Todos</option>
+                    <option value="novos">Não lidos</option>
+                    <option value="lidos">Lidos</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="pp-btn pp-btn--md pp-news-filters__submit">
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
+            </form>
+
+            <section class="pp-news-results" aria-labelledby="news-summary">
+              <ol class="pp-timeline pp-news-timeline" aria-label="Comunicados, do mais recente ao mais antigo" data-news-list></ol>
+              <p class="pp-news-empty" data-news-empty hidden>Nenhum comunicado encontrado com esses filtros.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Comunicado aberto. Não lido: "Lembrar mais tarde" (fecha e continua
+         não lido) e "Ok, entendi." (marca como lido). Lido: só "Fechar". -->
+    <dialog id="news-modal" class="pp-modal pp-news-modal" aria-labelledby="news-modal-title">
+      <div class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <div class="min-w-0">
+            <h2 id="news-modal-title" class="pp-news-modal__title" data-news-modal-title></h2>
+            <p class="pp-news-modal__date" data-news-modal-date></p>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-news-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-modal__body pp-news-body scrollbar-slim" data-news-modal-body></div>
+        <div class="pp-modal__footer pp-news-modal__footer">
+          <div class="pp-news-modal__actions" data-news-unread-actions>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-news-later>Lembrar mais tarde</button>
+            <button type="button" class="pp-btn pp-btn--md" data-news-ok>
+              <pp-icon type="ui" name="circleCheck" monochrome="true" class="size-4" aria-hidden="true"></pp-icon>Ok, entendi.
+            </button>
+          </div>
+          <div class="pp-news-modal__actions" data-news-read-actions hidden>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-news-close>Fechar</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/posts.js"></script>
+  </body>
+</html>

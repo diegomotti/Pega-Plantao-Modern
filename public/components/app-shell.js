@@ -406,7 +406,7 @@
   </button>
   <div id="rail-financeiro" class="pp-sidebar-menu" aria-label="Financeiro" hidden>
     <a href="/financeiro/fechamento" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="closure"></pp-icon>Fechamento</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="advance"></pp-icon>Pagamentos à vista</a>
+    <a href="/financeiro/pagamentos-a-vista" class="pp-sidebar-menu__item"><pp-icon type="sidebarFinance" name="advance"></pp-icon>Pagamentos à vista</a>
   </div>
   <button type="button" title="Credenciamento" aria-label="Credenciamento" aria-expanded="false" aria-controls="rail-credenciamento" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="documents" class="size-6"></pp-icon>
@@ -415,7 +415,7 @@
     <a href="/credenciamento/documentos" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Documentos</a>
     <a href="/credenciamento/tipos-de-documentos" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Tipos de Documentos</a>
   </div>
-  <a href="#" title="Comunicados" aria-label="Comunicados" class="pp-sidebar-link">
+  <a href="/comunicados" title="Comunicados" aria-label="Comunicados" class="pp-sidebar-link">
     <pp-icon type="topbar" name="post" class="size-6"></pp-icon>
   </a>
   <a href="#" title="Mensagens" aria-label="Mensagens" class="pp-sidebar-link">
