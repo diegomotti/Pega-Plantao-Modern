@@ -40,7 +40,8 @@ function watchForChanges(target, options) {
 // public/styles.css is rewritten by `npm run watch:css`, which reloads the page.
 watchForChanges(publicDirectory, { recursive: true });
 
-const HOME_PATH = "/escala/semanal";
+/* "/" abre a apresentação da marca, que termina na Escala Semanal. */
+const HOME_PATH = "/apresentacao";
 
 const isPublicFile = (path) => path.startsWith(publicDirectory + sep) && existsSync(path) && statSync(path).isFile();
 
@@ -72,7 +73,7 @@ const server = createServer((request, response) => {
     return;
   }
 
-  /* Página inicial: a Escala Semanal. */
+  /* Página inicial: a apresentação da marca (depois, a Escala Semanal). */
   if (decodedPath === "/" || decodedPath === "/index.html") {
     response.writeHead(302, { Location: HOME_PATH });
     response.end();

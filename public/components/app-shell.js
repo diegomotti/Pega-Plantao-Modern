@@ -68,7 +68,7 @@
 
   const HEADER = `<header class="flex h-17 shrink-0 items-center pr-5 pl-5">
   <a
-    href="/"
+    href="/escala/semanal"
     class="flex shrink-0 items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
     aria-label="Pega Plantão — início"
   >

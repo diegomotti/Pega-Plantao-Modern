@@ -12,14 +12,22 @@
     />
     <title>Escalas · Semanal · Pega Plantão</title>
     <!-- Abertura com o logo: por enquanto toca em TODA carga da página. Decide
-         antes do CSS para a página nunca piscar sem a abertura.
-         Para tocar só na primeira vez neste navegador, troque o conteúdo por:
+         antes do CSS para a página nunca piscar sem a abertura. Não toca:
+         - logo depois da apresentação da marca (/apresentacao), que já
+           termina no logo (ela deixa "pp-intro-skip" na sessão);
+         - dentro de um iframe (a apresentação mostra esta página num).
+         Para tocar só na primeira vez neste navegador, troque o "play" por:
            if (!localStorage.getItem("pp-intro-seen")) {
              localStorage.setItem("pp-intro-seen", "1");
              document.documentElement.dataset.intro = "play";
            } -->
     <script>
-      document.documentElement.dataset.intro = "play";
+      try {
+        const inFrame = window.top !== window.self;
+        const skip = sessionStorage.getItem("pp-intro-skip");
+        if (skip && !inFrame) sessionStorage.removeItem("pp-intro-skip");
+        if (!skip && !inFrame) document.documentElement.dataset.intro = "play";
+      } catch (e) {}
     </script>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/components/app-shell.js"></script>
