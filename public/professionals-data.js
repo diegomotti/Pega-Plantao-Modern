@@ -98,6 +98,56 @@
   ];
   const membershipOrder = (id) => ALL_MEMBERSHIPS.indexOf(id);
 
+  /* Seleção múltipla de locais e setores (multi-select.js, como Setor(es)
+     dos Relatórios): "Grupos" (opcional) e um grupo por local com os setores
+     dele; o "Todos os setores" de cada local escolhe o local inteiro. Os
+     valores são os vínculos dos setores ("s:") e dos grupos ("g:"). */
+  function fillMembershipMulti(select, { groups = true } = {}) {
+    const optgroup = (label, options, allLabel) => {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      if (allLabel) group.dataset.groupAllLabel = allLabel;
+      group.append(...options);
+      return group;
+    };
+    select.replaceChildren(
+      ...(groups ? [optgroup("Grupos", GROUPS.map((group) => new Option(group, `g:${group}`)), "Todos os grupos")] : []),
+      ...PLACES.map(({ place, sectors }) => optgroup(place, sectors.map((sector) => new Option(sector, `s:${sector}`))))
+    );
+    select.dispatchEvent(new Event("change"));
+  }
+  const selectedValues = (select) => Array.from(select.selectedOptions, (option) => option.value);
+  /* Filtro: quem tem ao menos um dos vínculos escolhidos (nada = todos). */
+  const matchesMemberships = (person, ids) => !ids.length || ids.some((id) => (person.memberships || []).includes(id));
+
+  /* Inclui ou tira vínculos mantendo o do local: ele existe enquanto houver
+     ao menos um setor dele (como na aba Grupos do cadastro). */
+  const sortMemberships = (list) => [...new Set(list)].sort((a, b) => membershipOrder(a) - membershipOrder(b));
+  function withMemberships(list, ids, on) {
+    let next = on ? [...list, ...ids] : list.filter((id) => !ids.includes(id));
+    PLACES.forEach(({ place, sectors }) => {
+      const any = sectors.some((sector) => next.includes(`s:${sector}`));
+      next = any ? [...next, `l:${place}`] : next.filter((id) => id !== `l:${place}`);
+    });
+    return sortMemberships(next);
+  }
+
+  /* Texto curto para os avisos: locais inteiros pelo nome, depois os
+     setores soltos e os grupos ("HMPP e 2 setores", "Coringas"). */
+  function describeMemberships(ids) {
+    const parts = [];
+    let loose = 0;
+    PLACES.forEach(({ place, sectors }) => {
+      const picked = sectors.filter((sector) => ids.includes(`s:${sector}`));
+      if (picked.length === sectors.length) parts.push(place);
+      else if (picked.length === 1 && ids.length === 1) parts.push(picked[0]);
+      else loose += picked.length;
+    });
+    if (loose) parts.push(`${loose} ${loose === 1 ? "setor" : "setores"}`);
+    ids.filter((id) => id.startsWith("g:")).forEach((id) => parts.push(id.slice(2)));
+    return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}` : parts[0] || "";
+  }
+
   /* ------------------------------------------------------------- dados */
   function seedProfessional(name, register) {
     const seed = hash(name);
@@ -343,6 +393,7 @@
     STORAGE_KEY, PROFESSIONS, COUNCIL, councilOf, UFS, GROUPS, SKILLS, DOCUMENTS, DOC_STATUS, DOC_STATUS_INFO, BANKS,
     escape, normalize, slug, initialsOf, pad2, brDate, number, hash,
     PLACES, membershipLabel, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder, registerText,
+    fillMembershipMulti, selectedValues, matchesMemberships, withMemberships, describeMemberships,
     DOC_VALIDITY, DOC_STATUS_LINE, DOC_REQUIRED, REJECTION_REASONS, ME, pad, isoNow, brDateTime, fileNameFor, normalizeDocument,
     seedProfessional,
     /* Tipos de documentos */

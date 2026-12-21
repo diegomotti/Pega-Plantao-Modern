@@ -569,12 +569,8 @@ professionalsSelect.replaceChildren(...ShiftData.professionalNames.map((name) =>
 typesSelect.replaceChildren(...["Plantão", "CH Clínico", "Noturno", "Fim de semana"].map((type) => new Option(type, type)));
 [sectorsSelect, professionalsSelect, typesSelect].forEach((select) => select.dispatchEvent(new Event("change")));
 
-/* Período padrão: o mês atual. */
-{
-  const today = new Date();
-  field("inicio").value = dateKeyOf(new Date(today.getFullYear(), today.getMonth(), 1));
-  field("fim").value = dateKeyOf(new Date(today.getFullYear(), today.getMonth() + 1, 0));
-}
+/* Período padrão: os últimos 30 dias. */
+setLastDays(field("inicio"), field("fim"));
 emptyState.hidden = false;
 emptyState.textContent = "Escolha o período, os filtros e as colunas e clique em Gerar relatório.";
 

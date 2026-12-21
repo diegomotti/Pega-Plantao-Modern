@@ -55,18 +55,9 @@
     fields.person.replaceChildren(new Option("Todos os profissionais", ""), ...ProData.people.map((person) => new Option(person.name, person.id)));
     const categories = [...new Set(rows.map((row) => row.doc.category))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     fields.category.replaceChildren(new Option("Todas", ""), ...categories.map((category) => new Option(category, category)));
-    /* Mesma lista da aba Grupos e do filtro de Profissionais. */
-    fields.group.replaceChildren(
-      new Option("Todos os locais, setores e grupos", ""),
-      ...ALL_MEMBERSHIPS.map((id) => {
-        const kind = membershipKind(id);
-        const option = new Option(membershipLabel(id), id);
-        option.dataset.tag = KIND_LABEL[kind];
-        if (kind !== "grupo") option.dataset.tagTone = kind;
-        if (kind === "setor") option.dataset.indent = "";
-        return option;
-      })
-    );
+    /* Locais, setores e grupos com caixas de seleção (como Setor(es) dos
+       Relatórios), o mesmo do filtro de Profissionais. */
+    ProData.fillMembershipMulti(fields.group);
     syncSelects(filtersForm);
   }
 
@@ -76,7 +67,7 @@
     person: fields.person.value,
     category: fields.category.value,
     status: fields.status.value,
-    group: fields.group.value,
+    groups: ProData.selectedValues(fields.group),
     name: normalize(fields.name.value.trim()),
     required: fields.required.value,
   });
@@ -95,7 +86,7 @@
     if (filter.person && person.id !== filter.person) return false;
     if (filter.category && doc.category !== filter.category) return false;
     if (filter.status && doc.status !== filter.status) return false;
-    if (filter.group && !(person.memberships || []).includes(filter.group)) return false;
+    if (!ProData.matchesMemberships(person, filter.groups)) return false;
     if (filter.name && !normalize(doc.title).includes(filter.name)) return false;
     if (filter.required && row.required !== (filter.required === "sim")) return false;
     return true;
@@ -286,6 +277,8 @@
 
   buildRows();
   fillFilters();
+  /* Começa nos documentos que venceram nos últimos 30 dias. */
+  setLastDays(fields.from, fields.to);
   applied = readFilters();
   applyFilters();
 })();

@@ -31,13 +31,16 @@ const VALIDATE_DELAY = 45;
 const APPLY_DELAY = 70;
 
 const places = ShiftData.places;
-const sectorAt = (placeIndex, sectorIndex) => ({ place: places[placeIndex].place, sector: places[placeIndex].sectors[sectorIndex] });
+const sectorAt = (placeIndex, sectorIndex) => ({ place: places[placeIndex]?.place, sector: places[placeIndex]?.sectors[sectorIndex] });
 /* Pares de exemplo: cópia ← original. */
 const PAIRS = [
   { copy: sectorAt(1, 2), original: sectorAt(0, 3) },
   { copy: sectorAt(2, 0), original: sectorAt(0, 1) },
   { copy: sectorAt(1, 0), original: sectorAt(0, 0) },
-].map((pair, index) => ({ ...pair, id: `par-${index + 1}` }));
+]
+  /* Com locais e setores do cadastro, alguns pares podem não existir. */
+  .filter((pair) => pair.copy.sector && pair.original.sector && pair.copy.sector !== pair.original.sector)
+  .map((pair, index) => ({ ...pair, id: `par-${index + 1}` }));
 
 const STATUS = {
   new: { label: "Novo", tone: "green", action: "criar" },
@@ -234,10 +237,8 @@ byPlace.forEach((entries, place) => {
 });
 sectorSelect.dispatchEvent(new Event("change"));
 
-/* Período padrão: hoje até daqui a 30 dias (sincroniza a escala que vem). */
-const today = dateKeyOf(new Date());
-filtersForm.elements.inicio.value = today;
-filtersForm.elements.fim.value = addDays(today, 30);
+/* Período padrão: os últimos 30 dias, como nos outros filtros. */
+setLastDays(filtersForm.elements.inicio, filtersForm.elements.fim);
 
 const syncable = () => rows.filter((row) => STATUS[row.status].action);
 const validRows = () => syncable().filter((row) => row.validated && row.errors.length === 0);

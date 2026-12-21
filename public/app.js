@@ -2145,6 +2145,18 @@ function setupSelect(root) {
   return { sync, open, close };
 }
 
+/* Período padrão dos filtros com início e fim: os últimos 30 dias (de 30
+   dias atrás até hoje). Preenche os dois campos e devolve { from, to }. */
+function setLastDays(fromInput, toInput, days = 30) {
+  const pad = (value) => String(value).padStart(2, "0");
+  const key = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const today = new Date();
+  const range = { from: key(new Date(today.getFullYear(), today.getMonth(), today.getDate() - days)), to: key(today) };
+  if (fromInput) fromInput.value = range.from;
+  if (toInput) toInput.value = range.to;
+  return range;
+}
+
 function syncSelects(container) {
   container.querySelectorAll("select").forEach((select) => selectSyncs.get(select)?.());
 }

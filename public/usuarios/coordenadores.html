@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Coordenadores | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Usuários"},{"label":"Coordenadores"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Usuários › Coordenadores (atual: alpha.pegaplantao.com.br/Coordenadores):
+             mesma estrutura da página Profissionais (filtros, lista com
+             seleção e ações em massa de grupo). Clicar num coordenador abre
+             o cadastro com as abas Informações, Permissões, Áreas e Grupos.
+             Lógica em /coordinators.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Coordenadores">
+          <h1 class="sr-only">Coordenadores</h1>
+
+          <form class="pp-search-filters" aria-label="Filtros dos coordenadores" data-coord-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-72"><span>Nome ou e-mail</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar coordenador" /></label>
+              <div class="relative w-72">
+                <label for="coord-filter-group" class="pp-select-label">Locais, setores e grupos</label>
+                <select id="coord-filter-group" name="grupo" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-coord-filter-group></select>
+              </div>
+              <div class="relative">
+                <label for="coord-filter-area" class="pp-select-label">Acesso à área</label>
+                <select id="coord-filter-area" name="area" class="pp-select w-56" data-coord-filter-area>
+                  <option value="">Todas as áreas</option>
+                </select>
+              </div>
+              <button type="submit" class="pp-btn pp-btn--md">
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
+              <div class="pp-search-filters__actions">
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-coord-add>
+                  <pp-icon type="tools" name="plus" class="size-4"></pp-icon>Adicionar coordenador
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <section class="pp-search-results" aria-labelledby="coord-summary">
+            <div class="pp-search-toolbar">
+              <div class="pp-search-toolbar__lead">
+                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os coordenadores selecionados">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-coord-group-action="add" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar a um grupo
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-coord-group-action="remove" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover de um grupo
+                  </button>
+                </div>
+                <p id="coord-summary" class="pp-search-summary" aria-live="polite" data-coord-summary></p>
+              </div>
+              <div class="pp-search-toolbar__end">
+                <div class="pp-search-toolbar__actions">
+                  <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-coord-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pp-search-panel scrollbar-slim">
+              <table class="pp-search-table pp-pro-table">
+                <caption class="sr-only">Coordenadores</caption>
+                <colgroup>
+                  <col class="w-13" />
+                  <col class="w-64" />
+                  <col class="w-36" />
+                  <col class="w-44" />
+                  <col class="w-56" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class="pp-search-table__check">
+                      <label class="pp-check" title="Selecionar todos os coordenadores da lista">
+                        <input type="checkbox" class="sr-only" aria-label="Selecionar todos os coordenadores da lista" data-coord-select-all />
+                        <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                      </label>
+                    </th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Telefone</th>
+                    <th scope="col">Permissões</th>
+                    <th scope="col">Áreas</th>
+                    <th scope="col">
+                      <span class="pp-pro-legend">
+                        <span class="pp-pro-legend__item pp-pro-legend__item--grupo">Grupo</span>
+                        <span class="pp-pro-legend__item pp-pro-legend__item--local">Local</span>
+                        <span class="pp-pro-legend__item pp-pro-legend__item--setor">Setor</span>
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody data-coord-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-coord-empty hidden>Nenhum coordenador encontrado com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Cadastro do coordenador: abas à esquerda (como o cadastro do
+         profissional). As alterações valem ao "Salvar alterações"; fechar
+         com mudanças pede confirmação. -->
+    <dialog id="coord-modal" class="pp-modal pp-shift-modal pp-pro-modal" aria-labelledby="coord-modal-name">
+      <form class="pp-modal__layout" novalidate data-coord-form>
+        <div class="pp-modal__header pp-shift-header">
+          <div class="pp-shift-title-group">
+            <span class="pp-search-avatar pp-pro-modal__avatar" aria-hidden="true" data-coord-modal-avatar></span>
+            <div class="min-w-0">
+              <h2 id="coord-modal-name" class="pp-pro-modal__name" data-coord-modal-name></h2>
+              <p class="pp-pro-modal__sub" data-coord-modal-sub></p>
+            </div>
+          </div>
+          <div class="pp-shift-header-actions">
+            <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline" data-coord-password>
+              <pp-icon type="tools" name="lock" tone="solid" color="currentColor" class="size-4"></pp-icon>Recuperar senha
+            </button>
+            <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-coord-remove>
+              <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover coordenador
+            </button>
+            <button type="submit" class="pp-btn pp-btn--md py-4.5">
+              <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-coord-submit>Salvar alterações</span>
+            </button>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-coord-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-shift-content scrollbar-slim">
+          <nav class="pp-shift-nav pp-pro-nav" aria-label="Seções do cadastro">
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-coord-tab="informacoes"><pp-icon type="modalProfessionals" name="info" class="size-5"></pp-icon><span>Informações</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-coord-tab="permissoes"><pp-icon type="sidebarProfessionals" name="professionalShield" class="size-5"></pp-icon><span>Permissões</span><span class="pp-coord-nav-count" data-coord-count="permissoes"></span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-coord-tab="areas"><pp-icon type="services" name="location" class="size-5"></pp-icon><span>Áreas</span><span class="pp-coord-nav-count" data-coord-count="areas"></span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-coord-tab="grupos"><pp-icon type="sidebar" name="professionals" class="size-5"></pp-icon><span>Grupos</span><span class="pp-coord-nav-count" data-coord-count="grupos"></span></button>
+          </nav>
+
+          <div class="pp-shift-panel">
+            <!-- Informações: dados pessoais e endereço -->
+            <div data-coord-panel="informacoes">
+              <section class="pp-shift-section">
+                <h3>Dados pessoais</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field pp-pro-grid__wide"><span>Nome completo *</span><input name="name" required maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span>E-mail *</span><input name="email" type="email" required maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Telefone 1</span><input name="phone1" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Telefone 2</span><input name="phone2" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000" autocomplete="off" /></label>
+                </div>
+                <p class="pp-model-modal__error mt-2" role="alert" data-coord-error hidden></p>
+              </section>
+              <section class="pp-shift-section mb-0">
+                <h3>Endereço</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field"><span>CEP</span><input name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span>Rua</span><input name="street" maxlength="100" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Número</span><input name="number" maxlength="10" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Bairro</span><input name="district" maxlength="60" autocomplete="off" /></label>
+                  <label class="pp-field"><span>Complemento</span><input name="complement" maxlength="60" autocomplete="off" /></label>
+                  <div class="pp-field relative">
+                    <label for="coord-address-uf" class="pp-select-label">UF *</label>
+                    <select id="coord-address-uf" name="addressUf" class="pp-select w-full" data-coord-address-uf></select>
+                  </div>
+                  <label class="pp-field"><span>Cidade *</span><input name="city" maxlength="60" autocomplete="off" /></label>
+                </div>
+              </section>
+            </div>
+
+            <!-- Permissões: o que o coordenador pode fazer. Desmarcar um item
+                 desativa as opções dentro dele. -->
+            <div data-coord-panel="permissoes" hidden>
+              <div class="pp-coord-tree-head">
+                <p class="pp-pro-hint mb-0">Este coordenador poderá:</p>
+                <div class="pp-coord-tree-head__actions">
+                  <button type="button" class="pp-coord-link" data-coord-all="permissoes" data-value="on">Marcar todas</button>
+                  <button type="button" class="pp-coord-link" data-coord-all="permissoes" data-value="off">Desmarcar todas</button>
+                </div>
+              </div>
+              <div data-coord-tree="permissoes"></div>
+            </div>
+
+            <!-- Áreas: as telas do sistema que o coordenador vê. -->
+            <div data-coord-panel="areas" hidden>
+              <div class="pp-coord-tree-head">
+                <p class="pp-pro-hint mb-0">Este coordenador poderá acessar:</p>
+                <div class="pp-coord-tree-head__actions">
+                  <button type="button" class="pp-coord-link" data-coord-all="areas" data-value="on">Marcar todas</button>
+                  <button type="button" class="pp-coord-link" data-coord-all="areas" data-value="off">Desmarcar todas</button>
+                </div>
+              </div>
+              <div data-coord-tree="areas"></div>
+            </div>
+
+            <!-- Grupos: locais, setores e grupos que o coordenador gerencia -->
+            <div data-coord-panel="grupos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Locais, setores e grupos</h3>
+                <p class="pp-pro-hint">Marque os locais, setores e grupos que o coordenador vai gerenciar. Ele só vê a escala e os profissionais deles.</p>
+                <div class="pp-shift-announce pp-pro-groups">
+                  <div class="pp-field">
+                    <label for="coord-groups-search" class="pp-select-label">Buscar</label>
+                    <input id="coord-groups-search" type="search" autocomplete="off" placeholder="Digite o nome do grupo, local ou setor" data-coord-groups-filter />
+                  </div>
+                  <div class="pp-pro-groups-bar">
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" class="sr-only" data-coord-groups-only /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Exibir só os marcados
+                    </label>
+                    <span class="pp-pro-hint ml-auto mb-0" aria-live="polite" data-coord-groups-count></span>
+                  </div>
+                  <ul class="pp-shift-announce-list scrollbar-slim" aria-label="Locais, setores e grupos" data-coord-groups></ul>
+                  <p class="pp-shift-empty" data-coord-groups-empty hidden>Nenhum grupo, local ou setor encontrado.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Adicionar a / remover de um grupo (selecionados) -->
+    <dialog id="coord-group-modal" class="pp-modal pp-confirm-modal pp-confirm-modal--picker" aria-labelledby="coord-group-title">
+      <form class="pp-modal__layout" novalidate data-coord-group-form>
+        <div class="pp-modal__header">
+          <h2 id="coord-group-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebar" name="professionals" class="size-7" aria-hidden="true"></pp-icon><span data-coord-group-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-coord-group-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading" data-coord-group-heading></p>
+          <div class="pp-confirm-modal__field relative mt-4">
+            <label for="coord-group-target" class="pp-select-label">Locais, setores e grupos</label>
+            <select id="coord-group-target" multiple data-multi-select data-placeholder="Escolha os locais, setores ou grupos" data-coord-group-target></select>
+          </div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-coord-group-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-coord-group-submit>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-coord-group-submit-label></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmações (remover coordenador, descartar alterações) -->
+    <dialog id="coord-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="coord-confirm-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="coord-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-7" aria-hidden="true"></pp-icon><span data-coord-confirm-title></span>
+          </h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" data-coord-confirm-text></div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="submit" value="cancel" class="pp-btn pp-btn--secondary pp-btn--outline" autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--red">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-coord-confirm-accept></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/coordinators.js"></script>
+  </body>
+</html>

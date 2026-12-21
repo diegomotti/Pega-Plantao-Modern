@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Configurações | Locais e Setores | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Configurações"},{"label":"Locais e Setores"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Configurações › Locais e Setores (atual: alpha.pegaplantao.com.br/Locais): os locais (unidades) e os
+             setores de cada um. Cada local tem "Ativado" (liga/desliga na hora), endereço e opções (editar,
+             adicionar setor, apagar); a seta abre os setores dele, com código, regra de pagamento e de GFA.
+             Um setor só pode ser apagado depois de desativado. Lógica em /places.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Locais e Setores">
+          <h1 class="sr-only">Locais e Setores</h1>
+
+          <div class="pp-search-toolbar">
+            <div class="pp-search-toolbar__filters">
+              <button type="button" class="pp-btn pp-btn--md" data-places-add>
+                <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar local
+              </button>
+              <label class="pp-field w-72 pp-document--type-search"><span>Buscar</span><input type="search" autocomplete="off" placeholder="Local, setor, código ou cidade" data-places-search /></label>
+            </div>
+            <p id="places-summary" class="pp-search-summary" aria-live="polite" data-places-summary></p>
+            <div class="pp-search-toolbar__end">
+              <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-places-expand-all>
+                <pp-icon type="ui" name="chevronDown" class="size-4" data-places-expand-all-icon></pp-icon><span data-places-expand-all-label>Abrir todos</span>
+              </button>
+            </div>
+          </div>
+
+          <section class="pp-search-results" aria-labelledby="places-summary">
+            <div class="pp-search-panel scrollbar-slim">
+              <table class="pp-search-table pp-places-table">
+                <caption class="sr-only">Locais e setores</caption>
+                <colgroup>
+                  <col class="w-22" />
+                  <col />
+                  <col class="w-76" />
+                  <col class="w-48" />
+                  <col class="w-30" />
+                  <col class="w-32" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Ativado</th>
+                    <th scope="col">Local / setor</th>
+                    <th scope="col">Endereço / código</th>
+                    <th scope="col">Regra de pagamento</th>
+                    <th scope="col">Regra de GFA</th>
+                    <th scope="col" class="text-right">Opções</th>
+                  </tr>
+                </thead>
+                <tbody data-places-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-places-empty hidden>Nenhum local ou setor encontrado.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Adicionar / alterar local: dados, endereço, fuso horário e as coordenadas (usadas no Registro de Entrada
+         e Saída pelo aplicativo). -->
+    <dialog id="places-modal" class="pp-modal pp-places-modal" aria-labelledby="places-modal-title">
+      <form class="pp-modal__layout" novalidate data-places-form>
+        <div class="pp-modal__header">
+          <div class="pp-pro-doc-modal__who">
+            <pp-icon type="sidebarSettings" name="places" class="size-7 shrink-0" aria-hidden="true"></pp-icon>
+            <div class="min-w-0">
+              <h2 id="places-modal-title" class="pp-pro-doc-modal__person" data-places-modal-title>Adicionar local</h2>
+              <p class="pp-places-modal__sub" data-places-modal-sub>Novo local</p>
+            </div>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-places-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-modal__body" data-modal-alert-host>
+          <section class="pp-places-section" aria-labelledby="places-section-data">
+            <h3 id="places-section-data" class="pp-places-section__title">Dados do local</h3>
+            <div class="pp-places-grid">
+              <label class="pp-field pp-places-grid__s"><span>Código</span><input name="code" maxlength="40" autocomplete="off" placeholder="Opcional" /></label>
+              <label class="pp-field pp-places-grid__l"><span>Nome *</span><input name="name" maxlength="120" autocomplete="off" required /></label>
+              <label class="pp-field pp-places-grid__s"><span>CEP</span><input name="cep" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000" data-places-cep /></label>
+              <label class="pp-field pp-places-grid__m"><span>Rua *</span><input name="street" maxlength="120" autocomplete="address-line1" required /></label>
+              <label class="pp-field pp-places-grid__xs"><span>Nº *</span><input name="number" maxlength="10" autocomplete="off" required /></label>
+              <label class="pp-field pp-places-grid__m"><span>Complemento</span><input name="complement" maxlength="60" autocomplete="address-line2" /></label>
+              <label class="pp-field pp-places-grid__m"><span>Bairro *</span><input name="district" maxlength="60" autocomplete="off" required /></label>
+              <div class="relative pp-field pp-places-grid__xs">
+                <label for="places-uf" class="pp-select-label">UF *</label>
+                <select id="places-uf" name="uf" class="pp-select" required data-places-uf></select>
+              </div>
+              <label class="pp-field pp-places-grid__s"><span>Cidade *</span><input name="city" maxlength="60" autocomplete="address-level2" required /></label>
+              <div class="relative pp-field pp-places-grid__m">
+                <label for="places-timezone" class="pp-select-label">Fuso horário</label>
+                <select id="places-timezone" name="timezone" class="pp-select" data-places-timezone></select>
+              </div>
+              <label class="pp-field pp-places-grid__full"><span>Anotações</span><textarea name="notes" rows="2" maxlength="500" class="pp-textarea" placeholder="Opcional"></textarea></label>
+            </div>
+          </section>
+
+          <section class="pp-places-section" aria-labelledby="places-section-coords">
+            <h3 id="places-section-coords" class="pp-places-section__title">Coordenadas do local</h3>
+            <div class="pp-places-coords">
+              <label class="pp-field"><span>Latitude</span><input name="lat" inputmode="decimal" autocomplete="off" placeholder="-20.4697" data-places-coord /></label>
+              <label class="pp-field"><span>Longitude</span><input name="lng" inputmode="decimal" autocomplete="off" placeholder="-54.6201" data-places-coord /></label>
+              <a class="pp-btn pp-btn--md pp-btn--outline" target="_blank" rel="noopener" aria-disabled="true" data-places-map>
+                <pp-icon type="services" name="location" tone="solid" color="currentColor" class="size-4"></pp-icon>Ver no mapa
+              </a>
+            </div>
+            <div class="pp-shift-notice pp-places-help" role="note">
+              <pp-icon type="tools" name="info" class="size-5 shrink-0" aria-hidden="true"></pp-icon>
+              <div>
+                <p>Para pegar as coordenadas, abra o <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="pp-document--type-link">Google Maps</a> e encontre a unidade:</p>
+                <ol class="pp-places-help__steps">
+                  <li>Clique com o botão <strong>direito</strong> no mapa, sobre a unidade.</li>
+                  <li>Clique na primeira opção (as coordenadas) para copiá-las.</li>
+                  <li>Cole aqui (Ctrl+V): latitude e longitude são separadas na hora.</li>
+                </ol>
+                <p>As coordenadas só valem quando o <strong>Registro de Entrada e Saída</strong> pelo aplicativo está ligado para este local, em <a href="/account-preferences" class="pp-document--type-link">Preferências › Registro de Entrada e Saída</a>.</p>
+              </div>
+            </div>
+          </section>
+
+          <p class="pp-model-modal__error" role="alert" data-places-error hidden></p>
+        </div>
+
+        <div class="pp-modal__footer pp-document--type-footer">
+          <a href="#" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary mr-auto">
+            <pp-icon type="topbar" name="helpDesk" class="size-4"></pp-icon>Central de Ajuda
+          </a>
+          <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-places-cancel>Cancelar</button>
+          <button type="submit" class="pp-btn pp-btn--md">
+            <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon><span data-places-submit-label>Adicionar local</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Adicionar / editar setor (na tela atual é uma linha que vira formulário). -->
+    <dialog id="places-sector-modal" class="pp-modal pp-confirm-modal pp-confirm-modal--picker pp-places-sector-modal" aria-labelledby="places-sector-title">
+      <form class="pp-modal__layout" novalidate data-places-sector-form>
+        <div class="pp-modal__header">
+          <div class="min-w-0">
+            <h2 id="places-sector-title" class="pp-confirm-modal__title" data-places-sector-title>Adicionar setor</h2>
+            <p class="pp-places-modal__sub" data-places-sector-place></p>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-places-sector-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-places-sector-body" data-modal-alert-host>
+          <label class="pp-field"><span>Nome *</span><input name="name" maxlength="120" autocomplete="off" required /></label>
+          <label class="pp-field"><span>Código</span><input name="code" maxlength="60" autocomplete="off" placeholder="Opcional (integração)" /></label>
+          <div class="relative pp-field">
+            <label for="places-sector-rule" class="pp-select-label">Regra de pagamento</label>
+            <select id="places-sector-rule" name="paymentRule" class="pp-select" data-places-sector-rule></select>
+          </div>
+          <div class="pp-document--type-yesno">
+            <span class="pp-document--type-yesno__label" id="places-gfa-label">Regra de GFA</span>
+            <span class="pp-document--type-segment" role="radiogroup" aria-labelledby="places-gfa-label">
+              <label><input type="radio" name="gfa" value="nao" /><span>Não</span></label>
+              <label><input type="radio" name="gfa" value="sim" /><span>Sim</span></label>
+            </span>
+          </div>
+          <p class="pp-model-modal__error" role="alert" data-places-sector-error hidden></p>
+        </div>
+        <div class="pp-modal__footer pp-document--type-footer">
+          <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-places-sector-cancel>Cancelar</button>
+          <button type="submit" class="pp-btn pp-btn--md">
+            <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon><span data-places-sector-submit-label>Adicionar setor</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Apagar local ou setor: confirmação; para local ativo sugere desativar. -->
+    <dialog id="places-delete-modal" class="pp-modal pp-confirm-modal" aria-labelledby="places-delete-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="places-delete-title" class="pp-confirm-modal__title" data-places-delete-title>Apagar local</h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading" data-places-delete-text></p>
+          <ul class="pp-document--type-delete-list">
+            <li>Os plantões, escalas e vínculos dos profissionais <span data-places-delete-scope>deste local</span> deixam de aparecer.</li>
+            <li data-places-delete-hint>Sugerimos apenas <strong>desativar</strong> o local.</li>
+          </ul>
+        </div>
+        <div class="pp-modal__footer">
+          <button type="submit" value="disable" class="pp-btn pp-btn--md pp-btn--outline" data-places-delete-disable>Desativar</button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--md pp-btn--red">Apagar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/places.js"></script>
+  </body>
+</html>

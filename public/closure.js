@@ -393,6 +393,8 @@
 
     document.querySelector("[data-closure-list] [data-closure-upload]").addEventListener("click", () => openUpload(closures));
     afterUpload = renderList;
+    /* Começa nos fechamentos dos últimos 30 dias. */
+    setLastDays(filters.elements.inicio, filters.elements.fim);
     renderList();
     return;
   }

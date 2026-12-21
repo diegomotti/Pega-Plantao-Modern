@@ -203,9 +203,7 @@ reasonsSelect.replaceChildren(...REASONS.map(([reason]) => new Option(reason, re
 /* Período padrão: 30 dias para trás e 30 para a frente (cancelamentos são
    quase sempre de plantões futuros). */
 function setDefaultPeriod() {
-  const today = dateKeyOf(new Date());
-  filtersForm.elements.inicio.value = addDays(today, -30);
-  filtersForm.elements.fim.value = addDays(today, 30);
+  setLastDays(filtersForm.elements.inicio, filtersForm.elements.fim);
 }
 
 function readFilters() {

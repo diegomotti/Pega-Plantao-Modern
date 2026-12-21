@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Visualizadores | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Usuários"},{"label":"Visualizadores"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Usuários › Visualizadores (atual: alpha.pegaplantao.com.br/Visualizadores):
+             mesma estrutura de Coordenadores. O visualizador só vê a escala
+             dos locais e setores dele: entra com nome de usuário e senha
+             (sem e-mail) e tem duas permissões. Lógica em /viewers.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Visualizadores">
+          <h1 class="sr-only">Visualizadores</h1>
+
+          <form class="pp-search-filters" aria-label="Filtros dos visualizadores" data-viewer-filters novalidate>
+            <div class="pp-search-filters__row">
+              <label class="pp-field w-72"><span>Nome ou usuário</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar visualizador" /></label>
+              <div class="relative w-72">
+                <label for="viewer-filter-group" class="pp-select-label">Locais e setores</label>
+                <select id="viewer-filter-group" name="grupo" multiple data-multi-select data-placeholder="Todos os locais e setores" data-viewer-filter-group></select>
+              </div>
+              <button type="submit" class="pp-btn pp-btn--md">
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
+              <div class="pp-search-filters__actions">
+                <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-viewer-add>
+                  <pp-icon type="tools" name="plus" class="size-4"></pp-icon>Adicionar visualizador
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <section class="pp-search-results" aria-labelledby="viewer-summary">
+            <div class="pp-search-toolbar">
+              <div class="pp-search-toolbar__lead">
+                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os visualizadores selecionados">
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-viewer-group-action="add" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar a um local ou setor
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-viewer-group-action="remove" disabled>
+                    <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover de um local ou setor
+                  </button>
+                </div>
+                <p id="viewer-summary" class="pp-search-summary" aria-live="polite" data-viewer-summary></p>
+              </div>
+              <div class="pp-search-toolbar__end">
+                <div class="pp-search-toolbar__actions">
+                  <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-viewer-print>
+                    <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pp-search-panel scrollbar-slim">
+              <table class="pp-search-table pp-pro-table">
+                <caption class="sr-only">Visualizadores</caption>
+                <colgroup>
+                  <col class="w-13" />
+                  <col class="w-72" />
+                  <col class="w-64" />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" class="pp-search-table__check">
+                      <label class="pp-check" title="Selecionar todos os visualizadores da lista">
+                        <input type="checkbox" class="sr-only" aria-label="Selecionar todos os visualizadores da lista" data-viewer-select-all />
+                        <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
+                      </label>
+                    </th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Permissões</th>
+                    <th scope="col">
+                      <span class="pp-pro-legend">
+                        <span class="pp-pro-legend__item pp-pro-legend__item--local">Local</span>
+                        <span class="pp-pro-legend__item pp-pro-legend__item--setor">Setor</span>
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody data-viewer-body></tbody>
+              </table>
+              <p class="pp-search-empty" data-viewer-empty hidden>Nenhum visualizador encontrado com esses filtros.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Cadastro do visualizador: Informações (nome, usuário e senha),
+         Grupos (locais e setores) e Permissões. -->
+    <dialog id="viewer-modal" class="pp-modal pp-shift-modal pp-pro-modal pp-viewer-modal" aria-labelledby="viewer-modal-name">
+      <form class="pp-modal__layout" novalidate data-viewer-form>
+        <div class="pp-modal__header pp-shift-header">
+          <div class="pp-shift-title-group">
+            <span class="pp-search-avatar pp-pro-modal__avatar" aria-hidden="true" data-viewer-modal-avatar></span>
+            <div class="min-w-0">
+              <h2 id="viewer-modal-name" class="pp-pro-modal__name" data-viewer-modal-name></h2>
+              <p class="pp-pro-modal__sub" data-viewer-modal-sub></p>
+            </div>
+          </div>
+          <div class="pp-shift-header-actions">
+            <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-viewer-remove>
+              <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover visualizador
+            </button>
+            <button type="submit" class="pp-btn pp-btn--md py-4.5">
+              <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-viewer-submit>Salvar alterações</span>
+            </button>
+          </div>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-viewer-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+
+        <div class="pp-shift-content scrollbar-slim">
+          <nav class="pp-shift-nav pp-pro-nav" aria-label="Seções do cadastro">
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-viewer-tab="informacoes"><pp-icon type="modalProfessionals" name="info" class="size-5"></pp-icon><span>Informações</span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-viewer-tab="grupos"><pp-icon type="services" name="location" class="size-5"></pp-icon><span>Locais e setores</span><span class="pp-coord-nav-count" data-viewer-count="grupos"></span></button>
+            <button type="button" class="pp-nav-item pp-shift-nav-item" data-viewer-tab="permissoes"><pp-icon type="sidebarProfessionals" name="professionalShield" class="size-5"></pp-icon><span>Permissões</span><span class="pp-coord-nav-count" data-viewer-count="permissoes"></span></button>
+          </nav>
+
+          <div class="pp-shift-panel">
+            <!-- Informações: nome, usuário (para entrar) e senha -->
+            <div data-viewer-panel="informacoes">
+              <section class="pp-shift-section">
+                <h3>Dados pessoais</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field pp-pro-grid__wide"><span>Nome completo *</span><input name="name" required maxlength="80" autocomplete="off" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span>Nome de usuário *</span><input name="username" required maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="viewer-username-hint" data-viewer-username /></label>
+                </div>
+                <p id="viewer-username-hint" class="pp-pro-hint mt-2">O visualizador entra no Pega Plantão com o nome de usuário e a senha (não usa e-mail). Só letras minúsculas, números, ponto e traço.</p>
+                <p class="pp-model-modal__error mt-2" role="alert" data-viewer-error hidden></p>
+              </section>
+              <section class="pp-shift-section mb-0">
+                <h3 data-viewer-password-title>Senha</h3>
+                <div class="pp-shift-box pp-pro-grid">
+                  <label class="pp-field pp-pro-grid__wide"><span data-viewer-password-label>Senha</span><input name="password" type="password" maxlength="40" autocomplete="new-password" /></label>
+                  <label class="pp-field pp-pro-grid__wide"><span data-viewer-password2-label>Repetir senha</span><input name="password2" type="password" maxlength="40" autocomplete="new-password" /></label>
+                </div>
+                <p class="pp-pro-hint mt-2" data-viewer-password-hint></p>
+              </section>
+            </div>
+
+            <!-- Grupos: só locais e setores -->
+            <div data-viewer-panel="grupos" hidden>
+              <section class="pp-shift-section mb-0">
+                <h3>Locais e setores</h3>
+                <p class="pp-pro-hint">Marque os locais e setores cuja escala o visualizador poderá ver.</p>
+                <div class="pp-shift-announce pp-pro-groups">
+                  <div class="pp-field">
+                    <label for="viewer-groups-search" class="pp-select-label">Buscar</label>
+                    <input id="viewer-groups-search" type="search" autocomplete="off" placeholder="Digite o nome do local ou setor" data-viewer-groups-filter />
+                  </div>
+                  <div class="pp-pro-groups-bar">
+                    <label class="pp-check-field">
+                      <span class="pp-check"><input type="checkbox" class="sr-only" data-viewer-groups-only /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+                      Exibir só os marcados
+                    </label>
+                    <span class="pp-pro-hint ml-auto mb-0" aria-live="polite" data-viewer-groups-count></span>
+                  </div>
+                  <ul class="pp-shift-announce-list scrollbar-slim" aria-label="Locais e setores" data-viewer-groups></ul>
+                  <p class="pp-shift-empty" data-viewer-groups-empty hidden>Nenhum local ou setor encontrado.</p>
+                </div>
+              </section>
+            </div>
+
+            <!-- Permissões -->
+            <div data-viewer-panel="permissoes" hidden>
+              <p class="pp-pro-hint">Este visualizador poderá:</p>
+              <div data-viewer-tree></div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Adicionar a / remover de um grupo (selecionados) -->
+    <dialog id="viewer-group-modal" class="pp-modal pp-confirm-modal pp-confirm-modal--picker" aria-labelledby="viewer-group-title">
+      <form class="pp-modal__layout" novalidate data-viewer-group-form>
+        <div class="pp-modal__header">
+          <h2 id="viewer-group-title" class="pp-confirm-modal__title">
+            <pp-icon type="sidebar" name="professionals" class="size-7" aria-hidden="true"></pp-icon><span data-viewer-group-title></span>
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-viewer-group-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading" data-viewer-group-heading></p>
+          <div class="pp-confirm-modal__field relative mt-4">
+            <label for="viewer-group-target" class="pp-select-label">Locais e setores</label>
+            <select id="viewer-group-target" multiple data-multi-select data-placeholder="Escolha os locais e setores" data-viewer-group-target></select>
+          </div>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-viewer-group-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn" data-viewer-group-submit>
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-viewer-group-submit-label></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmações (remover visualizador, descartar alterações) -->
+    <dialog id="viewer-confirm-modal" class="pp-modal pp-confirm-modal" aria-labelledby="viewer-confirm-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="viewer-confirm-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-7" aria-hidden="true"></pp-icon><span data-viewer-confirm-title></span>
+          </h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body" data-viewer-confirm-text></div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="submit" value="cancel" class="pp-btn pp-btn--secondary pp-btn--outline" autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--red">
+            <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-viewer-confirm-accept></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/viewers.js"></script>
+  </body>
+</html>

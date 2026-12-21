@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Mensagens | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Mensagens"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Mensagens (atual: alpha.pegaplantao.com.br/Avisos): mensagens que a
+             coordenação enviou aos profissionais, por e-mail e/ou push no
+             aplicativo, da mais nova à mais antiga. Mesmo desenho dos
+             Comunicados: linha do tempo à esquerda e filtros à direita
+             (profissional, título/assunto e período, ao clicar em Filtrar).
+             "Nova mensagem" abre o envio; "Ver" abre os detalhes; a lixeira
+             exclui depois de confirmar. Lógica e textos em /messages.js;
+             estilos .pp-msg-* (e os .pp-news-* da página) em src/input.css. -->
+        <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-4 pt-4 pb-8 scrollbar-slim lg:pr-7 lg:pl-7" aria-label="Mensagens">
+          <h1 class="sr-only">Mensagens</h1>
+
+          <div class="pp-news-page">
+            <form class="pp-search-filters pp-news-filters" aria-labelledby="msg-filters-title" data-msg-filters novalidate>
+              <h2 id="msg-filters-title" class="pp-news-filters__heading">Filtros</h2>
+              <div class="pp-news-filters__fields">
+                <div class="relative pp-news-filters__wide">
+                  <label for="msg-filter-professional" class="pp-select-label">Profissional</label>
+                  <select id="msg-filter-professional" name="profissional" class="pp-select w-full" data-msg-filter-professional>
+                    <option value="">Todos</option>
+                  </select>
+                </div>
+                <label class="pp-field pp-news-filters__wide">
+                  <span>Título/Assunto</span>
+                  <input type="search" name="titulo" autocomplete="off" placeholder="Ex.: Escala de janeiro" />
+                </label>
+                <label class="pp-field"><span>De</span><input type="date" name="de" id="msg-from" data-date-max="#msg-to" /></label>
+                <label class="pp-field"><span>Até</span><input type="date" name="ate" id="msg-to" data-date-min="#msg-from" /></label>
+              </div>
+              <button type="submit" class="pp-btn pp-btn--md pp-news-filters__submit">
+                <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
+              </button>
+            </form>
+
+            <section class="pp-news-results" aria-labelledby="msg-summary">
+              <div class="pp-msg-toolbar">
+                <p id="msg-summary" class="pp-msg-summary" aria-live="polite" data-msg-summary></p>
+                <button type="button" class="pp-btn pp-btn--md" data-msg-new>
+                  <pp-icon type="tools" name="plus" monochrome="true" class="size-4" aria-hidden="true"></pp-icon>Nova mensagem
+                </button>
+              </div>
+              <ol class="pp-timeline pp-news-timeline" aria-label="Mensagens enviadas, da mais recente à mais antiga" data-msg-list></ol>
+              <p class="pp-news-empty" data-msg-empty hidden>Nenhuma mensagem encontrada com esses filtros.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Detalhes da mensagem (só leitura). -->
+    <dialog id="msg-view-modal" class="pp-modal pp-msg-modal" aria-labelledby="msg-view-title">
+      <div class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="msg-view-title" class="pp-confirm-modal__title">
+            <pp-icon type="topbar" name="messagesOrEmails" class="size-8" aria-hidden="true"></pp-icon>Detalhes da mensagem
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-msg-view-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-modal__body pp-msg-modal__body scrollbar-slim">
+          <dl class="pp-msg-facts">
+            <div><dt>Enviada por</dt><dd data-msg-view-sender></dd></div>
+            <div><dt>Enviada em</dt><dd data-msg-view-date></dd></div>
+            <div><dt>Por</dt><dd data-msg-view-channels></dd></div>
+            <div class="pp-msg-facts__wide"><dt>Para</dt><dd data-msg-view-to></dd></div>
+          </dl>
+          <div class="pp-msg-read">
+            <h3 class="pp-msg-read__title" data-msg-view-subject></h3>
+            <p class="pp-msg-read__text" data-msg-view-text></p>
+          </div>
+          <p class="pp-msg-note" data-msg-view-note></p>
+        </div>
+        <div class="pp-modal__footer">
+          <button type="button" class="pp-btn pp-btn--md" data-msg-view-close>
+            <pp-icon type="ui" name="circleCheck" monochrome="true" class="size-4" aria-hidden="true"></pp-icon>Fechar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Nova mensagem: destinatários (profissionais e/ou grupos, locais e
+         setores), canais (E-mail e Push no app), título e corpo (até 500). -->
+    <dialog id="msg-new-modal" class="pp-modal pp-msg-modal" aria-labelledby="msg-new-title">
+      <form class="pp-modal__layout" data-msg-new-form novalidate>
+        <div class="pp-modal__header">
+          <h2 id="msg-new-title" class="pp-confirm-modal__title">
+            <pp-icon type="topbar" name="messagesOrEmails" class="size-8" aria-hidden="true"></pp-icon>Enviar mensagem
+          </h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-msg-new-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-modal__body pp-msg-modal__body scrollbar-slim">
+          <fieldset class="pp-msg-recipients">
+            <legend class="sr-only">Para (profissionais e/ou grupos, locais e setores)</legend>
+            <div class="pp-msg-recipients__fields">
+              <div class="relative">
+                <label for="msg-to-professionals" class="pp-select-label">Profissional(is)</label>
+                <select id="msg-to-professionals" name="profissionais" multiple data-multi-select data-placeholder="Nenhum profissional selecionado" data-msg-to-professionals></select>
+              </div>
+              <div class="relative">
+                <label for="msg-to-groups" class="pp-select-label">Grupos, locais e setores</label>
+                <select id="msg-to-groups" name="grupos" multiple data-multi-select data-group-all="false" data-placeholder="Nenhum grupo ou setor selecionado" data-msg-to-groups></select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="pp-msg-channels">
+            <legend class="pp-msg-label">Enviar por *</legend>
+            <label class="pp-check-field">
+              <span class="pp-check"><input type="checkbox" name="email" class="sr-only" checked /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+              E-mail
+            </label>
+            <label class="pp-check-field">
+              <span class="pp-check"><input type="checkbox" name="push" class="sr-only" checked /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
+              Push no aplicativo
+            </label>
+          </fieldset>
+
+          <label class="pp-field">
+            <span>Título *</span>
+            <input type="text" name="titulo" maxlength="100" autocomplete="off" placeholder="Ex.: Escala de janeiro publicada" />
+          </label>
+          <label class="pp-field">
+            <span>Mensagem * (<span data-msg-count>0</span>/500)</span>
+            <textarea name="mensagem" rows="6" maxlength="500" class="pp-textarea" placeholder="Digite aqui…"></textarea>
+          </label>
+
+          <p class="pp-model-modal__error" role="alert" data-msg-new-error hidden></p>
+          <p class="pp-msg-note" data-msg-new-note></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" data-msg-new-close>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" class="pp-btn">
+            <pp-icon type="tools" name="sendMail" monochrome="true" class="size-5" aria-hidden="true"></pp-icon>Enviar mensagem
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Excluir mensagem: confirma antes. -->
+    <dialog id="msg-delete-modal" class="pp-modal pp-confirm-modal" aria-labelledby="msg-delete-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="msg-delete-title" class="pp-confirm-modal__title">
+            <pp-icon type="tools" name="info" class="size-7" aria-hidden="true"></pp-icon>Excluir mensagem
+          </h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading">Excluir esta mensagem?</p>
+          <p data-msg-delete-text></p>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="submit" value="cancel" class="pp-btn pp-btn--secondary pp-btn--outline" autofocus>
+            <pp-icon type="tools" name="cancel" tone="solid" color="currentColor" class="size-5"></pp-icon>Cancelar
+          </button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--red">
+            <pp-icon type="tools" name="delete" monochrome="true" class="size-5" aria-hidden="true"></pp-icon>Excluir mensagem
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/messages.js"></script>
+  </body>
+</html>

@@ -173,16 +173,16 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
           Profissional(is)
         </label>
         <span>Opções:</span>
-        <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
+        <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline pp-btn--icon" title="Cancelar agenda" aria-label="Cancelar agenda" data-shift-cancel-schedule data-edit-only hidden>
           <pp-icon type="services" name="exit" class="size-5" tone="solid" color="secondary"></pp-icon>
         </button>
-        <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline" title="Limpar campos" aria-label="Limpar campos" data-shift-reset data-create-only>
+        <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline" title="Limpar campos" aria-label="Limpar campos" data-shift-reset data-create-only>
           <pp-icon type="tools" name="clear" class="size-5" tone="solid" color="secondary"></pp-icon><span>Limpar campos</span>
         </button>
-        <button type="button" class="pp-btn pp-btn--red pp-btn--outline pp-btn--icon" title="Apagar plantão" aria-label="Apagar plantão" data-shift-delete data-edit-only hidden>
+        <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline pp-btn--icon" title="Apagar plantão" aria-label="Apagar plantão" data-shift-delete data-edit-only hidden>
           <pp-icon type="tools" name="delete" class="size-5"></pp-icon>
         </button>
-        <button type="submit" class="pp-btn py-2">
+        <button type="submit" class="pp-btn pp-btn--md py-4.5">
           <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-shift-submit>Salvar e criar plantão</span>
         </button>
       </div>

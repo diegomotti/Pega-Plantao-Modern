@@ -60,24 +60,7 @@
   const groupButtons = document.querySelectorAll("[data-pro-group-action]");
   const scrollArea = $("[data-pro-scroll]");
 
-  /* Opções de vínculo: cabeçalhos desabilitados (como na Sincronização). */
-  /* Mesma lista da aba Grupos do cadastro: grupos, depois cada local seguido
-     dos setores dele (recuados), com as etiquetas Grupo / Local / Setor. */
-  function fillMembershipSelect(select, firstLabel) {
-    select.replaceChildren();
-    if (firstLabel) select.append(new Option(firstLabel, ""));
-    select.append(
-      ...ALL_MEMBERSHIPS.map((id) => {
-        const kind = membershipKind(id);
-        const option = new Option(membershipLabel(id), id);
-        option.dataset.tag = KIND_LABEL[kind];
-        if (kind !== "grupo") option.dataset.tagTone = kind;
-        if (kind === "setor") option.dataset.indent = "";
-        return option;
-      })
-    );
-  }
-  fillMembershipSelect(groupFilter, "Todos os locais, setores e grupos");
+  ProData.fillMembershipMulti(groupFilter);
   PROFESSIONS.forEach((profession) => professionFilter.append(new Option(profession, profession)));
   syncSelects(filtersForm);
 
@@ -102,18 +85,18 @@
      os filtros já aplicados, não com o que está no formulário sem filtrar. */
   const readFilters = () => ({
     query: normalize(filtersForm.elements.busca.value.trim()),
-    membership: groupFilter.value,
+    memberships: ProData.selectedValues(groupFilter),
     profession: professionFilter.value,
     documents: documentsFilter.value,
   });
   let appliedFilters = readFilters();
 
   function applyFilters() {
-    const { query, membership, profession, documents } = appliedFilters;
+    const { query, memberships, profession, documents } = appliedFilters;
     results = people.filter(
       (person) =>
         (!query || normalize(`${person.name} ${person.email} ${registerText(person)}`).includes(query)) &&
-        (!membership || person.memberships.includes(membership)) &&
+        ProData.matchesMemberships(person, memberships) &&
         (!profession || person.profession === profession) &&
         matchesDocuments(person, documents)
     );
@@ -323,43 +306,46 @@
       groupMode = button.dataset.proGroupAction;
       const count = selection.size;
       const who = `${number(count)} ${count === 1 ? "profissional selecionado" : "profissionais selecionados"}`;
-      $("[data-pro-group-title]", groupModal).textContent = groupMode === "add" ? "Adicionar a um grupo" : "Remover de um grupo";
+      $("[data-pro-group-title]", groupModal).textContent = groupMode === "add" ? "Adicionar a locais, setores ou grupos" : "Remover de locais, setores ou grupos";
       $("[data-pro-group-heading]", groupModal).textContent =
         groupMode === "add" ? `Escolha onde incluir os ${who}.` : `Escolha de onde tirar os ${who}.`;
       $("[data-pro-group-submit-label]", groupModal).textContent = groupMode === "add" ? "Adicionar" : "Remover";
       $("[data-pro-group-submit]", groupModal).classList.toggle("pp-btn--red", groupMode === "remove");
-      fillMembershipSelect(groupTarget);
-      groupTarget.value = `g:${GROUPS[2]}`;
-      syncSelects(groupForm);
+      ProData.fillMembershipMulti(groupTarget);
+      syncGroupSubmit();
       groupModal.showModal();
     })
   );
   groupModal.querySelectorAll("[data-pro-group-close]").forEach((button) => button.addEventListener("click", () => groupModal.close()));
+  /* Sem nada escolhido, o botão fica desativado. */
+  const groupSubmit = $("[data-pro-group-submit]", groupModal);
+  const syncGroupSubmit = () => (groupSubmit.disabled = ProData.selectedValues(groupTarget).length === 0);
+  groupTarget.addEventListener("change", syncGroupSubmit);
+  /* Vale para todos os escolhidos de uma vez: um local inteiro (todos os
+     setores dele), setores soltos e grupos. O vínculo com o local segue os
+     setores (ProData.withMemberships). */
   groupForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    const target = groupTarget.value;
-    if (!target) return;
+    const targets = ProData.selectedValues(groupTarget);
+    if (!targets.length) return;
     let changed = 0;
     for (const id of selection) {
       const person = peopleById.get(id);
       if (!person) continue;
-      const has = person.memberships.includes(target);
-      if (groupMode === "add" && !has) {
-        savePerson({ ...person, memberships: [...person.memberships, target].sort((a, b) => membershipOrder(a) - membershipOrder(b)) });
-        changed += 1;
-      } else if (groupMode === "remove" && has) {
-        savePerson({ ...person, memberships: person.memberships.filter((item) => item !== target) });
+      const next = ProData.withMemberships(person.memberships, targets, groupMode === "add");
+      if (JSON.stringify(next) !== JSON.stringify(person.memberships)) {
+        savePerson({ ...person, memberships: next });
         changed += 1;
       }
     }
     groupModal.close();
-    const label = `${KIND_LABEL[membershipKind(target)].toLowerCase()} ${membershipLabel(target)}`;
+    const label = ProData.describeMemberships(targets);
     if (!changed) {
-      showToast(groupMode === "add" ? `Os selecionados já estão no ${label}.` : `Nenhum dos selecionados está no ${label}.`, { tone: "warning" });
+      showToast(groupMode === "add" ? `Os selecionados já estão em ${label}.` : `Nenhum dos selecionados está em ${label}.`, { tone: "warning" });
       return;
     }
     const who = `${number(changed)} ${changed === 1 ? "profissional" : "profissionais"}`;
-    showToast(groupMode === "add" ? `${who} adicionado(s) ao ${label}.` : `${who} removido(s) do ${label}.`);
+    showToast(groupMode === "add" ? `${who} adicionado(s) a ${label}.` : `${who} removido(s) de ${label}.`);
     applyFilters();
   });
 

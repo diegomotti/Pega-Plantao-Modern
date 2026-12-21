@@ -380,14 +380,14 @@
   </button>
   <div id="rail-profissionais" class="pp-sidebar-menu" aria-label="Profissionais" hidden>
     <a href="/usuarios/profissionais" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionals"></pp-icon>Profissionais</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionalShield"></pp-icon>Coordenadores</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="viewers"></pp-icon>Visualizadores</a>
+    <a href="/usuarios/coordenadores" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="professionalShield"></pp-icon>Coordenadores</a>
+    <a href="/usuarios/visualizadores" class="pp-sidebar-menu__item"><pp-icon type="sidebarProfessionals" name="viewers"></pp-icon>Visualizadores</a>
   </div>
   <button type="button" title="Configurações" aria-label="Configurações" aria-expanded="false" aria-controls="rail-configuracoes" data-rail-toggle class="pp-sidebar-link">
     <pp-icon type="sidebar" name="settings" class="size-6"></pp-icon>
   </button>
   <div id="rail-configuracoes" class="pp-sidebar-menu" aria-label="Configurações" hidden>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Locais e Setores</a>
+    <a href="/configuracoes/locais-e-setores" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Locais e Setores</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Grupos</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="dutyTypes"></pp-icon>Tipos de Plantão</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="dutysituations"></pp-icon>Situações do Plantão</a>
@@ -418,7 +418,7 @@
   <a href="/comunicados" title="Comunicados" aria-label="Comunicados" class="pp-sidebar-link">
     <pp-icon type="topbar" name="post" class="size-6"></pp-icon>
   </a>
-  <a href="#" title="Mensagens" aria-label="Mensagens" class="pp-sidebar-link">
+  <a href="/mensagens" title="Mensagens" aria-label="Mensagens" class="pp-sidebar-link">
     <pp-icon type="topbar" name="messagesOrEmails" class="size-6"></pp-icon>
   </a>
 </nav>`;

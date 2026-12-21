@@ -1616,6 +1616,254 @@
     @apply flex items-center gap-2 text-sm text-gray-500;
   }
 
+  /* -------------------------------------------------------- coordenadores */
+  /* usuarios/coordenadores.html (+ coordinators.js): lista e cadastro da
+     página Profissionais (.pp-pro-*); aqui a barra de permissões da lista,
+     os contadores das abas e as árvores de Permissões e Áreas. */
+  .pp-coord-meter {
+    @apply flex items-center gap-2;
+  }
+
+  .pp-coord-meter__bar {
+    @apply h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-gray-100;
+  }
+
+  .pp-coord-meter__bar > span {
+    @apply block h-full rounded-full bg-primary-300;
+  }
+
+  .pp-coord-meter--full .pp-coord-meter__bar > span {
+    @apply bg-green-500;
+  }
+
+  .pp-coord-meter__text {
+    @apply text-sm whitespace-nowrap text-gray-700;
+  }
+
+  .pp-coord-meter--full .pp-coord-meter__text {
+    @apply font-medium text-green-700;
+  }
+
+  .pp-coord-areas {
+    @apply line-clamp-2 text-sm text-gray-700;
+  }
+
+  .pp-coord-nav-count {
+    @apply ml-auto rounded-full bg-gray-100 px-1.5 py-px text-[11px] leading-4 font-medium text-gray-600 tabular-nums;
+  }
+
+  .pp-coord-nav-count:empty {
+    @apply hidden;
+  }
+
+  .pp-coord-tree-head {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .pp-coord-tree-head__actions {
+    @apply flex items-center gap-4;
+  }
+
+  .pp-coord-link {
+    @apply cursor-pointer text-xs font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Árvore: cada item de primeiro nível é uma linha com borda; os filhos
+     ficam recuados num fundo cinza-claro e apagados com o pai desmarcado. */
+  .pp-coord-perms {
+    @apply m-0 flex list-none flex-col gap-2 p-0;
+  }
+
+  .pp-coord-perm--l0 {
+    @apply overflow-hidden rounded-lg border border-line/25 bg-white;
+  }
+
+  .pp-coord-perm__row {
+    @apply flex min-h-11 items-center gap-3 px-4 py-2;
+  }
+
+  .pp-coord-perm__label {
+    @apply min-w-0 flex-1 text-sm text-gray-700;
+  }
+
+  .pp-coord-perm--l0 > .pp-coord-perm__row .pp-coord-perm__label {
+    @apply font-semibold text-primary-900;
+  }
+
+  .pp-coord-perm__tip {
+    @apply shrink-0;
+  }
+
+  .pp-coord-perm__children {
+    @apply border-t border-line/25 bg-gray-50 py-1 pl-8 transition-opacity;
+  }
+
+  .pp-coord-perm__children ul {
+    @apply m-0 list-none p-0;
+  }
+
+  .pp-coord-perm__children .pp-coord-perm__row {
+    @apply min-h-10 py-1.5;
+  }
+
+  .pp-coord-perm__children-title {
+    @apply px-4 pt-2 pb-1 text-xs font-medium text-muted;
+  }
+
+  .pp-coord-perm__children[data-off] {
+    @apply opacity-60;
+  }
+
+  /* Campo numérico ao lado do item (dias atrás, % de verificação). */
+  .pp-coord-perm__number {
+    @apply flex shrink-0 items-center gap-2 text-xs text-gray-700;
+  }
+
+  .pp-coord-perm__number .pp-input {
+    @apply h-8 w-18 text-right;
+  }
+
+  .pp-coord-perm__number small {
+    @apply text-[11px] text-muted;
+  }
+
+  .pp-coord-perm__number:has(input:disabled) {
+    @apply opacity-50;
+  }
+
+  /* ------------------------------------------------------- visualizadores */
+  /* usuarios/visualizadores.html (+ viewers.js): a página Coordenadores
+     com menos abas; o modal é mais estreito e as permissões da lista são
+     etiquetas. */
+  .pp-modal.pp-viewer-modal {
+    @apply max-w-240;
+  }
+
+  .pp-viewer-perms {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  /* ------------------------------------------------------------ mensagens */
+  /* mensagens.html (+ messages.js): mesma página dos Comunicados (linha do
+     tempo + filtros, .pp-news-*); aqui só o que é das mensagens: barra com
+     o total e "Nova mensagem", destinatários e canais no cartão e os
+     modais de detalhes e de envio. */
+  .pp-msg-toolbar {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .pp-msg-summary {
+    @apply text-sm text-gray-500;
+  }
+
+  .pp-msg-summary strong {
+    @apply font-semibold text-primary-900;
+  }
+
+  .pp-msg-entry__meta {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .pp-msg-channel {
+    @apply rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700;
+  }
+
+  .pp-msg-entry__to {
+    @apply col-start-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs;
+  }
+
+  .pp-msg-entry__to-label {
+    @apply mr-0.5 font-medium text-gray-500;
+  }
+
+  .pp-msg-to {
+    @apply max-w-60 truncate rounded-full border border-gray-100 bg-white px-2 py-0.5 text-xs font-medium text-gray-700;
+  }
+
+  .pp-msg-to--more {
+    @apply cursor-default;
+    color: var(--pp-theme-accent);
+  }
+
+  /* Ações à direita do cartão: lixeira e "Ver". */
+  .pp-msg-entry__actions {
+    @apply col-start-2 row-span-3 row-start-1 flex items-center gap-2 self-center;
+  }
+
+  /* Modais: detalhes e envio. */
+  .pp-modal.pp-msg-modal {
+    @apply max-w-180;
+    height: fit-content;
+  }
+
+  .pp-msg-modal__body {
+    @apply flex flex-col gap-5;
+  }
+
+  .pp-msg-facts {
+    @apply m-0 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-3;
+  }
+
+  .pp-msg-facts dt {
+    @apply text-xs font-medium text-gray-500;
+  }
+
+  .pp-msg-facts dd {
+    @apply m-0 mt-0.5 flex flex-wrap gap-1.5 text-sm text-gray-700;
+  }
+
+  .pp-msg-facts__wide {
+    @apply sm:col-span-3;
+  }
+
+  .pp-msg-read {
+    @apply flex flex-col gap-2 rounded-xl p-4;
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 7%, var(--pp-palette-white));
+  }
+
+  .pp-msg-read__title {
+    @apply font-red-hat-display text-base font-bold;
+    color: var(--pp-theme-heading);
+  }
+
+  .pp-msg-read__text {
+    @apply m-0 text-sm leading-6 whitespace-pre-line text-gray-700;
+  }
+
+  .pp-msg-note {
+    @apply text-xs text-gray-500;
+  }
+
+  .pp-msg-note[hidden] {
+    @apply hidden;
+  }
+
+  .pp-msg-label {
+    @apply mb-2 p-0 text-xs font-semibold text-primary-900;
+  }
+
+  .pp-msg-recipients {
+    @apply m-0 border-0 p-0;
+  }
+
+  .pp-msg-recipients__fields {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+  }
+
+  .pp-msg-channels {
+    @apply m-0 flex flex-wrap items-center gap-x-6 gap-y-2 border-0 p-0;
+  }
+
+  .pp-msg-channels .pp-msg-label {
+    @apply mb-2 w-full;
+  }
+
+  .pp-msg-modal .pp-field,
+  .pp-msg-modal .pp-field input {
+    @apply w-full;
+  }
+
   /* ---------------------------------------------------- busca de plantões */
   /* escala/busca.html: título, painel de filtros, barra do resultado (resumo
      + ações em massa), lista em tabela e paginação. */
@@ -5681,6 +5929,167 @@
     @apply mx-auto mt-2 w-fit list-disc space-y-1 pl-5 text-left text-sm text-ink;
   }
 
+  /* Configurações › Locais e Setores (configuracoes/locais-e-setores.html).
+     Tabela em dois níveis: a linha do local (seta, nome, endereço) abre os
+     setores logo abaixo, recuados e num fundo levemente tingido. Usa o
+     interruptor, o controle Sim/Não e o modal de confirmação dos Tipos de
+     documentos. */
+  .pp-search-table.pp-places-table {
+    @apply min-w-280;
+  }
+
+  .pp-places-table tr.pp-places-row--off td:not(:first-child) {
+    @apply opacity-55;
+  }
+
+  .pp-places-expand {
+    @apply flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md py-1 text-left focus-visible:outline-2 focus-visible:outline-primary-500;
+  }
+
+  .pp-places-expand__chevron {
+    @apply shrink-0 text-gray-400 transition-transform;
+  }
+
+  .pp-places-expand[aria-expanded="true"] .pp-places-expand__chevron {
+    @apply rotate-90;
+  }
+
+  .pp-places-expand__name {
+    @apply block truncate font-semibold text-ink;
+  }
+
+  .pp-places-expand:hover .pp-places-expand__name {
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-places-expand__meta {
+    @apply block truncate text-xs text-muted;
+  }
+
+  .pp-places-address {
+    @apply text-muted;
+  }
+
+  .pp-places-pin {
+    @apply ml-2 inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2 py-0.5 align-middle text-xs font-medium;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-places-table tr.pp-places-sector td,
+  .pp-places-table tr.pp-places-add-row td {
+    @apply bg-gray-50;
+  }
+
+  .pp-places-sector__name {
+    @apply pl-6;
+  }
+
+  .pp-places-code {
+    @apply inline-block max-w-full truncate rounded-md bg-white px-2 py-0.5 align-middle font-mono text-xs text-ink ring-1 ring-gray-200;
+  }
+
+  .pp-places-switch--locked {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .pp-places-add-sector {
+    @apply ml-6 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-places-table [aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  /* Modal do local */
+  .pp-modal.pp-places-modal {
+    @apply max-w-200;
+  }
+
+  .pp-places-modal__sub {
+    @apply truncate text-xs text-muted;
+  }
+
+  .pp-places-section {
+    @apply min-w-0;
+  }
+
+  .pp-places-section + .pp-places-section {
+    @apply mt-6 border-t border-gray-100 pt-5;
+  }
+
+  .pp-places-section__title {
+    @apply mb-4 text-xs font-semibold tracking-wide text-muted uppercase;
+  }
+
+  .pp-places-grid {
+    @apply grid grid-cols-6 gap-x-3 gap-y-6;
+  }
+
+  .pp-places-grid > .pp-field {
+    @apply w-full min-w-0;
+  }
+
+  .pp-places-grid__xs {
+    @apply col-span-2 sm:col-span-1;
+  }
+
+  .pp-places-grid__s {
+    @apply col-span-3 sm:col-span-2;
+  }
+
+  .pp-places-grid__m {
+    @apply col-span-6 sm:col-span-3;
+  }
+
+  .pp-places-grid__l {
+    @apply col-span-6 sm:col-span-4;
+  }
+
+  .pp-places-grid__full {
+    @apply col-span-6;
+  }
+
+  /* Linhas de 6 colunas: Código 2 + Nome 4 · CEP 2 + Rua 3 + Nº 1 ·
+     Complemento 3 + Bairro 3 · UF 1 + Cidade 2 + Fuso 3 · Anotações. */
+  .pp-places-coords {
+    @apply flex flex-wrap items-end gap-3;
+  }
+
+  .pp-places-coords > .pp-field {
+    @apply w-44;
+  }
+
+  .pp-places-coords a[aria-disabled="true"] {
+    @apply pointer-events-none opacity-50;
+  }
+
+  .pp-shift-notice.pp-places-help {
+    @apply mt-4 items-start gap-2 border-cyan-200 bg-cyan-50 text-xs leading-5 text-primary-800;
+  }
+
+  .pp-places-help p + p,
+  .pp-places-help__steps + p {
+    @apply mt-1;
+  }
+
+  .pp-places-help__steps {
+    @apply mt-1 list-decimal pl-5;
+  }
+
+  /* Modal do setor */
+  .pp-modal.pp-places-sector-modal {
+    @apply max-w-110;
+  }
+
+  .pp-places-sector-body {
+    @apply flex flex-col gap-6 bg-white px-6 pt-7 pb-5;
+  }
+
+  .pp-places-sector-body > .pp-field {
+    @apply w-full;
+  }
+
   .pp-pro-skills {
     @apply flex flex-wrap gap-2;
   }
@@ -6002,7 +6411,7 @@
 
   /* Cabeçalho de grupo: <option disabled data-select-group>. */
   .pp-select-group {
-    @apply border-t border-cyan-200 bg-gray-50/60 px-3.5 pt-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted uppercase first:border-t-0;
+    @apply border-t border-cyan-200 bg-gray-50/60 px-3.5 pt-2.5 pb-1.5 text-xs font-semibold tracking-wide text-muted uppercase first:border-t-0 text-left;
   }
 
   .pp-select-group + .pp-select-option {
@@ -6679,6 +7088,26 @@
   .pp-confirm-modal__title {
     @apply flex items-center gap-4 text-lg font-medium;
     color: var(--pp-theme-accent);
+  }
+
+  /* Confirmação com uma seleção que abre uma lista (ex.: locais e setores
+     dos selecionados): a lista pode passar da borda do modal, então o modal
+     não corta o conteúdo e o cabeçalho e o rodapé fazem os cantos. */
+  .pp-modal.pp-confirm-modal--picker {
+    @apply overflow-visible;
+  }
+
+  .pp-confirm-modal--picker .pp-modal__header {
+    @apply rounded-t-2xl;
+  }
+
+  /* O fundo do "Fechar" no hover acompanha o canto (o modal não corta). */
+  .pp-confirm-modal--picker .pp-modal__close {
+    @apply rounded-tr-2xl;
+  }
+
+  .pp-confirm-modal--picker .pp-modal__footer {
+    @apply rounded-b-2xl;
   }
 
   .pp-confirm-modal__body {

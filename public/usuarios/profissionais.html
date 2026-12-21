@@ -34,11 +34,9 @@
           <form class="pp-search-filters" aria-label="Filtros dos profissionais" data-pro-filters novalidate>
             <div class="pp-search-filters__row">
               <label class="pp-field w-72"><span>Nome, e-mail ou registro</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar profissional" /></label>
-              <div class="relative pp-pro-filter-group">
-                <label for="pro-filter-group" class="pp-select-label">Local, setor ou grupo</label>
-                <select id="pro-filter-group" name="grupo" class="pp-select w-80" data-pro-filter-group>
-                  <option value="">Todos os locais, setores e grupos</option>
-                </select>
+              <div class="relative w-72">
+                <label for="pro-filter-group" class="pp-select-label">Locais, setores e grupos</label>
+                <select id="pro-filter-group" name="grupo" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-pro-filter-group></select>
               </div>
               <div class="relative">
                 <label for="pro-filter-profession" class="pp-select-label">Profissão</label>
@@ -86,7 +84,7 @@
               <div class="pp-search-toolbar__end">
                 <nav class="pp-pagination" aria-label="Páginas da lista" data-pro-pagination></nav>
                 <div class="pp-search-toolbar__actions">
-                  <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-pro-print>
+                  <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-pro-print>
                     <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
                   </button>
                 </div>
@@ -154,7 +152,7 @@
             <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-pro-remove>
               <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover profissional
             </button>
-            <button type="submit" class="pp-btn">
+            <button type="submit" class="pp-btn pp-btn--md py-4.5">
               <pp-icon type="ui" name="circleCheck" class="size-5"></pp-icon><span data-pro-submit>Salvar alterações</span>
             </button>
           </div>
@@ -215,7 +213,7 @@
                 </h3>
                 <div class="pp-shift-box pp-pro-cfm">
                   <div class="pp-pro-cfm__bar">
-                    <button type="button" class="pp-btn" data-pro-cfm-search>
+                    <button type="button" class="pp-btn pp-btn--md py-4.5" data-pro-cfm-search>
                       <pp-icon type="tools" name="search" monochrome="true" class="size-4" aria-hidden="true"></pp-icon><span data-pro-cfm-search-label>Buscar no CFM</span>
                     </button>
                     <p class="pp-pro-cfm__hint" data-pro-cfm-hint></p>
@@ -559,7 +557,7 @@
     </dialog>
 
     <!-- Adicionar a / remover de um grupo (selecionados) -->
-    <dialog id="pro-group-modal" class="pp-modal pp-confirm-modal" aria-labelledby="pro-group-title">
+    <dialog id="pro-group-modal" class="pp-modal pp-confirm-modal pp-confirm-modal--picker" aria-labelledby="pro-group-title">
       <form class="pp-modal__layout" novalidate data-pro-group-form>
         <div class="pp-modal__header">
           <h2 id="pro-group-title" class="pp-confirm-modal__title">
@@ -572,8 +570,8 @@
         <div class="pp-confirm-modal__body">
           <p class="pp-confirm-modal__heading" data-pro-group-heading></p>
           <div class="pp-confirm-modal__field relative mt-4">
-            <label for="pro-group-target" class="pp-select-label">Local, setor ou grupo</label>
-            <select id="pro-group-target" class="pp-select w-full" data-pro-group-target></select>
+            <label for="pro-group-target" class="pp-select-label">Locais, setores e grupos</label>
+            <select id="pro-group-target" multiple data-multi-select data-placeholder="Escolha os locais, setores ou grupos" data-pro-group-target></select>
           </div>
         </div>
         <div class="pp-modal__footer gap-2.5">
@@ -625,6 +623,7 @@
 
     <script src="/app.js"></script>
     <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
     <script src="/shift-data.js"></script>
     <script src="/professionals-data.js"></script>
     <script src="/document-modal.js"></script>

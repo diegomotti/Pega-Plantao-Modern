@@ -61,11 +61,9 @@
                   <option value="vencido">Vencido</option>
                 </select>
               </div>
-              <div class="relative pp-pro-filter-group">
-                <label for="docs-filter-group" class="pp-select-label">Local - setor</label>
-                <select id="docs-filter-group" name="local" class="pp-select w-56" data-docs-group>
-                  <option value="">Todos os locais, setores e grupos</option>
-                </select>
+              <div class="relative w-64">
+                <label for="docs-filter-group" class="pp-select-label">Locais, setores e grupos</label>
+                <select id="docs-filter-group" name="local" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-docs-group></select>
               </div>
               <label class="pp-field w-40">
                 <span>Nome do documento</span>
@@ -155,6 +153,7 @@
 
     <script src="/app.js"></script>
     <script src="/components/date-picker.js"></script>
+    <script src="/components/multi-select.js"></script>
     <script src="/shift-data.js"></script>
     <script src="/professionals-data.js"></script>
     <script src="/document-modal.js"></script>

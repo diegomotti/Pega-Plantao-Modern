@@ -119,9 +119,7 @@ typesSelect.replaceChildren(
 [sectorsSelect, professionalsSelect, typesSelect].forEach((select) => select.dispatchEvent(new Event("change")));
 
 function setDefaultPeriod() {
-  const today = new Date();
-  filtersForm.elements.inicio.value = dateKeyOf(today);
-  filtersForm.elements.fim.value = dateKeyOf(new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()));
+  setLastDays(filtersForm.elements.inicio, filtersForm.elements.fim);
 }
 
 function readFilters() {

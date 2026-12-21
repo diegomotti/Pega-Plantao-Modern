@@ -202,9 +202,7 @@ professionalsSelect.replaceChildren(...ShiftData.professionalNames.map((name) =>
 [sectorsSelect, professionalsSelect].forEach((select) => select.dispatchEvent(new Event("change")));
 
 function setDefaultPeriod() {
-  const today = new Date();
-  filtersForm.elements.inicio.value = dateKeyOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30));
-  filtersForm.elements.fim.value = dateKeyOf(today);
+  setLastDays(filtersForm.elements.inicio, filtersForm.elements.fim);
 }
 
 function readFilters() {

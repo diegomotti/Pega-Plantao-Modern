@@ -13,7 +13,7 @@
    listas de "Anunciar" dos dois modais) e antes do script da página. */
 
 const ShiftData = (() => {
-  const PLACES = [
+  const BASE_PLACES = [
     {
       place: "HMPP - Hospital e Maternidade Pega Plantão",
       sectors: ["Setor Omar Philips", "Setor Pediatria Delicada II", "Setor UTI Neonatal", "Setor Cardiologia"],
@@ -26,6 +26,27 @@ const ShiftData = (() => {
     },
     { place: "Maternidade Sanga Puitã", sectors: ["Centro Obstétrico", "Alojamento Conjunto", "Berçário"], perDay: [0, 2] },
   ];
+  /* Os locais e setores cadastrados em Configurações › Locais e Setores
+     (localStorage "pp-locais", places.js) valem em todas as páginas: só os
+     locais ativados, com os setores ativados. Sem cadastro salvo (ou sem
+     nenhum setor ativo), ficam os locais de exemplo acima. */
+  const PLACES = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("pp-locais"));
+      if (!Array.isArray(saved)) return BASE_PLACES;
+      const list = saved
+        .filter((place) => place.active !== false && place.name)
+        .map((place) => ({
+          place: place.name,
+          sectors: (place.sectors || []).filter((sector) => sector.active !== false && sector.name).map((sector) => sector.name),
+          perDay: BASE_PLACES.find((base) => base.place === place.name)?.perDay || [0, 2],
+        }))
+        .filter((place) => place.sectors.length);
+      return list.length ? list : BASE_PLACES;
+    } catch {
+      return BASE_PLACES;
+    }
+  })();
   const SECTORS = PLACES.flatMap(({ sectors }) => sectors);
   const PROFESSIONALS = [
     ["Alfonso Calzoni", "78901/BA"],
@@ -329,6 +350,8 @@ const ShiftData = (() => {
 
   return {
     places: PLACES.map(({ place, sectors }) => ({ place, sectors: [...sectors] })),
+    /* Os locais de exemplo, sem o cadastro (base da página Locais e Setores). */
+    basePlaces: BASE_PLACES.map(({ place, sectors }) => ({ place, sectors: [...sectors] })),
     sectors: SECTORS,
     professionals: PROFESSIONALS,
     professionalNames: PROFESSIONAL_NAMES,

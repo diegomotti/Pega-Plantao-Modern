@@ -331,6 +331,9 @@
     render();
   });
 
+  /* Começa nos últimos 30 dias. */
+  Object.assign(filters, setLastDays(form.elements.de, form.elements.ate));
+
   window.addEventListener("storage", (event) => {
     if (event.key !== READ_KEY) return;
     read = loadRead();

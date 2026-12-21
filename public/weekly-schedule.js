@@ -11,6 +11,16 @@ const weeklyPlace = document.querySelector("#weekly-place");
 const weeklyPlaceTitle = document.querySelector("#weekly-place-title");
 const weeklyShowCheckinout = document.querySelector("#weekly-show-checkinout");
 
+/* "Local": os locais do cadastro (Configurações › Locais e Setores, via
+   ShiftData.places), no lugar das opções de exemplo do HTML. */
+if (weeklyPlace) {
+  const current = weeklyPlace.value;
+  weeklyPlace.replaceChildren(...ShiftData.places.map(({ place }) => new Option(place, place)));
+  weeklyPlace.value = ShiftData.places.some(({ place }) => place === current) ? current : ShiftData.places[0].place;
+  if (weeklyPlaceTitle) weeklyPlaceTitle.textContent = weeklyPlace.value;
+  if (typeof syncSelects === "function") syncSelects(weeklyPlace.parentElement);
+}
+
 /* Dados compartilhados com a mensal e a busca (shift-data.js): os setores
    são os do local escolhido em "Local" (menu da barra). */
 let sectors = ShiftData.sectorsOf(weeklyPlace?.value) || ShiftData.places[0].sectors;

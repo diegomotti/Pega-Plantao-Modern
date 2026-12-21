@@ -18,7 +18,8 @@
    <optgroup>. Cada <optgroup> com mais de uma opção começa com "Todos os
    setores", que marca ou desmarca as opções daquele grupo (traço quando só
    parte está marcada); data-group-all-label="…" no select troca o texto e
-   data-group-all="false" tira a linha. data-color="…" na <option> mostra
+   data-group-all="false" tira a linha (os dois também valem num <optgroup>,
+   só para ele). data-color="…" na <option> mostra
    a bolinha de cor. O rodapé
    tem "Recolher", que fecha a lista.
    Altura automática: a lista abre para baixo ou, se couber mais, para
@@ -126,15 +127,18 @@
           header.setAttribute("role", "presentation");
           header.textContent = child.label;
           rows.push(header);
-          if (groupAll && options.filter((option) => option instanceof HTMLOptionElement).length > 1) {
+          /* O <optgroup> pode trocar o texto (data-group-all-label) ou tirar
+             a linha (data-group-all="false") só para ele. */
+          const rowLabel = child.dataset.groupAllLabel || groupAllLabel;
+          if (groupAll && child.dataset.groupAll !== "false" && options.filter((option) => option instanceof HTMLOptionElement).length > 1) {
             const row = document.createElement("li");
             row.className = "pp-select-option pp-multi-select__option pp-multi-select__group-all";
             row.id = `${select.id}-group-${groupIndex}`;
             row.dataset.group = String(groupIndex);
             row.tabIndex = -1;
             row.setAttribute("role", "option");
-            row.setAttribute("aria-label", `${groupAllLabel}: ${child.label}`);
-            row.innerHTML = `${checkMarkup()}<span class="truncate">${groupAllLabel}</span>`;
+            row.setAttribute("aria-label", `${rowLabel}: ${child.label}`);
+            row.innerHTML = `${checkMarkup()}<span class="truncate">${rowLabel}</span>`;
             rows.push(row);
           }
         }
