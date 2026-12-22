@@ -1,8 +1,8 @@
 /* Usuários › Profissionais (usuarios/profissionais.html).
 
    Como a tela atual (alpha.pegaplantao.com.br/Profissionais): lista
-   paginada (30 por página) com filtros (nome/e-mail/registro, local-setor-
-   grupo e profissão), seleção e ações em massa "Adicionar a um grupo" /
+   paginada (30 por página) com filtros (nome/e-mail/registro, locais e
+   setores, grupos, profissão e documentos), seleção e ações em massa "Adicionar a um grupo" /
    "Remover de um grupo"; na coluna da direita, os grupos (cinza), locais
    (âmbar) e setores (azul) de cada um.
 
@@ -49,6 +49,7 @@
 
   /* ------------------------------------------------------------- lista */
   const filtersForm = $("[data-pro-filters]");
+  const placeFilter = $("[data-pro-filter-place]");
   const groupFilter = $("[data-pro-filter-group]");
   const professionFilter = $("[data-pro-filter-profession]");
   const documentsFilter = $("[data-pro-filter-documents]");
@@ -60,8 +61,16 @@
   const groupButtons = document.querySelectorAll("[data-pro-group-action]");
   const scrollArea = $("[data-pro-scroll]");
 
-  ProData.fillMembershipMulti(groupFilter);
+  ProData.fillMembershipMulti(placeFilter, { groups: false });
+  ProData.fillGroupsMulti(groupFilter);
   PROFESSIONS.forEach((profession) => professionFilter.append(new Option(profession, profession)));
+  professionFilter.dispatchEvent(new Event("change"));
+
+  /* ?grupo=<chave> (pode repetir) abre a lista já filtrada, como no link da
+     coluna Profissionais de Configurações › Grupos. */
+  const groupsInUrl = new URLSearchParams(location.search).getAll("grupo").map((key) => `g:${key}`);
+  Array.from(groupFilter.options).forEach((option) => (option.selected = groupsInUrl.includes(option.value)));
+  groupFilter.dispatchEvent(new Event("change"));
   syncSelects(filtersForm);
 
   let results = [];
@@ -85,19 +94,26 @@
      os filtros já aplicados, não com o que está no formulário sem filtrar. */
   const readFilters = () => ({
     query: normalize(filtersForm.elements.busca.value.trim()),
-    memberships: ProData.selectedValues(groupFilter),
-    profession: professionFilter.value,
+    places: ProData.selectedValues(placeFilter),
+    groups: ProData.selectedValues(groupFilter),
+    professions: ProData.selectedValues(professionFilter),
     documents: documentsFilter.value,
   });
   let appliedFilters = readFilters();
+  /* Endereço da lista com os grupos filtrados (recarregar mantém o filtro). */
+  function listUrl() {
+    const params = new URLSearchParams(appliedFilters.groups.map((id) => ["grupo", id.slice(2)])).toString();
+    return params ? `${BASE}?${params}` : BASE;
+  }
 
   function applyFilters() {
-    const { query, memberships, profession, documents } = appliedFilters;
+    const { query, places, groups, professions, documents } = appliedFilters;
     results = people.filter(
       (person) =>
         (!query || normalize(`${person.name} ${person.email} ${registerText(person)}`).includes(query)) &&
-        ProData.matchesMemberships(person, memberships) &&
-        (!profession || person.profession === profession) &&
+        ProData.matchesMemberships(person, places) &&
+        ProData.matchesMemberships(person, groups) &&
+        (!professions.length || professions.includes(person.profession)) &&
         matchesDocuments(person, documents)
     );
     page = 1;
@@ -117,7 +133,7 @@
       hidden.length
         ? `<span class="pp-pro-tag pp-pro-tag--more" title="${escape(hidden.map((item) => `${KIND_LABEL[item.kind]}: ${item.label}`).join("\n"))}">+${hidden.length}</span>`
         : ""
-    }${items.length ? "" : '<span class="pp-search-sub">Sem vínculos</span>'}</span>`;
+    }${items.length ? "" : '<span class="pp-content-sub">Sem vínculos</span>'}</span>`;
   }
 
   /* Coluna Documentos: um ícone por situação ativa
@@ -148,24 +164,24 @@
   function rowMarkup(person) {
     const checked = selection.has(person.id);
     return `
-      <tr class="pp-search-row" data-pro-id="${person.id}" aria-selected="${checked}">
-        <td class="pp-search-table__check">
+      <tr class="pp-content-row" data-pro-id="${person.id}" aria-selected="${checked}">
+        <td class="pp-content-table__check">
           <label class="pp-check">
             <input type="checkbox" class="sr-only" data-pro-select="${person.id}" aria-label="Selecionar ${escape(person.name)}" ${checked ? "checked" : ""} />
             <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
           </label>
         </td>
         <td>
-          <span class="pp-search-pro">
-            <span class="pp-search-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
+          <span class="pp-content-pro">
+            <span class="pp-content-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
             <span class="min-w-0">
-              <button type="button" class="pp-search-open pp-pro-open" data-pro-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
-              <span class="pp-search-sub" title="${escape(person.email)}">${escape(person.email)}</span>
+              <button type="button" class="pp-content-open pp-pro-open" data-pro-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
+              <span class="pp-content-sub" title="${escape(person.email)}">${escape(person.email)}</span>
             </span>
           </span>
         </td>
-        <td><span class="pp-search-strong">${escape(person.profession)}</span></td>
-        <td><span class="pp-search-strong">${escape(registerText(person))}</span></td>
+        <td><span class="pp-content-strong">${escape(person.profession)}</span></td>
+        <td><span class="pp-content-strong">${escape(registerText(person))}</span></td>
         <td>${docAlertsMarkup(person)}</td>
         <td>${tagsMarkup(person)}</td>
       </tr>`;
@@ -222,7 +238,7 @@
       ? `Exibindo <strong>${number(start + 1)}–${number(Math.min(start + PAGE_SIZE, results.length))}</strong> de <strong>${number(results.length)}</strong> ${results.length === 1 ? "profissional" : "profissionais"}`
       : "Nenhum profissional encontrado";
     const selected = selection.size
-      ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-search-summary__clear" data-pro-clear-selection>Limpar seleção</button>`
+      ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-content-summary__clear" data-pro-clear-selection>Limpar seleção</button>`
       : "";
     summary.innerHTML = range + selected;
   }
@@ -230,6 +246,7 @@
   filtersForm.addEventListener("submit", (event) => {
     event.preventDefault();
     appliedFilters = readFilters();
+    history.replaceState(null, "", listUrl());
     applyFilters();
   });
 
@@ -414,7 +431,7 @@
     const person = id ? peopleById.get(id) : null;
     if (id && !person) {
       showToast("Profissional não encontrado.", { tone: "error" });
-      history.replaceState(null, "", BASE);
+      history.replaceState(null, "", listUrl());
       return;
     }
     isNew = !person;
@@ -620,7 +637,7 @@
   $("[data-pro-close]").addEventListener("click", closePerson);
   modal.addEventListener("close", () => {
     work = null;
-    if (location.pathname !== BASE) history.pushState(null, "", BASE);
+    if (location.pathname !== BASE) history.pushState(null, "", listUrl());
   });
 
   form.addEventListener("submit", (event) => {
@@ -862,8 +879,8 @@
           <td>${escape(account.holder || "—")}${holderDoc ? `<span class="pp-pro-account-sub">${escape(holderDoc)}</span>` : ""}${account.note ? `<span class="pp-pro-account-sub" title="${escape(account.note)}">${escape(account.note)}</span>` : ""}</td>
           <td>${ted ? `${escape(account.bank)}<span class="pp-pro-account-sub">Ag. ${escape(account.branch)} · Cc. ${escape(account.number)}</span>` : "—"}</td>
           <td class="text-right"><span class="pp-pro-actions pp-pro-actions--icons">
-            ${editButton(account.id)}
             ${removeButton("data-pro-account-remove", account.id, "Remover conta")}
+            ${editButton(account.id)}
             <button type="button" class="pp-pro-icon-btn pp-pro-favorite" data-pro-account-favorite-set="${account.id}" aria-pressed="${account.main}"
               aria-label="${escape(account.main ? `Conta principal: ${accountLabel(account)}` : `Definir como conta principal: ${accountLabel(account)}`)}"
               title="${account.main ? "Conta principal" : "Definir como conta principal"}">${STAR_SVG}</button>
@@ -1156,7 +1173,7 @@
           : docButton("data-pro-doc-send", doc.id, "Enviar", "upload", doc, { end: true });
         return `<tr><td class="text-muted">${escape(doc.category)}</td>
           <td><button type="button" class="pp-pro-doc-link" data-pro-doc-open="${doc.id}">${escape(doc.title)}</button></td>
-          <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-search-tag pp-search-tag--${tone}">${label}</span></span></td>
+          <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-content-tag pp-content-tag--${tone}">${label}</span></span></td>
           <td class="text-right"><span class="pp-pro-actions pp-pro-doc-actions">${actions}</span></td></tr>`;
       })
       .join("");
@@ -1197,7 +1214,7 @@
       const [label, tone] = DOC_STATUS[status];
       const [icon, text] = DOC_STATUS_INFO[status];
       return `<li class="pp-pro-legend-pop__item"><pp-icon type="documents" name="${icon}" aria-hidden="true"></pp-icon>
-        <span class="min-w-0"><span class="pp-search-tag pp-search-tag--${tone}">${label}</span><span class="pp-pro-legend-pop__text">${text}</span></span></li>`;
+        <span class="min-w-0"><span class="pp-content-tag pp-content-tag--${tone}">${label}</span><span class="pp-pro-legend-pop__text">${text}</span></span></li>`;
     })
     .join("");
   function placeDocLegend() {

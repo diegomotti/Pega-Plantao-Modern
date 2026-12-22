@@ -29,46 +29,42 @@
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Locais e Setores">
           <h1 class="sr-only">Locais e Setores</h1>
 
-          <div class="pp-search-toolbar">
-            <div class="pp-search-toolbar__filters">
+          <div class="pp-content-toolbar">
+            <div class="pp-content-toolbar__filters">
               <button type="button" class="pp-btn pp-btn--md" data-places-add>
                 <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar local
               </button>
               <label class="pp-field w-72 pp-document--type-search"><span>Buscar</span><input type="search" autocomplete="off" placeholder="Local, setor, código ou cidade" data-places-search /></label>
             </div>
-            <p id="places-summary" class="pp-search-summary" aria-live="polite" data-places-summary></p>
-            <div class="pp-search-toolbar__end">
+            <p id="places-summary" class="pp-content-summary" aria-live="polite" data-places-summary></p>
+            <div class="pp-content-toolbar__end">
               <button type="button" class="pp-btn pp-btn--md pp-btn--outline pp-btn--secondary" data-places-expand-all>
                 <pp-icon type="ui" name="chevronDown" class="size-4" data-places-expand-all-icon></pp-icon><span data-places-expand-all-label>Abrir todos</span>
               </button>
             </div>
           </div>
 
-          <section class="pp-search-results" aria-labelledby="places-summary">
-            <div class="pp-search-panel scrollbar-slim">
-              <table class="pp-search-table pp-places-table">
+          <section class="pp-content-results" aria-labelledby="places-summary">
+            <div class="pp-content-panel scrollbar-slim">
+              <table class="pp-content-table pp-places-table">
                 <caption class="sr-only">Locais e setores</caption>
                 <colgroup>
                   <col class="w-22" />
                   <col />
-                  <col class="w-76" />
-                  <col class="w-48" />
-                  <col class="w-30" />
+                  <col class="w-120" />
                   <col class="w-32" />
                 </colgroup>
                 <thead>
                   <tr>
                     <th scope="col">Ativado</th>
-                    <th scope="col">Local / setor</th>
-                    <th scope="col">Endereço / código</th>
-                    <th scope="col">Regra de pagamento</th>
-                    <th scope="col">Regra de GFA</th>
+                    <th scope="col">Local</th>
+                    <th scope="col">Endereço</th>
                     <th scope="col" class="text-right">Opções</th>
                   </tr>
                 </thead>
                 <tbody data-places-body></tbody>
               </table>
-              <p class="pp-search-empty" data-places-empty hidden>Nenhum local ou setor encontrado.</p>
+              <p class="pp-content-empty" data-places-empty hidden>Nenhum local ou setor encontrado.</p>
             </div>
           </section>
         </main>
@@ -207,7 +203,7 @@
             <li data-places-delete-hint>Sugerimos apenas <strong>desativar</strong> o local.</li>
           </ul>
         </div>
-        <div class="pp-modal__footer">
+        <div class="pp-modal__footer gap-2.5">
           <button type="submit" value="disable" class="pp-btn pp-btn--md pp-btn--outline" data-places-delete-disable>Desativar</button>
           <button type="submit" value="ok" class="pp-btn pp-btn--md pp-btn--red">Apagar</button>
         </div>

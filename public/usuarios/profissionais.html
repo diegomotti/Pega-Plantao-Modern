@@ -31,23 +31,25 @@
           <h1 class="sr-only">Profissionais</h1>
 
           <!-- Filtros: aplicam ao clicar em Filtrar (ou Enter na busca), como na Busca de plantões. -->
-          <form class="pp-search-filters" aria-label="Filtros dos profissionais" data-pro-filters novalidate>
-            <div class="pp-search-filters__row">
-              <label class="pp-field w-72"><span>Nome, e-mail ou registro</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar profissional" /></label>
-              <div class="relative w-72">
-                <label for="pro-filter-group" class="pp-select-label">Locais, setores e grupos</label>
-                <select id="pro-filter-group" name="grupo" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-pro-filter-group></select>
+          <form class="pp-content-filters" aria-label="Filtros dos profissionais" data-pro-filters novalidate>
+            <div class="pp-content-filters__row">
+              <label class="pp-field max-w-60 min-w-44 flex-1"><span>Nome, e-mail ou registro</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar" /></label>
+              <div class="relative max-w-60 min-w-36 flex-1">
+                <label for="pro-filter-place" class="pp-select-label">Locais e setores</label>
+                <select id="pro-filter-place" name="local" multiple data-multi-select data-pro-filter-place></select>
               </div>
-              <div class="relative">
+              <div class="relative max-w-60 min-w-36 flex-1">
+                <label for="pro-filter-group" class="pp-select-label">Grupos</label>
+                <select id="pro-filter-group" name="grupo" multiple data-multi-select data-pro-filter-group></select>
+              </div>
+              <div class="relative max-w-60 min-w-36 flex-1">
                 <label for="pro-filter-profession" class="pp-select-label">Profissão</label>
-                <select id="pro-filter-profession" name="profissao" class="pp-select w-56" data-pro-filter-profession>
-                  <option value="">Todas as profissões</option>
-                </select>
+                <select id="pro-filter-profession" name="profissao" multiple data-multi-select data-placeholder="Todas" data-pro-filter-profession></select>
               </div>
-              <div class="relative">
+              <div class="relative max-w-60 min-w-36 flex-1">
                 <label for="pro-filter-documents" class="pp-select-label">Documentos</label>
-                <select id="pro-filter-documents" name="documentos" class="pp-select w-56" data-pro-filter-documents>
-                  <option value="">Todas as situações</option>
+                <select id="pro-filter-documents" name="documentos" class="pp-select" data-pro-filter-documents>
+                  <option value="">Todas</option>
                   <option value="pendencias">Com alguma pendência</option>
                   <option value="aguardando">Aguardando análise</option>
                   <option value="vencido">Vencido</option>
@@ -59,7 +61,7 @@
               <button type="submit" class="pp-btn pp-btn--md" data-pro-filter-submit>
                 <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
               </button>
-              <div class="pp-search-filters__actions">
+              <div class="pp-content-filters__actions">
                 <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-add>
                   <pp-icon type="tools" name="plus" class="size-4"></pp-icon>Adicionar profissional
                 </button>
@@ -67,11 +69,11 @@
             </div>
           </form>
 
-          <section class="pp-search-results" aria-labelledby="pro-summary">
+          <section class="pp-content-results" aria-labelledby="pro-summary">
             <!-- À esquerda as ações em massa e o resumo; à direita a paginação e imprimir. -->
-            <div class="pp-search-toolbar">
-              <div class="pp-search-toolbar__lead">
-                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os profissionais selecionados">
+            <div class="pp-content-toolbar">
+              <div class="pp-content-toolbar__lead">
+                <div class="pp-content-toolbar__actions" role="group" aria-label="Ações para os profissionais selecionados">
                   <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-pro-group-action="add" disabled>
                     <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar a um grupo
                   </button>
@@ -79,11 +81,11 @@
                     <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover de um grupo
                   </button>
                 </div>
-                <p id="pro-summary" class="pp-search-summary" aria-live="polite" data-pro-summary></p>
+                <p id="pro-summary" class="pp-content-summary" aria-live="polite" data-pro-summary></p>
               </div>
-              <div class="pp-search-toolbar__end">
+              <div class="pp-content-toolbar__end">
                 <nav class="pp-pagination" aria-label="Páginas da lista" data-pro-pagination></nav>
-                <div class="pp-search-toolbar__actions">
+                <div class="pp-content-toolbar__actions">
                   <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-pro-print>
                     <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
                   </button>
@@ -91,8 +93,8 @@
               </div>
             </div>
 
-            <div class="pp-search-panel scrollbar-slim" data-pro-scroll>
-              <table class="pp-search-table pp-pro-table">
+            <div class="pp-content-panel scrollbar-slim" data-pro-scroll>
+              <table class="pp-content-table pp-pro-table">
                 <caption class="sr-only">Profissionais</caption>
                 <colgroup>
                   <col class="w-13" />
@@ -104,7 +106,7 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col" class="pp-search-table__check">
+                    <th scope="col" class="pp-content-table__check">
                       <label class="pp-check" title="Selecionar os profissionais desta página">
                         <input type="checkbox" class="sr-only" aria-label="Selecionar os profissionais desta página" data-pro-select-page />
                         <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -125,7 +127,7 @@
                 </thead>
                 <tbody data-pro-body></tbody>
               </table>
-              <p class="pp-search-empty" data-pro-empty hidden>Nenhum profissional encontrado com esses filtros.</p>
+              <p class="pp-content-empty" data-pro-empty hidden>Nenhum profissional encontrado com esses filtros.</p>
             </div>
           </section>
         </main>
@@ -139,7 +141,7 @@
       <form class="pp-modal__layout" novalidate data-pro-form>
         <div class="pp-modal__header pp-shift-header">
           <div class="pp-shift-title-group">
-            <span class="pp-search-avatar pp-pro-modal__avatar" aria-hidden="true" data-pro-modal-avatar></span>
+            <span class="pp-content-avatar pp-pro-modal__avatar" aria-hidden="true" data-pro-modal-avatar></span>
             <div class="min-w-0">
               <h2 id="pro-modal-name" class="pp-pro-modal__name" data-pro-modal-name></h2>
               <p class="pp-pro-modal__sub" data-pro-modal-sub></p>

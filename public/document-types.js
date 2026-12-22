@@ -29,7 +29,7 @@
   /* ------------------------------------------------------------- lista */
   function rowMarkup(type) {
     const tipId = `dt-desc-${type.id}`;
-    return `<tr class="pp-search-row${type.active ? "" : " pp-document--type-row--off"}" data-dt-row="${escape(type.id)}">
+    return `<tr class="pp-content-row${type.active ? "" : " pp-document--type-row--off"}" data-dt-row="${escape(type.id)}">
       <td>
         <label class="pp-document--type-switch" title="${type.active ? "Desativar" : "Ativar"}">
           <input type="checkbox" role="switch" class="sr-only" data-dt-active="${escape(type.id)}" ${type.active ? "checked" : ""} aria-label="Ativado: ${escape(type.title)}" />
@@ -51,8 +51,8 @@
         </span>
       </td>
       <td class="text-right"><span class="pp-pro-actions pp-pro-actions--icons">
-        <button type="button" class="pp-pro-icon-btn pp-pro-icon-btn--edit" data-dt-edit="${escape(type.id)}" aria-label="Editar ${escape(type.title)}" title="Editar"><pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon></button>
         <button type="button" class="pp-pro-icon-btn" data-dt-delete="${escape(type.id)}" aria-label="Apagar ${escape(type.title)}" title="Apagar"><pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon></button>
+        <button type="button" class="pp-pro-icon-btn pp-pro-icon-btn--edit" data-dt-edit="${escape(type.id)}" aria-label="Editar ${escape(type.title)}" title="Editar"><pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon></button>
       </span></td>
     </tr>`;
   }

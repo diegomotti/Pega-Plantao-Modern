@@ -116,8 +116,8 @@ const ShiftData = (() => {
   }
 
   /* ----------------------------------------------- lista do "Anunciar"
-     Os modais trazem só alguns locais e setores; aqui entram todos, nos dois
-     modais, agrupados como no app atual (cada local seguido dos seus setores).
+     Os modais trazem só alguns locais e setores; aqui entram todos, e os
+     grupos (Configurações › Grupos) logo depois de "Todos", nos dois modais, agrupados como no app atual (cada local seguido dos seus setores).
      announceValue(label) dá o value do item, usado nos anúncios de exemplo. */
   const announceValues = new Map();
   const announceLabelOf = (item) => item.querySelector("label > span:not(.pp-check):not(.pp-shift-tag)");
@@ -140,6 +140,21 @@ const ShiftData = (() => {
     .map((selector) => document.querySelector(selector))
     .filter(Boolean)
     .forEach((list) => {
+      const everyone = list.querySelector("[data-announce-all]").closest("li");
+      everyone.after(
+        ...ppGroups.list.map(({ key, name }) => {
+          const item = everyone.cloneNode(true);
+          const input = item.querySelector("input");
+          input.removeAttribute("data-announce-all");
+          input.value = slugOf(key);
+          announceLabelOf(item).textContent = name;
+          const tag = document.createElement("span");
+          tag.className = "pp-shift-tag";
+          tag.textContent = "Grupo";
+          item.querySelector("label").append(tag);
+          return item;
+        })
+      );
       PLACES.forEach(({ place, sectors }) => {
         [[place, "local"], ...sectors.map((sector) => [sector, "setor"])].forEach(([label, kind]) => {
           const item = announceItem(list, label, kind);

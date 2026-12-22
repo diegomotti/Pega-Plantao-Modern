@@ -30,23 +30,27 @@
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Coordenadores">
           <h1 class="sr-only">Coordenadores</h1>
 
-          <form class="pp-search-filters" aria-label="Filtros dos coordenadores" data-coord-filters novalidate>
-            <div class="pp-search-filters__row">
-              <label class="pp-field w-72"><span>Nome ou e-mail</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar coordenador" /></label>
-              <div class="relative w-72">
-                <label for="coord-filter-group" class="pp-select-label">Locais, setores e grupos</label>
-                <select id="coord-filter-group" name="grupo" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-coord-filter-group></select>
+          <form class="pp-content-filters" aria-label="Filtros dos coordenadores" data-coord-filters novalidate>
+            <div class="pp-content-filters__row">
+              <label class="pp-field max-w-60 min-w-44 flex-1"><span>Nome ou e-mail</span><input type="search" name="busca" autocomplete="off" placeholder="Pesquisar" /></label>
+              <div class="relative max-w-60 min-w-36 flex-1">
+                <label for="coord-filter-place" class="pp-select-label">Locais e setores</label>
+                <select id="coord-filter-place" name="local" multiple data-multi-select data-coord-filter-place></select>
               </div>
-              <div class="relative">
+              <div class="relative max-w-60 min-w-36 flex-1">
+                <label for="coord-filter-group" class="pp-select-label">Grupos</label>
+                <select id="coord-filter-group" name="grupo" multiple data-multi-select data-coord-filter-group></select>
+              </div>
+              <div class="relative max-w-60 min-w-36 flex-1">
                 <label for="coord-filter-area" class="pp-select-label">Acesso à área</label>
-                <select id="coord-filter-area" name="area" class="pp-select w-56" data-coord-filter-area>
-                  <option value="">Todas as áreas</option>
+                <select id="coord-filter-area" name="area" class="pp-select" data-coord-filter-area>
+                  <option value="">Todas</option>
                 </select>
               </div>
               <button type="submit" class="pp-btn pp-btn--md">
                 <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
               </button>
-              <div class="pp-search-filters__actions">
+              <div class="pp-content-filters__actions">
                 <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-coord-add>
                   <pp-icon type="tools" name="plus" class="size-4"></pp-icon>Adicionar coordenador
                 </button>
@@ -54,10 +58,10 @@
             </div>
           </form>
 
-          <section class="pp-search-results" aria-labelledby="coord-summary">
-            <div class="pp-search-toolbar">
-              <div class="pp-search-toolbar__lead">
-                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os coordenadores selecionados">
+          <section class="pp-content-results" aria-labelledby="coord-summary">
+            <div class="pp-content-toolbar">
+              <div class="pp-content-toolbar__lead">
+                <div class="pp-content-toolbar__actions" role="group" aria-label="Ações para os coordenadores selecionados">
                   <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-coord-group-action="add" disabled>
                     <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Adicionar a um grupo
                   </button>
@@ -65,10 +69,10 @@
                     <pp-icon type="sidebar" name="professionals" tone="solid" color="currentColor" class="size-4"></pp-icon>Remover de um grupo
                   </button>
                 </div>
-                <p id="coord-summary" class="pp-search-summary" aria-live="polite" data-coord-summary></p>
+                <p id="coord-summary" class="pp-content-summary" aria-live="polite" data-coord-summary></p>
               </div>
-              <div class="pp-search-toolbar__end">
-                <div class="pp-search-toolbar__actions">
+              <div class="pp-content-toolbar__end">
+                <div class="pp-content-toolbar__actions">
                   <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-coord-print>
                     <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
                   </button>
@@ -76,8 +80,8 @@
               </div>
             </div>
 
-            <div class="pp-search-panel scrollbar-slim">
-              <table class="pp-search-table pp-pro-table">
+            <div class="pp-content-panel scrollbar-slim">
+              <table class="pp-content-table pp-pro-table">
                 <caption class="sr-only">Coordenadores</caption>
                 <colgroup>
                   <col class="w-13" />
@@ -89,7 +93,7 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col" class="pp-search-table__check">
+                    <th scope="col" class="pp-content-table__check">
                       <label class="pp-check" title="Selecionar todos os coordenadores da lista">
                         <input type="checkbox" class="sr-only" aria-label="Selecionar todos os coordenadores da lista" data-coord-select-all />
                         <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -110,7 +114,7 @@
                 </thead>
                 <tbody data-coord-body></tbody>
               </table>
-              <p class="pp-search-empty" data-coord-empty hidden>Nenhum coordenador encontrado com esses filtros.</p>
+              <p class="pp-content-empty" data-coord-empty hidden>Nenhum coordenador encontrado com esses filtros.</p>
             </div>
           </section>
         </main>
@@ -124,7 +128,7 @@
       <form class="pp-modal__layout" novalidate data-coord-form>
         <div class="pp-modal__header pp-shift-header">
           <div class="pp-shift-title-group">
-            <span class="pp-search-avatar pp-pro-modal__avatar" aria-hidden="true" data-coord-modal-avatar></span>
+            <span class="pp-content-avatar pp-pro-modal__avatar" aria-hidden="true" data-coord-modal-avatar></span>
             <div class="min-w-0">
               <h2 id="coord-modal-name" class="pp-pro-modal__name" data-coord-modal-name></h2>
               <p class="pp-pro-modal__sub" data-coord-modal-sub></p>

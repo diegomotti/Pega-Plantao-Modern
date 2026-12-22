@@ -36,15 +36,15 @@
           <!-- Lista de fechamentos (sem id): filtros (período, nome, status),
                Upload de retorno e a tabela; clicar numa linha abre o fechamento. -->
           <section class="flex flex-col pt-4" aria-labelledby="closure-list-title" data-closure-list hidden>
-            <div class="pp-search-bar">
-              <h1 id="closure-list-title" class="pp-search-title">Fechamentos<span class="pp-tabs__count ml-2" data-closure-list-count></span></h1>
+            <div class="pp-content-bar">
+              <h1 id="closure-list-title" class="pp-content-title">Fechamentos<span class="pp-tabs__count ml-2" data-closure-list-count></span></h1>
               <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-closure-upload>
                 <pp-icon type="tools" name="upload" class="size-5" aria-hidden="true"></pp-icon>Upload de retorno
               </button>
             </div>
 
-            <form class="pp-search-filters" aria-label="Filtros dos fechamentos" data-closure-filters novalidate>
-              <div class="pp-search-filters__row">
+            <form class="pp-content-filters" aria-label="Filtros dos fechamentos" data-closure-filters novalidate>
+              <div class="pp-content-filters__row">
                 <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" /></label>
                 <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-closure-filters] [name='inicio']" /></label>
                 <label class="pp-field w-64"><span>Nome</span><input type="search" name="nome" placeholder="Nome do fechamento" autocomplete="off" /></label>
@@ -59,7 +59,7 @@
                     <option value="erro">Erro no pagamento</option>
                   </select>
                 </div>
-                <div class="pp-search-filters__actions">
+                <div class="pp-content-filters__actions">
                   <button type="submit" class="pp-btn pp-btn--md">
                     <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                   </button>
@@ -67,9 +67,9 @@
               </div>
             </form>
 
-            <p class="pp-search-summary mt-3" aria-live="polite" data-closure-list-summary></p>
+            <p class="pp-content-summary mt-3" aria-live="polite" data-closure-list-summary></p>
             <div class="pp-closure-card">
-              <table class="pp-search-table pp-closure-list">
+              <table class="pp-content-table pp-closure-list">
                 <caption class="sr-only">Fechamentos salvos</caption>
                 <colgroup>
                   <col />
@@ -95,7 +95,7 @@
                 </thead>
                 <tbody data-closure-list-body></tbody>
               </table>
-              <div class="pp-search-empty" data-closure-list-empty hidden>
+              <div class="pp-content-empty" data-closure-list-empty hidden>
                 <p data-closure-list-empty-text>Nenhum fechamento criado ainda.</p>
                 <p data-closure-list-empty-hint>Gere um relatório em <a class="pp-closure-link" href="/painel/relatorios">Painel › Relatórios</a> e use <strong>Criar fechamento</strong>.</p>
               </div>
@@ -114,7 +114,7 @@
                 <div class="min-w-0">
                   <h1 id="closure-title" class="pp-closure-head__title">
                     <span class="truncate" data-closure-name></span>
-                    <span class="pp-search-tag" data-closure-status></span>
+                    <span class="pp-content-tag" data-closure-status></span>
                     <button type="button" class="pp-topbar-icon" aria-label="Renomear fechamento" title="Renomear fechamento" data-closure-rename>
                       <pp-icon type="tools" name="edit" class="size-4.5" aria-hidden="true"></pp-icon>
                     </button>
@@ -148,9 +148,9 @@
 
             <!-- Fechamento: profissionais e valores -->
             <div id="closure-panel-fechamento" role="tabpanel" aria-labelledby="closure-tab-fechamento" class="flex flex-col pt-3" data-closure-panel="fechamento">
-              <div class="pp-search-toolbar">
-                <p class="pp-search-summary" aria-live="polite" data-closure-summary></p>
-                <div class="pp-search-toolbar__actions">
+              <div class="pp-content-toolbar">
+                <p class="pp-content-summary" aria-live="polite" data-closure-summary></p>
+                <div class="pp-content-toolbar__actions">
                   <div class="relative">
                     <label for="closure-payment-type" class="pp-select-label">Tipo de pagamento</label>
                     <select id="closure-payment-type" class="pp-select w-44" data-closure-payment-type>
@@ -166,7 +166,7 @@
               </div>
 
               <div class="pp-closure-card">
-                <table class="pp-search-table pp-closure-table">
+                <table class="pp-content-table pp-closure-table">
                   <caption class="sr-only">Profissionais do fechamento</caption>
                   <colgroup>
                     <col class="w-13" />
@@ -180,7 +180,7 @@
                   </colgroup>
                   <thead>
                     <tr>
-                      <th scope="col" class="pp-search-table__check">
+                      <th scope="col" class="pp-content-table__check">
                         <label class="pp-check" title="Incluir todos na remessa">
                           <input type="checkbox" class="sr-only" aria-label="Incluir todos os profissionais com dados bancários na remessa" data-closure-select-all />
                           <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -208,7 +208,7 @@
             <!-- Remessa: arquivos de pagamento gerados -->
             <div id="closure-panel-remessa" role="tabpanel" aria-labelledby="closure-tab-remessa" class="flex flex-col pt-3" data-closure-panel="remessa" hidden>
               <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
-                <table class="pp-search-table">
+                <table class="pp-content-table">
                   <caption class="sr-only">Arquivos de remessa</caption>
                   <colgroup>
                     <col />
@@ -236,14 +236,14 @@
                   </thead>
                   <tbody data-closure-remessa-body></tbody>
                 </table>
-                <p class="pp-search-empty" data-closure-remessa-empty hidden>Nenhum arquivo de remessa. Use <strong>Nova remessa</strong> para gerar o arquivo de pagamento do banco.</p>
+                <p class="pp-content-empty" data-closure-remessa-empty hidden>Nenhum arquivo de remessa. Use <strong>Nova remessa</strong> para gerar o arquivo de pagamento do banco.</p>
               </div>
             </div>
 
             <!-- Retorno: arquivos do banco enviados -->
             <div id="closure-panel-retorno" role="tabpanel" aria-labelledby="closure-tab-retorno" class="flex flex-col pt-3" data-closure-panel="retorno" hidden>
               <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
-                <table class="pp-search-table">
+                <table class="pp-content-table">
                   <caption class="sr-only">Arquivos de retorno</caption>
                   <colgroup>
                     <col />
@@ -267,13 +267,13 @@
                   </thead>
                   <tbody data-closure-retorno-body></tbody>
                 </table>
-                <p class="pp-search-empty" data-closure-retorno-empty hidden>Nenhum arquivo de retorno. Depois que o banco processar a remessa, use <strong>Upload de retorno</strong> para dar baixa nos pagamentos.</p>
+                <p class="pp-content-empty" data-closure-retorno-empty hidden>Nenhum arquivo de retorno. Depois que o banco processar a remessa, use <strong>Upload de retorno</strong> para dar baixa nos pagamentos.</p>
               </div>
 
               <!-- Lançamentos manuais: quem lançou, quando, como; estornar. -->
               <h2 class="pp-closure-section-title">Lançamentos manuais<span class="pp-tabs__count ml-2" data-closure-manual-count></span></h2>
               <div class="pp-closure-card pp-closure-card--scroll scrollbar-slim">
-                <table class="pp-search-table">
+                <table class="pp-content-table">
                   <caption class="sr-only">Lançamentos manuais</caption>
                   <colgroup>
                     <col />
@@ -299,7 +299,7 @@
                   </thead>
                   <tbody data-closure-manual-body></tbody>
                 </table>
-                <p class="pp-search-empty" data-closure-manual-empty hidden>Nenhum lançamento manual neste fechamento.</p>
+                <p class="pp-content-empty" data-closure-manual-empty hidden>Nenhum lançamento manual neste fechamento.</p>
               </div>
             </div>
           </section>
@@ -451,7 +451,7 @@
           <!-- Conta da empresa: as contas cadastradas no banco escolhido
                (Configurações › Contas Bancárias); escolha uma. -->
           <div class="pp-closure-accounts">
-            <table class="pp-search-table pp-closure-accounts__table">
+            <table class="pp-content-table pp-closure-accounts__table">
               <caption class="sr-only">Contas da empresa no banco escolhido</caption>
               <colgroup>
                 <col class="w-12" />
@@ -473,7 +473,7 @@
               </thead>
               <tbody data-closure-accounts></tbody>
             </table>
-            <p class="pp-search-empty" data-closure-accounts-empty hidden>Nenhuma conta da empresa cadastrada neste banco. Cadastre em Configurações › Contas Bancárias.</p>
+            <p class="pp-content-empty" data-closure-accounts-empty hidden>Nenhuma conta da empresa cadastrada neste banco. Cadastre em Configurações › Contas Bancárias.</p>
           </div>
 
           <div class="pp-closure-notice" data-closure-remessa-notice hidden>

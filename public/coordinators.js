@@ -1,7 +1,7 @@
 /* Usuários › Coordenadores (usuarios/coordenadores.html).
 
    Como a tela atual (alpha.pegaplantao.com.br/Coordenadores), na estrutura
-   da página Profissionais: filtros (nome/e-mail, local-setor-grupo e área),
+   da página Profissionais: filtros (nome/e-mail, locais e setores, grupos e área),
    lista com seleção e ações em massa "Adicionar a um grupo" / "Remover de um
    grupo"; na coluna da direita, os grupos, locais e setores de cada um.
 
@@ -26,8 +26,8 @@
   const STORAGE_KEY = "pp-coordenadores";
   const BASE = "/usuarios/coordenadores";
   const {
-    UFS, GROUPS, escape, normalize, slug, initialsOf, number, hash,
-    PLACES, membershipLabel, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder,
+    UFS, escape, normalize, slug, initialsOf, number, hash,
+    PLACES, membershipLabel, withLiveGroups, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder,
   } = ProData;
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -231,7 +231,7 @@
       const all = profile === "full" || roll(7, 3) === 0;
       (all ? sectors : sectors.slice(0, 1 + roll(9, sectors.length))).forEach((sector) => memberships.add(`s:${sector}`));
     });
-    if (profile !== "financeiro") memberships.add(`g:${GROUPS[2]}`);
+    if (profile !== "financeiro") memberships.add("g:Coringas");
     if (roll(11, 3) === 0) memberships.add("g:Web Check-In");
     return {
       id: `c-${slug(name)}`,
@@ -267,6 +267,7 @@
   function loadPeople() {
     people = [...seeds.map((person) => store.edits[person.id] || person), ...store.added]
       .filter((person) => !store.removed.includes(person.id))
+      .map(withLiveGroups)
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     peopleById = new Map(people.map((person) => [person.id, person]));
   }
@@ -293,6 +294,7 @@
 
   /* -------------------------------------------------------------- lista */
   const filtersForm = $("[data-coord-filters]");
+  const placeFilter = $("[data-coord-filter-place]");
   const groupFilter = $("[data-coord-filter-group]");
   const areaFilter = $("[data-coord-filter-area]");
   const tableBody = $("[data-coord-body]");
@@ -301,7 +303,8 @@
   const selectAll = $("[data-coord-select-all]");
   const groupButtons = document.querySelectorAll("[data-coord-group-action]");
 
-  ProData.fillMembershipMulti(groupFilter);
+  ProData.fillMembershipMulti(placeFilter, { groups: false });
+  ProData.fillGroupsMulti(groupFilter);
   AREAS[0].items.forEach((item) => areaFilter.append(new Option(item.label, item.key)));
   syncSelects(filtersForm);
 
@@ -309,17 +312,19 @@
   const selection = new Set();
   const readFilters = () => ({
     query: normalize(filtersForm.elements.busca.value.trim()),
-    memberships: ProData.selectedValues(groupFilter),
+    places: ProData.selectedValues(placeFilter),
+    groups: ProData.selectedValues(groupFilter),
     area: areaFilter.value,
   });
   let appliedFilters = readFilters();
 
   function applyFilters() {
-    const { query, memberships, area } = appliedFilters;
+    const { query, places, groups, area } = appliedFilters;
     results = people.filter(
       (person) =>
         (!query || normalize(`${person.name} ${person.email}`).includes(query)) &&
-        ProData.matchesMemberships(person, memberships) &&
+        ProData.matchesMemberships(person, places) &&
+        ProData.matchesMemberships(person, groups) &&
         (!area || effective(person, area))
     );
     render();
@@ -358,23 +363,23 @@
   function rowMarkup(person) {
     const checked = selection.has(person.id);
     return `
-      <tr class="pp-search-row" data-coord-id="${person.id}" aria-selected="${checked}">
-        <td class="pp-search-table__check">
+      <tr class="pp-content-row" data-coord-id="${person.id}" aria-selected="${checked}">
+        <td class="pp-content-table__check">
           <label class="pp-check">
             <input type="checkbox" class="sr-only" data-coord-select="${person.id}" aria-label="Selecionar ${escape(person.name)}" ${checked ? "checked" : ""} />
             <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
           </label>
         </td>
         <td>
-          <span class="pp-search-pro">
-            <span class="pp-search-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
+          <span class="pp-content-pro">
+            <span class="pp-content-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
             <span class="min-w-0">
-              <button type="button" class="pp-search-open pp-pro-open" data-coord-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
-              <span class="pp-search-sub" title="${escape(person.email)}">${escape(person.email)}</span>
+              <button type="button" class="pp-content-open pp-pro-open" data-coord-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
+              <span class="pp-content-sub" title="${escape(person.email)}">${escape(person.email)}</span>
             </span>
           </span>
         </td>
-        <td><span class="pp-search-strong">${escape(person.phone1 || "—")}</span></td>
+        <td><span class="pp-content-strong">${escape(person.phone1 || "—")}</span></td>
         <td>${permsMarkup(person)}</td>
         <td>${areasMarkup(person)}</td>
         <td>${tagsMarkup(person)}</td>
@@ -404,7 +409,7 @@
       ? `<strong>${number(results.length)}</strong> ${results.length === 1 ? "coordenador" : "coordenadores"}${results.length !== people.length ? ` de ${number(people.length)}` : ""}`
       : "Nenhum coordenador encontrado";
     const selected = selection.size
-      ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-search-summary__clear" data-coord-clear-selection>Limpar seleção</button>`
+      ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-content-summary__clear" data-coord-clear-selection>Limpar seleção</button>`
       : "";
     summary.innerHTML = range + selected;
   }

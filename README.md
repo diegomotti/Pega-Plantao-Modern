@@ -220,6 +220,16 @@ Semanal, Mensal e Busca usam os mesmos dados de exemplo, de
   e continuam depois de recarregar. Para voltar aos dados originais, rode
   `ShiftData.reset()` no console do navegador.
 
+### Configurações › Grupos (compartilhados)
+
+Os grupos de profissionais (`/configuracoes/grupos`, `groups.js`) ficam em
+`window.ppGroups` (`app.js`, localStorage `pp-grupos`) e valem em Profissionais,
+Coordenadores, Documentos, Mensagens, na aba Anunciar dos plantões e nas
+Preferências. Os vínculos guardam a chave do grupo (`g:<key>`), que não muda ao
+renomear; use `ppGroups.nameOf(key)` (ou `ProData.membershipLabel(id)`) para
+mostrar o nome. `/usuarios/profissionais?grupo=<key>` abre os profissionais já
+filtrados pelo grupo. Para voltar aos de exemplo, apague `pp-grupos` do localStorage.
+
 ### Painel › Carga horária
 
 `public/painel/carga-horaria.html` + `public/payload.js` recriam a tela de
@@ -279,7 +289,7 @@ plantões atual (`/BuscaPlantoes`) com os componentes do projeto:
 
 Padrões novos (sem componente no Lumen): seleção múltipla
 (`components/multi-select.js`, `<select multiple data-multi-select>`), tabela
-de resultado (`.pp-search-table`) e paginação (`.pp-pagination`).
+de resultado (`.pp-content-table`) e paginação (`.pp-pagination`).
 
 ### Escala › Modelo
 

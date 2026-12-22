@@ -388,7 +388,7 @@
   </button>
   <div id="rail-configuracoes" class="pp-sidebar-menu" aria-label="Configurações" hidden>
     <a href="/configuracoes/locais-e-setores" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="places"></pp-icon>Locais e Setores</a>
-    <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Grupos</a>
+    <a href="/configuracoes/grupos" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="professionalsGroup"></pp-icon>Grupos</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="dutyTypes"></pp-icon>Tipos de Plantão</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="dutysituations"></pp-icon>Situações do Plantão</a>
     <a href="#" class="pp-sidebar-menu__item"><pp-icon type="sidebarSettings" name="values"></pp-icon>Valores</a>

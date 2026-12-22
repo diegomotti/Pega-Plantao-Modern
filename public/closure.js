@@ -124,7 +124,7 @@
     if (totals.paid >= totals.toPay - 0.005) return "integral";
     return "parcial";
   }
-  const tag = ({ label, tone }) => `<span class="pp-search-tag pp-search-tag--${tone}">${label}</span>`;
+  const tag = ({ label, tone }) => `<span class="pp-content-tag pp-content-tag--${tone}">${label}</span>`;
   /* Botões de Opções: o mesmo tooltip escuro (aberto à esquerda, para não
      ser cortado pelo cartão da tabela) no lugar do title do navegador. */
   const withTip = (label, button) => `<span class="pp-tooltip pp-tooltip--left">${button}<span class="pp-tooltip__bubble" aria-hidden="true">${label}</span></span>`;
@@ -229,8 +229,8 @@
     return `<div class="pp-closure-preview">
       <div class="pp-closure-preview__bar">
         <div class="min-w-0">
-          <p class="pp-search-strong">Arquivo de ${retorno ? "retorno" : "remessa"} · ${escape(retorno ? retorno.file : remessa.file)}</p>
-          <p class="pp-search-sub">Gerado em ${dateTime(retorno ? retorno.sentAt : remessa.createdAt)} · visualizado em ${viewedAt}</p>
+          <p class="pp-content-strong">Arquivo de ${retorno ? "retorno" : "remessa"} · ${escape(retorno ? retorno.file : remessa.file)}</p>
+          <p class="pp-content-sub">Gerado em ${dateTime(retorno ? retorno.sentAt : remessa.createdAt)} · visualizado em ${viewedAt}</p>
         </div>
         <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir arquivo" title="Imprimir arquivo" data-closure-preview-print>
           <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
@@ -330,11 +330,11 @@
           const totals = totalsOf(item);
           const href = `/financeiro/fechamento/${encodeURIComponent(item.id)}`;
           return `<tr class="pp-closure-list__row" data-closure-href="${href}">
-            <td><a class="pp-search-open" href="${href}">${escape(item.name)}</a><span class="pp-search-sub">${totals.professionals} profissionais · ${totals.shifts.toLocaleString("pt-BR")} plantões</span></td>
+            <td><a class="pp-content-open" href="${href}">${escape(item.name)}</a><span class="pp-content-sub">${totals.professionals} profissionais · ${totals.shifts.toLocaleString("pt-BR")} plantões</span></td>
             <td>${tag(CLOSURE_STATUS[closureStatus(item)])}</td>
             <td class="tabular-nums">${shortDate(item.from)}</td>
             <td class="tabular-nums">${shortDate(item.to)}</td>
-            <td class="text-right tabular-nums"><span class="pp-search-strong">${money(totals.toPay)}</span></td>
+            <td class="text-right tabular-nums"><span class="pp-content-strong">${money(totals.toPay)}</span></td>
             <td class="text-right tabular-nums">${money(totals.paid)}</td>
             <td class="text-right tabular-nums">${percentLabel(totals.paid, totals.toPay)}</td>
             <td class="text-right">
@@ -426,7 +426,7 @@
   function renderHead() {
     nameEl.textContent = closure.name;
     const status = CLOSURE_STATUS[closureStatus(closure)];
-    statusEl.className = `pp-search-tag pp-search-tag--${status.tone}`;
+    statusEl.className = `pp-content-tag pp-content-tag--${status.tone}`;
     statusEl.textContent = status.label;
     document.title = `Financeiro | ${closure.name} | Pega Plantão`;
     metaEl.textContent = `${shortDate(closure.from)} a ${shortDate(closure.to)} · ${HOURS_LABEL[closure.hours] || "Horas previstas"} · Criado em ${dateTime(closure.createdAt)} por ${closure.createdBy}`;
@@ -442,13 +442,11 @@
         const canSelect = payable(person);
         const checked = canSelect && selected.has(person.name);
         const settled = person.toReceive <= 0 || (owed(person) === 0 && !person.error);
-        /* Dados bancários: texto cortado; o tooltip mostra tudo e copia. As
-           duas últimas linhas abrem o tooltip para cima (o cartão corta). */
-        const up = index >= closure.professionals.length - 2 ? " pp-tooltip--up" : "";
+        /* Dados bancários: texto cortado; o tooltip mostra tudo e copia. */
         const bankCell = !person.bank
           ? `<span class="pp-closure-missing">Não cadastrados</span>`
           : account
-            ? `<span class="pp-tooltip pp-tooltip--start pp-closure-bank-tip${up}">
+            ? `<span class="pp-tooltip pp-tooltip--start pp-closure-bank-tip">
                 <button type="button" class="pp-closure-bank" aria-describedby="closure-bank-${index}">${escape(account)}</button>
                 <span class="pp-tooltip__bubble pp-closure-bank-tip__bubble">
                   <span id="closure-bank-${index}">${escape(account)}</span>
@@ -457,7 +455,7 @@
                   </button>
                 </span>
               </span>`
-            : `<span class="pp-search-sub">Sem conta ${paymentType.value === "cnpj" ? "CNPJ" : "CPF"}</span>`;
+            : `<span class="pp-content-sub">Sem conta ${paymentType.value === "cnpj" ? "CNPJ" : "CPF"}</span>`;
         /* Opções: como no sistema atual, some quando já está pago. */
         const options = settled
           ? ""
@@ -468,22 +466,22 @@
               </button>`
             );
         return `<tr class="${alerted.has(person.name) ? "pp-closure-row--alert" : ""}">
-          <td class="pp-search-table__check">
+          <td class="pp-content-table__check">
             <label class="pp-check" title="${canSelect ? "Incluir na remessa" : "Sem conta para pagamento ou nada a receber"}">
               <input type="checkbox" class="sr-only" aria-label="Incluir ${escape(person.name)} na remessa" data-closure-select="${index}" ${checked ? "checked" : ""} ${canSelect ? "" : "disabled"} />
               <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
             </label>
           </td>
           <td>
-            <span class="pp-search-pro">
-              <span class="pp-search-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
-              <span class="min-w-0"><strong class="pp-search-strong" title="${escape(person.name)}">${escape(person.name)}</strong><span class="pp-search-sub">${person.crm ? `CRM ${escape(person.crm)}` : "Sem CRM"}</span></span>
+            <span class="pp-content-pro">
+              <span class="pp-content-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
+              <span class="min-w-0"><strong class="pp-content-strong" title="${escape(person.name)}">${escape(person.name)}</strong><span class="pp-content-sub">${person.crm ? `CRM ${escape(person.crm)}` : "Sem CRM"}</span></span>
             </span>
           </td>
           <td>${bankCell}</td>
           <td class="text-right tabular-nums">${person.shifts}</td>
-          <td class="text-right tabular-nums"><span class="pp-search-strong">${money(person.toReceive)}</span></td>
-          <td class="text-right tabular-nums"><span class="pp-search-strong">${money(person.paid)}</span><span class="pp-search-sub">${(person.manual || []).some((entry) => !entry.reverted) ? `<span class="pp-closure-manual-tag" title="Tem lançamento manual">manual</span>` : ""}${percent(person.paid, person.toReceive)}%</span></td>
+          <td class="text-right tabular-nums"><span class="pp-content-strong">${money(person.toReceive)}</span></td>
+          <td class="text-right tabular-nums"><span class="pp-content-strong">${money(person.paid)}</span><span class="pp-content-sub">${(person.manual || []).some((entry) => !entry.reverted) ? `<span class="pp-closure-manual-tag" title="Tem lançamento manual">manual</span>` : ""}${percent(person.paid, person.toReceive)}%</span></td>
           <td>${tag(personStatus(person))}</td>
           <td class="text-right">${options}</td>
         </tr>`;
@@ -727,13 +725,13 @@
     document.querySelector("[data-closure-manual-body]").innerHTML = list
       .map(
         ({ person, index, entry }) => `<tr class="${entry.reverted ? "pp-closure-row--muted" : ""}">
-          <td><span class="pp-search-strong" title="${escape(person.name)}">${escape(person.name)}</span><span class="pp-search-sub">${person.crm ? `CRM ${escape(person.crm)}` : "Sem CRM"}</span></td>
-          <td class="text-right tabular-nums"><span class="pp-search-strong">${money(entry.amount)}</span></td>
+          <td><span class="pp-content-strong" title="${escape(person.name)}">${escape(person.name)}</span><span class="pp-content-sub">${person.crm ? `CRM ${escape(person.crm)}` : "Sem CRM"}</span></td>
+          <td class="text-right tabular-nums"><span class="pp-content-strong">${money(entry.amount)}</span></td>
           <td class="tabular-nums">${shortDate(entry.date)}</td>
           <td>${METHOD_LABEL[entry.method] || escape(entry.method)}</td>
           <td><span class="block truncate" title="${escape(entry.note)}">${entry.note ? escape(entry.note) : "—"}</span></td>
-          <td><span class="pp-search-strong tabular-nums">${dateTime(entry.at)}</span><span class="pp-search-sub">por ${escape(entry.by)}</span></td>
-          <td>${entry.reverted ? `${tag({ label: "Estornado", tone: "gray" })}<span class="pp-search-sub">${dateTime(entry.revertedAt)}</span>` : tag({ label: "Lançado", tone: "green" })}</td>
+          <td><span class="pp-content-strong tabular-nums">${dateTime(entry.at)}</span><span class="pp-content-sub">por ${escape(entry.by)}</span></td>
+          <td>${entry.reverted ? `${tag({ label: "Estornado", tone: "gray" })}<span class="pp-content-sub">${dateTime(entry.revertedAt)}</span>` : tag({ label: "Lançado", tone: "green" })}</td>
           <td class="text-right">${
             entry.reverted
               ? ""
@@ -841,7 +839,7 @@
     accountsBody.innerHTML = accounts
       .map(
         (item, index) => `<tr>
-          <td class="pp-search-table__check">
+          <td class="pp-content-table__check">
             <label class="pp-check pp-check--radio" title="Usar esta conta">
               <input type="radio" class="sr-only" name="contaEmpresa" value="${index}" aria-label="Usar a conta ${escape(item.account)} da agência ${escape(item.agency)}" ${index === 0 ? "checked" : ""} />
             </label>
@@ -849,7 +847,7 @@
           <td class="tabular-nums">${escape(item.agency)}</td>
           <td class="tabular-nums">${escape(item.account)}</td>
           <td class="tabular-nums">${escape(item.agreement)}</td>
-          <td><span class="pp-search-strong" title="${escape(item.company)}">${escape(item.company)}</span></td>
+          <td><span class="pp-content-strong" title="${escape(item.company)}">${escape(item.company)}</span></td>
           <td class="text-right tabular-nums">${escape(item.cnpj)}</td>
         </tr>`
       )
@@ -965,13 +963,13 @@
       .map((remessa) => {
         const done = remessa.status === "processado";
         const row = `<tr>
-          <td><span class="pp-search-strong" title="${escape(remessa.file)}">${escape(remessa.file)}</span><span class="pp-search-sub">${remessa.items.length} ${remessa.items.length === 1 ? "profissional" : "profissionais"}${remessa.paymentDate ? ` · pagamento em ${shortDate(remessa.paymentDate)}` : ""}</span></td>
-          <td><span class="pp-search-strong tabular-nums">${dateTime(remessa.createdAt)}</span><span class="pp-search-sub">por ${escape(remessa.createdBy)}</span></td>
+          <td><span class="pp-content-strong" title="${escape(remessa.file)}">${escape(remessa.file)}</span><span class="pp-content-sub">${remessa.items.length} ${remessa.items.length === 1 ? "profissional" : "profissionais"}${remessa.paymentDate ? ` · pagamento em ${shortDate(remessa.paymentDate)}` : ""}</span></td>
+          <td><span class="pp-content-strong tabular-nums">${dateTime(remessa.createdAt)}</span><span class="pp-content-sub">por ${escape(remessa.createdBy)}</span></td>
           <td>${escape(remessa.bankLabel || BANK_NAMES[remessa.bank] || remessa.bank)}</td>
-          <td class="tabular-nums"><span class="pp-search-strong">${escape(remessa.agency)}</span><span class="pp-search-sub">Conta ${escape(remessa.account)}</span></td>
+          <td class="tabular-nums"><span class="pp-content-strong">${escape(remessa.agency)}</span><span class="pp-content-sub">Conta ${escape(remessa.account)}</span></td>
           <td>${TYPE_LABEL[remessa.type] || remessa.type}</td>
           <td class="text-right tabular-nums">${remessa.pct}%</td>
-          <td class="text-right tabular-nums"><span class="pp-search-strong">${money(remessa.total)}</span></td>
+          <td class="text-right tabular-nums"><span class="pp-content-strong">${money(remessa.total)}</span></td>
           <td>${tag(done ? { label: "Processado", tone: "green" } : { label: "Novo", tone: "blue" })}</td>
           <td class="text-right whitespace-nowrap">${fileOptions("remessa", remessa.id)}</td>
         </tr>`;
@@ -986,12 +984,12 @@
       .map((retorno) => {
         const remessa = closure.remessas.find((item) => item.id === retorno.remessaId);
         const row = `<tr>
-          <td><span class="pp-search-strong" title="${escape(retorno.file)}">${escape(retorno.file)}</span></td>
-          <td><span class="pp-search-strong tabular-nums">${dateTime(retorno.sentAt)}</span><span class="pp-search-sub">por ${escape(retorno.sentBy)}</span></td>
+          <td><span class="pp-content-strong" title="${escape(retorno.file)}">${escape(retorno.file)}</span></td>
+          <td><span class="pp-content-strong tabular-nums">${dateTime(retorno.sentAt)}</span><span class="pp-content-sub">por ${escape(retorno.sentBy)}</span></td>
           <td>${escape(retorno.remessa)}</td>
           <td class="text-right tabular-nums">${retorno.paidCount ?? retorno.count ?? 0}</td>
           <td class="text-right tabular-nums${retorno.errorCount ? " pp-closure-missing" : ""}">${retorno.errorCount || 0}</td>
-          <td class="text-right tabular-nums"><span class="pp-search-strong">${money(retorno.total)}</span></td>
+          <td class="text-right tabular-nums"><span class="pp-content-strong">${money(retorno.total)}</span></td>
           <td class="text-right whitespace-nowrap">${remessa ? fileOptions("retorno", retorno.id) : ""}</td>
         </tr>`;
         return remessa && openPreview.has(retorno.id) && retorno.items

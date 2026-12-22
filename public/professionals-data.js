@@ -24,7 +24,8 @@
   };
   const councilOf = (profession) => COUNCIL[profession] || "Registro";
   const UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
-  const GROUPS = ["Bloqueio - Pagamentos", "Bloqueio - Plantões", "Coringas", "Inativos", "Intervalo Interjornada", "Web Check-In"];
+  /* Chaves dos grupos em uso (Configurações › Grupos; ppGroups em app.js). */
+  const GROUPS = ppGroups.list.map(({ key }) => key);
   const SKILLS = [
     "ACLS", "ATLS", "PALS", "Ultrassonografia", "Intubação orotraqueal", "Sedação", "Ventilação mecânica",
     "Neonatologia", "Transporte inter-hospitalar", "Faz plantões consecutivos", "Trabalha com sono",
@@ -87,9 +88,11 @@
     return value >>> 0;
   }
 
-  /* Vínculos: "g:<grupo>", "l:<local>", "s:<setor>". */
+  /* Vínculos: "g:<chave do grupo>", "l:<local>", "s:<setor>". */
   const PLACES = ShiftData.places;
-  const membershipLabel = (id) => id.slice(2);
+  const membershipLabel = (id) => (id[0] === "g" ? ppGroups.nameOf(id.slice(2)) : id.slice(2));
+  /* Tira os vínculos com grupos apagados. */
+  const withLiveGroups = (person) => ({ ...person, memberships: (person.memberships || []).filter((id) => id[0] !== "g" || ppGroups.has(id.slice(2))) });
   const membershipKind = (id) => ({ g: "grupo", l: "local", s: "setor" })[id[0]];
   const KIND_LABEL = { grupo: "Grupo", local: "Local", setor: "Setor" };
   const ALL_MEMBERSHIPS = [
@@ -111,9 +114,14 @@
       return group;
     };
     select.replaceChildren(
-      ...(groups ? [optgroup("Grupos", GROUPS.map((group) => new Option(group, `g:${group}`)), "Todos os grupos")] : []),
+      ...(groups ? [optgroup("Grupos", GROUPS.map((group) => new Option(ppGroups.nameOf(group), `g:${group}`)), "Todos os grupos")] : []),
       ...PLACES.map(({ place, sectors }) => optgroup(place, sectors.map((sector) => new Option(sector, `s:${sector}`))))
     );
+    select.dispatchEvent(new Event("change"));
+  }
+  /* Seleção múltipla só com os grupos (valores "g:<chave>"). */
+  function fillGroupsMulti(select) {
+    select.replaceChildren(...ppGroups.list.map(({ key, name }) => new Option(name, `g:${key}`)));
     select.dispatchEvent(new Event("change"));
   }
   const selectedValues = (select) => Array.from(select.selectedOptions, (option) => option.value);
@@ -144,7 +152,7 @@
       else loose += picked.length;
     });
     if (loose) parts.push(`${loose} ${loose === 1 ? "setor" : "setores"}`);
-    ids.filter((id) => id.startsWith("g:")).forEach((id) => parts.push(id.slice(2)));
+    ids.filter((id) => id.startsWith("g:")).forEach((id) => parts.push(membershipLabel(id)));
     return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}` : parts[0] || "";
   }
 
@@ -164,7 +172,7 @@
       const count = 1 + roll(11, Math.min(3, sectors.length));
       for (let index = 0; index < count; index += 1) memberships.add(`s:${sectors[(roll(13, sectors.length) + index) % sectors.length]}`);
     });
-    if (roll(15, 3) === 0) memberships.add(`g:${GROUPS[roll(17, GROUPS.length)]}`);
+    if (roll(15, 3) === 0) memberships.add(`g:${ppGroups.BASE_KEYS[roll(17, ppGroups.BASE_KEYS.length)]}`);
     if (roll(19, 5) === 0) memberships.add("g:Web Check-In");
     const cpf = `${pad2(roll(3, 99))}${roll(5, 9)}.${100 + roll(7, 899)}.${100 + roll(9, 899)}-${pad2(roll(11, 99))}`;
     const year = 1960 + roll(5, 38);
@@ -250,6 +258,7 @@
     const removed = new Set(store.removed);
     people = [...seeds.map((person) => store.edits[person.id] || person), ...store.added]
       .filter((person) => !removed.has(person.id))
+      .map(withLiveGroups)
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     peopleById = new Map(people.map((person) => [person.id, person]));
   }
@@ -392,8 +401,8 @@
   window.ProData = {
     STORAGE_KEY, PROFESSIONS, COUNCIL, councilOf, UFS, GROUPS, SKILLS, DOCUMENTS, DOC_STATUS, DOC_STATUS_INFO, BANKS,
     escape, normalize, slug, initialsOf, pad2, brDate, number, hash,
-    PLACES, membershipLabel, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder, registerText,
-    fillMembershipMulti, selectedValues, matchesMemberships, withMemberships, describeMemberships,
+    PLACES, membershipLabel, withLiveGroups, membershipKind, KIND_LABEL, ALL_MEMBERSHIPS, membershipOrder, registerText,
+    fillMembershipMulti, fillGroupsMulti, selectedValues, matchesMemberships, withMemberships, describeMemberships,
     DOC_VALIDITY, DOC_STATUS_LINE, DOC_REQUIRED, REJECTION_REASONS, ME, pad, isoNow, brDateTime, fileNameFor, normalizeDocument,
     seedProfessional,
     /* Tipos de documentos */

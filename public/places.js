@@ -125,7 +125,7 @@
   function placeRow(place, sectors, open) {
     const id = escape(place.id);
     const inactive = place.sectors.filter((sector) => !sector.active).length;
-    return `<tr class="pp-search-row pp-places-local${place.active ? "" : " pp-places-row--off"}" data-places-row="${id}">
+    return `<tr class="pp-content-row pp-places-local${place.active ? "" : " pp-places-row--off"}" data-places-row="${id}">
       <td>${switchMarkup("l", place, place.name)}</td>
       <td>
         <button type="button" class="pp-places-expand" aria-expanded="${open}" aria-controls="places-sectors-${id}" data-places-toggle="${id}">
@@ -136,33 +136,61 @@
           </span>
         </button>
       </td>
-      <td colspan="3" class="pp-places-address">${escape(addressOf(place) || "Sem endereço")}${place.lat && place.lng ? `<span class="pp-places-pin" title="Com coordenadas: ${escape(place.lat)}, ${escape(place.lng)}"><pp-icon type="services" name="location" tone="solid" color="currentColor" class="size-3.5"></pp-icon>Coordenadas</span>` : ""}</td>
+      <td class="pp-places-address">${escape(addressOf(place) || "Sem endereço")}${place.lat && place.lng ? `<span class="pp-places-pin" title="Com coordenadas: ${escape(place.lat)}, ${escape(place.lng)}"><pp-icon type="services" name="location" tone="solid" color="currentColor" class="size-3.5"></pp-icon>Coordenadas</span>` : ""}</td>
       <td class="text-right"><span class="pp-pro-actions pp-pro-actions--icons">
-        ${iconButton(`data-places-edit="${id}"`, `Editar: ${place.name}`, "tools", "edit", " pp-pro-icon-btn--edit")}
-        ${iconButton(`data-places-add-sector="${id}" ${place.active ? "" : "disabled"}`, `Adicionar setor: ${place.name}`, "tools", "plus")}
         ${iconButton(`data-places-delete="l:${id}"`, `Apagar: ${place.name}`, "tools", "delete")}
+        ${iconButton(`data-places-edit="${id}"`, `Editar: ${place.name}`, "tools", "edit", " pp-pro-icon-btn--edit")}
+        ${iconButton(`data-places-add-sector="${id}" ${place.active ? "" : "disabled"}`, `Adicionar setor: ${place.name}`, "tools", "plus", " pp-pro-icon-btn--edit")}
       </span></td>
     </tr>
-    ${open ? sectors.map((sector) => sectorRow(place, sector)).join("") + addRow(place) : ""}`;
+    ${open ? sectorGroup(place, sectors) : ""}`;
+  }
+
+  // Setores num cartão branco recuado logo abaixo do local: uma tabela
+  // própria, com cabeçalho (código e regras são só do setor). A primeira e a
+  // última coluna descontam o recuo para alinhar com a tabela de locais.
+  function sectorGroup(place, sectors) {
+    const rows = sectors.map((sector) => sectorRow(place, sector)).join("") + addRow(place);
+    return `<tr class="pp-places-group" id="places-sectors-${escape(place.id)}">
+      <td colspan="4"><div class="pp-places-card">
+        <table class="pp-places-subtable">
+          <caption class="sr-only">Setores de ${escape(place.name)}</caption>
+          <colgroup><col class="w-19" /><col /><col /><col class="w-60" /><col class="w-40" /><col class="w-29" /></colgroup>
+          ${
+            sectors.length
+              ? `<thead><tr>
+            <th scope="col">Ativado</th>
+            <th scope="col" class="pp-places-subtable__name">Setor</th>
+            <th scope="col" class="w-60">Código</th>
+            <th scope="col">Regra de pagamento</th>
+            <th scope="col">Regra de GFA</th>
+            <th scope="col" class="text-right">Opções</th>
+          </tr></thead>`
+              : ""
+          }
+          <tbody>${rows || '<tr><td></td><td colspan="5" class="text-muted">Nenhum setor.</td></tr>'}</tbody>
+        </table>
+      </div></td>
+    </tr>`;
   }
 
   function sectorRow(place, sector) {
     const id = escape(sector.id);
     const off = !place.active || !sector.active;
     const tipId = `places-del-tip-${id}`;
-    return `<tr class="pp-search-row pp-places-sector${off ? " pp-places-row--off" : ""}" data-places-sector-row="${id}">
+    return `<tr class="pp-content-row pp-places-sector${off ? " pp-places-row--off" : ""}" data-places-sector-row="${id}">
       <td>${switchMarkup("s", sector, `${sector.name} (${place.name})`, !place.active)}</td>
       <td><button type="button" class="pp-pro-doc-link pp-places-sector__name" data-places-edit-sector="${id}">${escape(sector.name)}</button></td>
       <td>${sector.code ? `<span class="pp-places-code" title="Código de integração">${escape(sector.code)}</span>` : '<span class="text-muted">—</span>'}</td>
       <td>${escape(sector.paymentRule || "Padrão")}</td>
       <td>${sector.gfa ? '<span class="pp-docs-required">Sim</span>' : '<span class="text-muted">Não</span>'}</td>
       <td class="text-right"><span class="pp-pro-actions pp-pro-actions--icons">
-        ${iconButton(`data-places-edit-sector="${id}"`, `Editar: ${sector.name}`, "tools", "edit", " pp-pro-icon-btn--edit")}
         ${
           sector.active
             ? `<span class="pp-tooltip pp-tooltip--end"><button type="button" class="pp-pro-icon-btn" aria-disabled="true" aria-label="Apagar: ${escape(sector.name)}" aria-describedby="${tipId}" data-places-delete-blocked><pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon></button><span role="tooltip" id="${tipId}" class="pp-tooltip__bubble">Só é possível apagar um setor desativado</span></span>`
             : iconButton(`data-places-delete="s:${id}"`, `Apagar: ${sector.name}`, "tools", "delete")
         }
+        ${iconButton(`data-places-edit-sector="${id}"`, `Editar: ${sector.name}`, "tools", "edit", " pp-pro-icon-btn--edit")}
       </span></td>
     </tr>`;
   }

@@ -10,9 +10,9 @@
    - Trocas, passagens e candidaturas aguardando aprovação: ainda não têm
      tela; são de exemplo (determinísticas por plantão).
 
-   Gráficos em SVG feito aqui (sem biblioteca). Cores das séries validadas
-   (skill dataviz): primary-500 / tertiary-600 / red-600; com legenda, rótulos
-   e tabela de dados, porque o âmbar fica abaixo de 3:1 no branco. */
+   Gráficos em SVG feito aqui (sem biblioteca). Azul (cor do tema) = plantão
+   com profissional; cinza = furo (o que falta preencher). Com legenda, balão
+   e tabela de dados, porque o cinza fica abaixo de 3:1 no branco. */
 
 (() => {
   const $ = (selector) => document.querySelector(selector);
@@ -139,6 +139,7 @@
     const end = addDays(todayKey, days - 1);
     const upcoming = ShiftData.range(todayKey, end, sectors);
     const furos = upcoming.filter((shift) => !shift.name);
+    const previous = ShiftData.range(addDays(todayKey, -days), addDays(todayKey, -1), sectors);
     const covers = upcoming.filter((shift) => shift.name && shift.situation === "Trocado");
     const announced = upcoming.filter((shift) => shift.form?.announce?.length);
 
@@ -165,6 +166,7 @@
       days,
       end,
       upcoming,
+      previous,
       furos,
       covers,
       announced,
@@ -186,26 +188,60 @@
     const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
     $("[data-dash-greeting]").textContent = `${greeting}, ${COORDINATOR}`;
     const date = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
-    $("[data-dash-date]").textContent = `${date.charAt(0).toUpperCase()}${date.slice(1)} · resumo da escala e do que precisa da sua atenção.`;
+    $("[data-dash-date]").textContent = `${date.charAt(0).toUpperCase()}${date.slice(1)}`;
+  }
+
+  /* Números de um período (o escolhido e o anterior, do mesmo tamanho). */
+  function totals(shifts) {
+    const filled = shifts.filter((shift) => shift.name).length;
+    return {
+      total: shifts.length,
+      filled,
+      furos: shifts.length - filled,
+      coverage: shifts.length ? (filled / shifts.length) * 100 : 100,
+      hours: shifts.reduce((sum, shift) => sum + hoursOf(shift), 0),
+      value: shifts.reduce((sum, shift) => sum + (shift.value || 0), 0),
+    };
+  }
+  const oneDecimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+  const TREND_PATH = {
+    up: "M2 11.5 6 7.5l2.5 2.5L14 4.5M10 4.5h4v4",
+    down: "M2 4.5l4 4L8.5 6l5.5 5.5M10 11.5h4v-4",
+    flat: "M2 8h12",
+  };
+  /* Variação sobre o período anterior. good: "up"/"down" diz qual sentido é
+     bom (verde; o outro, vermelho); sem good, a cor é neutra. */
+  function trendMarkup(current, before, { good = "", points = false, days }) {
+    if (!points && !before) return "";
+    const change = points ? current - before : ((current - before) / before) * 100;
+    const rounded = Math.round(change * 10) / 10;
+    const way = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
+    const tone = !good || way === "flat" ? "neutral" : way === good ? "good" : "bad";
+    const text = `${oneDecimal.format(Math.abs(rounded))}${points ? " p.p." : "%"}`;
+    const spoken = way === "flat" ? "Igual aos" : `${way === "up" ? "Subiu" : "Caiu"} ${text} em relação aos`;
+    return `<span class="pp-dash-trend pp-dash-trend--${tone}" title="${spoken} ${days} dias anteriores"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${TREND_PATH[way]}"/></svg><span aria-hidden="true">${text}</span><span class="sr-only">${spoken} ${days} dias anteriores.</span></span>`;
   }
 
   function renderKpis(data) {
-    const total = data.upcoming.length;
-    const filled = total - data.furos.length;
-    const coverage = total ? Math.round((filled / total) * 100) : 100;
-    const hours = data.upcoming.reduce((sum, shift) => sum + hoursOf(shift), 0);
-    const value = data.upcoming.reduce((sum, shift) => sum + (shift.value || 0), 0);
+    const now_ = totals(data.upcoming);
+    const before = totals(data.previous);
+    const { days } = data;
+    const announced = data.furos.filter((shift) => shift.form?.announce?.length).length;
     const items = [
-      ["Plantões no período", number.format(total), `${shortDate(todayKey)} a ${shortDate(data.end)}`, ""],
-      ["Escala preenchida", `${coverage}%`, `${plural(filled, "plantão", "plantões")} com profissional`, coverage < 85 ? "warn" : "ok"],
-      ["Furos", number.format(data.furos.length), `${plural(data.furos.filter((s) => s.form?.announce?.length).length, "anunciado", "anunciados")}`, data.furos.length ? "bad" : "ok"],
-      ["Horas escaladas", number.format(Math.round(hours)), `${plural(data.covers.length, "cobertura", "coberturas")} por troca`, ""],
-      ["Valor previsto", money.format(value), "Soma dos plantões do período", ""],
+      { label: "Plantões", icon: ["sidebar", "workscale"], value: number.format(now_.total), trend: trendMarkup(now_.total, before.total, { days }), note: `${shortDate(todayKey)} a ${shortDate(data.end)}` },
+      { label: "Escala preenchida", icon: ["services", "checkinDone"], value: `${Math.round(now_.coverage)}%`, trend: trendMarkup(now_.coverage, before.coverage, { good: "up", points: true, days }), note: `${number.format(now_.filled)} plantões` },
+      { label: "Furos", icon: ["sidebarandtopbar", "pendenciesOrAlerts"], value: number.format(now_.furos), trend: trendMarkup(now_.furos, before.furos, { good: "down", days }), note: plural(announced, "anunciado", "anunciados") },
+      { label: "Horas escaladas", icon: ["sidebarDashboard", "hours"], value: number.format(Math.round(now_.hours)), trend: trendMarkup(now_.hours, before.hours, { days }), note: plural(data.covers.length, "cobertura", "coberturas") },
+      { label: "Valor previsto", icon: ["sidebarDashboard", "finance"], value: money.format(now_.value), trend: trendMarkup(now_.value, before.value, { days }), note: "no período" },
     ];
     $("[data-dash-kpis]").innerHTML = items
       .map(
-        ([label, value_, note, tone]) =>
-          `<div class="pp-report-kpi pp-dash-kpi${tone ? ` pp-dash-kpi--${tone}` : ""}"><dt>${label}</dt><dd>${value_}</dd><span>${escape(note)}</span></div>`
+        ({ label, icon, value, trend, note }) => `<div class="pp-dash-kpi">
+          <dt>${label}</dt>
+          <dd class="pp-dash-kpi__value">${value}</dd>
+          <dd class="pp-dash-kpi__foot">${trend}<span>${escape(note)}</span></dd>
+          <span class="pp-dash-icon" aria-hidden="true"><pp-icon type="${icon[0]}" name="${icon[1]}" tone="solid" color="currentColor" class="size-5"></pp-icon></span>
+        </div>`
       )
       .join("");
   }
@@ -293,22 +329,67 @@
     $("[data-dash-actions]").innerHTML = actions
       .map((action) => {
         const [label, tone] = LEVEL[action.severity];
-        return `<li class="pp-dash-action pp-dash-action--${tone}">
-          <span class="pp-dash-action__icon" aria-hidden="true"><pp-icon type="${action.icon[0]}" name="${action.icon[1]}" class="size-6"></pp-icon></span>
-          <span class="pp-dash-action__count">${number.format(action.count)}</span>
-          <span class="pp-dash-action__text">
-            <strong>${escape(action.title)}</strong>
-            <span>${escape(action.detail)}</span>
-          </span>
-          <span class="pp-search-tag pp-search-tag--${tone}">${label}</span>
-          <a class="pp-btn pp-btn--md ${action.severity ? "" : "pp-btn--secondary "}pp-btn--outline pp-dash-action__cta" href="${action.href}">${escape(action.cta)}</a>
-        </li>`;
+        return `<tr>
+          <td><span class="pp-dash-action">
+            <span class="pp-dash-icon" aria-hidden="true"><pp-icon type="${action.icon[0]}" name="${action.icon[1]}" tone="solid" color="currentColor" class="size-5"></pp-icon></span>
+            <span class="pp-dash-action__text"><strong>${escape(action.title)}</strong><span>${escape(action.detail)}</span></span>
+          </span></td>
+          <td class="pp-dash-actions__count">${number.format(action.count)}</td>
+          <td><span class="pp-dash-status pp-dash-status--${tone}">${label}</span></td>
+          <td class="pp-dash-actions__cta"><a class="pp-dash-card__link" href="${action.href}">${escape(action.cta)}<pp-icon type="ui" name="chevronRight" stroke-width="2.2" class="size-3.5"></pp-icon></a></td>
+        </tr>`;
       })
       .join("");
   }
 
+  /* Semana: 7 dias por vez dentro do período. O dia escolhido (clicar de
+     novo desmarca) filtra a lista de furos. */
+  let pickedDay = "";
+  let weekPage = 0;
+  function renderWeek(data) {
+    const lastPage = Math.ceil(data.days / 7) - 1;
+    weekPage = Math.min(Math.max(weekPage, 0), lastPage);
+    if (pickedDay > data.end) pickedDay = "";
+    const keys = Array.from({ length: 7 }, (_, index) => addDays(todayKey, weekPage * 7 + index));
+    const month = (key, options) => new Intl.DateTimeFormat("pt-BR", options).format(dateFromKey(key));
+    const first = month(keys[0], { month: "long" });
+    const last = month(keys[6], { month: "long" });
+    const title = first === last ? `${first} de ${keys[0].slice(0, 4)}` : `${first} – ${last}`;
+    $("[data-dash-week-title]").textContent = title.charAt(0).toUpperCase() + title.slice(1);
+    $('[data-dash-week-move="-1"]').disabled = weekPage === 0;
+    $('[data-dash-week-move="1"]').disabled = weekPage === lastPage;
+    $("[data-dash-week]").innerHTML = keys
+      .map((key) => {
+        const date = dateFromKey(key);
+        const furos = data.furos.filter((shift) => shift.key === key).length;
+        const label = `${WEEKDAY[date.getDay()]}, ${shortDate(key)}${key === todayKey ? " (hoje)" : ""}: ${furos ? plural(furos, "furo", "furos") : "nenhum furo"}`;
+        return `<button type="button" class="pp-dash-day${key === todayKey ? " pp-dash-day--today" : ""}" data-dash-day="${key}" aria-pressed="${key === pickedDay}" aria-label="${label}" title="${label}" ${key > data.end ? "disabled" : ""}>
+          <span>${WEEKDAY[date.getDay()]}</span><strong>${date.getDate()}</strong><i${furos ? ' class="pp-dash-day__dot"' : ""}></i>
+        </button>`;
+      })
+      .join("");
+  }
+  $("[data-dash-week]").addEventListener("click", (event) => {
+    const key = event.target.closest?.("[data-dash-day]")?.dataset.dashDay;
+    if (!key) return;
+    pickedDay = pickedDay === key ? "" : key;
+    renderWeek(lastData);
+    renderFuros(lastData);
+    $(`[data-dash-day="${key}"]`).focus();
+  });
+  document.querySelectorAll("[data-dash-week-move]").forEach((button) =>
+    button.addEventListener("click", () => {
+      weekPage += Number(button.dataset.dashWeekMove);
+      renderWeek(lastData);
+    })
+  );
+
   function renderFuros(data) {
-    const list = data.furos.slice(0, 7);
+    const furos = pickedDay ? data.furos.filter((shift) => shift.key === pickedDay) : data.furos;
+    const list = furos.slice(0, 5);
+    const rest = furos.length - list.length;
+    const dayText = pickedDay && `${WEEKDAY[dateFromKey(pickedDay).getDay()].toLowerCase()}, ${shortDate(pickedDay)}`;
+    $("[data-dash-furos-title]").textContent = pickedDay ? `Furos de ${dayText}` : "Próximos furos";
     $("[data-dash-furos]").innerHTML = list.length
       ? list
           .map((shift) => {
@@ -321,19 +402,18 @@
                   <strong>${escape(shortSector(shift.sector))}</strong>
                   <span>${shift.start} às ${shift.end} · ${escape(shift.type || "Plantão")}</span>
                 </span>
-                <span class="pp-search-tag pp-search-tag--${announced ? "blue" : "red"}">${announced ? "Anunciado" : "Sem anúncio"}</span>
+                <span class="pp-dash-status pp-dash-status--${announced ? "blue" : "red"}">${announced ? "Anunciado" : "Sem anúncio"}</span>
               </a>
             </li>`;
           })
           .join("") +
-        (data.furos.length > list.length
-          ? `<li class="pp-dash-list__more">E mais ${plural(data.furos.length - list.length, "furo", "furos")} até ${shortDate(data.end)}.</li>`
-          : "")
-      : '<li class="pp-dash-empty">Nenhum furo no período.</li>';
+        (rest ? `<li class="pp-dash-list__more">E mais ${plural(rest, "furo", "furos")} ${pickedDay ? "nesse dia" : `até ${shortDate(data.end)}`}.</li>` : "")
+      : `<li class="pp-dash-empty">${pickedDay ? "Nenhum furo nesse dia." : "Nenhum furo no período."}</li>`;
   }
 
-  /* Gráfico: plantões por dia, barras empilhadas (de baixo para cima:
-     preenchido, cobertura, furo), com 2px de espaço entre os segmentos. */
+  /* Gráfico: plantões por dia. A barra cinza é o total do dia e a azul, na
+     frente, os preenchidos: o cinza que sobra em cima são os furos. O SVG é
+     desenhado no tamanho do cartão, para o texto não esticar. */
   function renderDays(data) {
     const days = Array.from({ length: data.days }, (_, index) => addDays(todayKey, index));
     const rows = days.map((key) => {
@@ -345,13 +425,14 @@
     const max = Math.max(4, ...rows.map((row) => row.total));
     const step = max <= 8 ? 2 : max <= 20 ? 5 : 10;
     const top = Math.ceil(max / step) * step;
-    const W = 720;
-    const H = 220;
-    const left = 28;
-    const bottom = 34;
+    const host = $("[data-dash-days]");
+    const W = Math.max(280, host.clientWidth);
+    const H = Math.max(200, host.clientHeight);
+    const left = 30;
+    const bottom = 40;
     const plotH = H - bottom - 8;
     const slot = (W - left) / rows.length;
-    const bar = Math.min(28, slot * 0.6);
+    const bar = Math.min(24, slot * 0.6);
     const y = (value) => 8 + plotH - (value / top) * plotH;
     const grid = Array.from({ length: top / step + 1 }, (_, index) => index * step)
       .map(
@@ -359,43 +440,29 @@
           `<line x1="${left}" x2="${W}" y1="${y(value)}" y2="${y(value)}" class="pp-dash-gridline${value ? "" : " pp-dash-gridline--base"}"/><text x="${left - 6}" y="${y(value) + 3}" class="pp-dash-axis" text-anchor="end">${value}</text>`
       )
       .join("");
-    const labelEvery = rows.length > 16 ? 3 : 1;
+    const labelEvery = Math.ceil(26 / slot);
     const bars = rows
       .map((row, index) => {
         const x = left + slot * index + (slot - bar) / 2;
-        let base = row.total;
-        const segments = [
-          ["furo", row.furo],
-          ["cover", row.cover],
-          ["filled", row.filled],
-        ]
-          .filter(([, value]) => value > 0)
-          .map(([kind, value], position) => {
-            const yTop = y(base);
-            const height = Math.max(1, y(base - value) - yTop - (position === 0 ? 0 : 0));
-            base -= value;
-            const gap = base > 0 ? 2 : 0;
-            const radius = position === 0 ? 4 : 0;
-            return `<path class="pp-dash-bar pp-dash-bar--${kind}" d="${roundedTop(x, yTop, bar, Math.max(1, height - gap), radius)}"/>`;
-          })
-          .join("");
+        const column = (kind, value) =>
+          value ? `<path class="pp-dash-bar pp-dash-bar--${kind}" d="${roundedTop(x, y(value), bar, y(0) - y(value), 6)}"/>` : "";
+        const segments = column("furo", row.furo ? row.total : 0) + column("filled", row.filled + row.cover);
         const date = dateFromKey(row.key);
-        const label = index % labelEvery === 0 ? `<text x="${x + bar / 2}" y="${H - 18}" class="pp-dash-axis" text-anchor="middle">${date.getDate()}</text><text x="${x + bar / 2}" y="${H - 6}" class="pp-dash-axis pp-dash-axis--small" text-anchor="middle">${WEEKDAY[date.getDay()]}</text>` : "";
+        const label = index % labelEvery === 0 ? `<text x="${x + bar / 2}" y="${H - 20}" class="pp-dash-axis" text-anchor="middle">${date.getDate()}</text><text x="${x + bar / 2}" y="${H - 6}" class="pp-dash-axis pp-dash-axis--small" text-anchor="middle">${WEEKDAY[date.getDay()]}</text>` : "";
         const hit = `<rect class="pp-dash-hit" x="${left + slot * index}" y="8" width="${slot}" height="${plotH}" tabindex="0" data-tip-day="${index}" aria-label="${dayAria(row)}"/>`;
         return `<g>${segments}${label}${hit}</g>`;
       })
       .join("");
-    const host = $("[data-dash-days]");
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plantões por dia nos próximos ${data.days} dias">${grid}${bars}</svg>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Plantões por dia nos próximos ${data.days} dias">${grid}${bars}</svg>`;
     host.tipRows = rows;
     $("[data-dash-days-table]").innerHTML = table(
-      ["Dia", "Preenchido", "Cobertura", "Furo", "Total"],
-      rows.map((row) => [`${WEEKDAY[dateFromKey(row.key).getDay()]} ${shortDate(row.key)}`, row.filled, row.cover, row.furo, row.total])
+      ["Dia", "Preenchido", "Por troca", "Furo", "Total"],
+      rows.map((row) => [`${WEEKDAY[dateFromKey(row.key).getDay()]} ${shortDate(row.key)}`, row.filled + row.cover, row.cover, row.furo, row.total])
     );
   }
 
   const dayAria = (row) =>
-    `${WEEKDAY[dateFromKey(row.key).getDay()]} ${shortDate(row.key)}: ${row.total} plantões, ${row.filled} preenchidos, ${row.cover} coberturas, ${row.furo} furos`;
+    `${WEEKDAY[dateFromKey(row.key).getDay()]} ${shortDate(row.key)}: ${row.total} plantões, ${row.filled + row.cover} preenchidos (${row.cover} por troca), ${row.furo} furos`;
 
   /* Retângulo com os cantos de cima arredondados (ponta da barra). */
   function roundedTop(x, y, width, height, radius) {
@@ -409,48 +476,48 @@
       .join("")}</tbody></table>`;
   }
 
-  /* Check-in: barras horizontais (status) com número e porcentagem. */
+  /* Check-in: uma barra dividida por situação e a lista com os números. */
   function renderCheckin(data) {
     const { done, late, missing } = data.checkin;
     const total = done + late + missing;
     const rows = [
-      ["No horário", done, "good"],
-      ["Com atraso", late, "warn"],
-      ["Sem registro", missing, "bad"],
+      ["No horário", done, "green"],
+      ["Com atraso", late, "yellow"],
+      ["Sem registro", missing, "red"],
     ];
     const percent = (value) => (total ? Math.round((value / total) * 100) : 0);
     $("[data-dash-checkin]").innerHTML = `
-      <p class="pp-dash-big"><strong>${percent(done)}%</strong> dos ${plural(total, "plantão", "plantões")} com check-in no horário</p>
-      <ul class="pp-dash-hbars">
-        ${rows
-          .map(
-            ([label, value, tone]) => `<li>
-              <span class="pp-dash-hbars__label">${label}</span>
-              <span class="pp-dash-hbars__track"><span class="pp-dash-hbars__fill pp-dash-hbars__fill--${tone}" style="width:${percent(value)}%"></span></span>
-              <span class="pp-dash-hbars__value">${number.format(value)} <small>(${percent(value)}%)</small></span>
-            </li>`
-          )
-          .join("")}
-      </ul>
-      <a href="/escala/justificativas-de-horario" class="pp-dash-card__link mt-3 inline-block">Ver justificativas de horário</a>`;
+      <p class="pp-dash-big"><strong>${percent(done)}%</strong> no horário, de ${plural(total, "plantão", "plantões")}</p>
+      <div class="pp-dash-split" aria-hidden="true">${rows
+        .filter(([, value]) => value)
+        .map(([, value, tone]) => `<span class="pp-dash-split__part pp-dash-split__part--${tone}" style="flex-grow:${value}"></span>`)
+        .join("")}</div>
+      <ul class="pp-dash-stats">${rows
+        .map(
+          ([label, value, tone]) =>
+            `<li><span class="pp-dash-status pp-dash-status--${tone}">${label}</span><span><strong>${number.format(value)}</strong> <small>${percent(value)}%</small></span></li>`
+        )
+        .join("")}</ul>`;
   }
 
-  /* Furos por setor: barras horizontais, uma série (furo), maiores primeiro. */
+  /* Setores com mais furos: a barra mostra quanto da escala do setor está
+     preenchida (azul); o cinza que sobra são os furos. */
   function renderSectors(data) {
     const counts = data.sectors
       .map((sector) => ({ sector, furos: data.furos.filter((shift) => shift.sector === sector).length, total: data.upcoming.filter((shift) => shift.sector === sector).length }))
       .sort((a, b) => b.furos - a.furos || a.sector.localeCompare(b.sector, "pt-BR"));
-    const max = Math.max(1, ...counts.map((row) => row.furos));
-    $("[data-dash-sectors]").innerHTML = `<ul class="pp-dash-hbars pp-dash-hbars--sectors">${counts
-      .slice(0, 8)
-      .map(
-        (row) => `<li title="${escape(row.sector)}: ${row.furos} de ${row.total} plantões sem profissional">
-          <span class="pp-dash-hbars__label">${escape(shortSector(row.sector))}</span>
-          <span class="pp-dash-hbars__track"><span class="pp-dash-hbars__fill pp-dash-hbars__fill--furo" style="width:${(row.furos / max) * 100}%"></span></span>
-          <span class="pp-dash-hbars__value">${number.format(row.furos)} <small>de ${number.format(row.total)}</small></span>
+    const worst = counts.filter((row) => row.furos).slice(0, 5);
+    $("[data-dash-sectors]").innerHTML = worst.length
+      ? `<ul class="pp-dash-sectors">${worst
+          .map(
+            (row) => `<li>
+          <span class="pp-dash-sectors__label" title="${escape(row.sector)}">${escape(shortSector(row.sector))}</span>
+          <span class="pp-dash-sectors__value"><strong>${plural(row.furos, "furo", "furos")}</strong> de ${number.format(row.total)}</span>
+          <span class="pp-dash-sectors__track" aria-hidden="true"><span style="width:${((row.total - row.furos) / row.total) * 100}%"></span></span>
         </li>`
-      )
-      .join("")}</ul>`;
+          )
+          .join("")}</ul>`
+      : '<p class="pp-dash-empty">Nenhum furo no período.</p>';
     $("[data-dash-sectors-table]").innerHTML = table(
       ["Setor", "Furos", "Plantões"],
       counts.map((row) => [escape(row.sector), row.furos, row.total])
@@ -460,13 +527,15 @@
   function renderClosures(data) {
     const summary = data.closures;
     $("[data-dash-closures]").innerHTML = summary.total
-      ? `<dl class="pp-dash-stats">
-          <div><dt>Fechamentos</dt><dd>${number.format(summary.total)}</dd></div>
-          <div><dt>Com pagamentos em aberto</dt><dd>${number.format(summary.open)}</dd></div>
-          <div class="${summary.waiting ? "pp-dash-stats--warn" : ""}"><dt>Remessas aguardando retorno</dt><dd>${number.format(summary.waiting)}</dd></div>
-          <div class="${summary.errors ? "pp-dash-stats--bad" : ""}"><dt>Erros no pagamento</dt><dd>${number.format(summary.errors)}</dd></div>
-          <div class="${summary.noBank ? "pp-dash-stats--bad" : ""}"><dt>Sem dados bancários</dt><dd>${number.format(summary.noBank)}</dd></div>
-        </dl>`
+      ? `<ul class="pp-dash-stats">${[
+          ["Fechamentos", summary.total, "gray"],
+          ["Com pagamentos em aberto", summary.open, summary.open ? "blue" : "gray"],
+          ["Remessas aguardando retorno", summary.waiting, summary.waiting ? "yellow" : "gray"],
+          ["Erros no pagamento", summary.errors, summary.errors ? "red" : "gray"],
+          ["Sem dados bancários", summary.noBank, summary.noBank ? "red" : "gray"],
+        ]
+          .map(([label, value, tone]) => `<li><span class="pp-dash-status pp-dash-status--${tone}">${label}</span><strong>${number.format(value)}</strong></li>`)
+          .join("")}</ul>`
       : `<p class="pp-dash-empty">Nenhum fechamento ainda. Crie um em <a class="pp-dash-card__link" href="/painel/relatorios">Relatórios</a> › Criar fechamento.</p>`;
   }
 
@@ -476,8 +545,8 @@
     if (!row) return;
     const date = dateFromKey(row.key);
     tip.innerHTML = `<strong>${WEEKDAY[date.getDay()]}, ${shortDate(row.key)}</strong>
-      <span><i class="pp-dash-swatch pp-dash-swatch--filled"></i>Preenchido <b>${row.filled}</b></span>
-      <span><i class="pp-dash-swatch pp-dash-swatch--cover"></i>Cobertura <b>${row.cover}</b></span>
+      <span><i class="pp-dash-swatch pp-dash-swatch--filled"></i>Preenchido <b>${row.filled + row.cover}</b></span>
+      ${row.cover ? `<span class="pp-dash-tip__sub">por troca <b>${row.cover}</b></span>` : ""}
       <span><i class="pp-dash-swatch pp-dash-swatch--furo"></i>Furo <b>${row.furo}</b></span>
       <span class="pp-dash-tip__total">Total <b>${row.total}</b></span>`;
     tip.hidden = false;
@@ -485,11 +554,11 @@
     const box = tip.getBoundingClientRect();
     tip.style.left = `${Math.min(window.innerWidth - box.width - 8, Math.max(8, rect.left + rect.width / 2 - box.width / 2))}px`;
     tip.style.top = `${Math.max(8, rect.top - box.height - 8)}px`;
-    target.closest("g")?.classList.add("pp-dash-day--hover");
+    target.closest("g")?.classList.add("pp-dash-column--hover");
   }
   function hideTip() {
     tip.hidden = true;
-    document.querySelectorAll(".pp-dash-day--hover").forEach((group) => group.classList.remove("pp-dash-day--hover"));
+    document.querySelectorAll(".pp-dash-column--hover").forEach((group) => group.classList.remove("pp-dash-column--hover"));
   }
   const daysHost = $("[data-dash-days]");
   daysHost.addEventListener("pointerover", (event) => {
@@ -504,10 +573,13 @@
   daysHost.addEventListener("focusout", hideTip);
   $("main").addEventListener("scroll", hideTip, { passive: true });
 
+  let lastData = null;
   function render() {
     const data = collect();
+    lastData = data;
     renderKpis(data);
     renderActions(data);
+    renderWeek(data);
     renderFuros(data);
     renderDays(data);
     renderCheckin(data);
@@ -545,4 +617,13 @@
 
   renderHeader();
   render();
+  /* O gráfico acompanha o tamanho do cartão. */
+  let drawnSize = "";
+  new ResizeObserver(() => {
+    const size = `${daysHost.clientWidth}x${daysHost.clientHeight}`;
+    if (size === drawnSize) return;
+    drawnSize = size;
+    hideTip();
+    renderDays(lastData);
+  }).observe(daysHost);
 })();

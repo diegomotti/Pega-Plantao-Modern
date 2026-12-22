@@ -30,16 +30,16 @@
           <h1 class="sr-only">Tipos de documentos</h1>
 
           <!-- Barra da página (ações e busca), fora do resultado. -->
-          <div class="pp-search-toolbar">
-            <div class="pp-search-toolbar__filters">
+          <div class="pp-content-toolbar">
+            <div class="pp-content-toolbar__filters">
               <button type="button" class="pp-btn pp-btn--md" data-dt-add>
                 <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar tipo
               </button>
               <label class="pp-field w-64 pp-document--type-search"><span>Buscar tipo</span><input type="search" autocomplete="off" placeholder="Título ou classificação" data-dt-search /></label>
             </div>
-            <p id="dt-summary" class="pp-search-summary" aria-live="polite" data-dt-summary></p>
+            <p id="dt-summary" class="pp-content-summary" aria-live="polite" data-dt-summary></p>
             <!-- Novidade: à direita da barra, como aviso curto. -->
-            <div class="pp-search-toolbar__end">
+            <div class="pp-content-toolbar__end">
               <div class="pp-shift-notice pp-document--type-news pp-document--type-news--toolbar" role="note">
                 <pp-icon type="tools" name="info" class="size-5 shrink-0" aria-hidden="true"></pp-icon>
                 <p><strong>Novidade:</strong> documentos inteligentes com variáveis dinâmicas. <a href="#" class="pp-document--type-link">Saiba como funciona</a></p>
@@ -47,9 +47,9 @@
             </div>
           </div>
 
-          <section class="pp-search-results" aria-labelledby="dt-summary">
-            <div class="pp-search-panel scrollbar-slim" data-dt-scroll>
-              <table class="pp-search-table pp-document--type-table">
+          <section class="pp-content-results" aria-labelledby="dt-summary">
+            <div class="pp-content-panel scrollbar-slim" data-dt-scroll>
+              <table class="pp-content-table pp-document--type-table">
                 <caption class="sr-only">Tipos de documentos</caption>
                 <colgroup>
                   <col class="w-24" />
@@ -68,7 +68,7 @@
                     <th scope="col">Título</th>
                     <th scope="col">Validade</th>
                     <th scope="col">Obrigatório</th>
-                    <th scope="col">Envio pelo profissional</th>
+                    <th scope="col">Envio pelo prof.</th>
                     <th scope="col">Classificação</th>
                     <th scope="col">Modelo</th>
                     <th scope="col" class="text-center">Descrição</th>
@@ -77,7 +77,7 @@
                 </thead>
                 <tbody data-dt-body></tbody>
               </table>
-              <p class="pp-search-empty" data-dt-empty hidden>Nenhum tipo de documento encontrado.</p>
+              <p class="pp-content-empty" data-dt-empty hidden>Nenhum tipo de documento encontrado.</p>
             </div>
           </section>
         </main>
@@ -232,7 +232,7 @@
             <li>Sugerimos apenas <strong>desativar</strong> o tipo.</li>
           </ul>
         </div>
-        <div class="pp-modal__footer">
+        <div class="pp-modal__footer gap-2.5">
           <button type="submit" value="disable" class="pp-btn pp-btn--md pp-btn--outline" data-dt-delete-disable>Desativar</button>
           <button type="submit" value="ok" class="pp-btn pp-btn--md pp-btn--red">Apagar</button>
         </div>

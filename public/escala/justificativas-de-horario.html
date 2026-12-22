@@ -28,13 +28,13 @@
              filtros em cima, lista paginada com seleção e ações em massa.
              Clicar numa linha abre a justificativa. -->
         <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Justificativas de horário">
-          <!-- <div class="pp-search-bar">
-            <h1 class="pp-search-title">Justificativas de horário</h1>
+          <!-- <div class="pp-content-bar">
+            <h1 class="pp-content-title">Justificativas de horário</h1>
           </div> -->
 
           <!-- Filtros: período (data do plantão), setores, profissionais e situação. -->
-          <form class="pp-search-filters" aria-label="Filtros das justificativas" data-justify-filters novalidate>
-            <div class="pp-search-filters__row">
+          <form class="pp-content-filters" aria-label="Filtros das justificativas" data-justify-filters novalidate>
+            <div class="pp-content-filters__row">
               <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
               <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[name='inicio']" required /></label>
               <div class="relative w-60">
@@ -54,7 +54,7 @@
                   <option value="recusado">Recusado</option>
                 </select>
               </div>
-              <div class="pp-search-filters__actions">
+              <div class="pp-content-filters__actions">
                 <button type="submit" class="pp-btn pp-btn--md">
                   <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                 </button>
@@ -63,11 +63,11 @@
           </form>
 
           <!-- Resultado: só a lista rola. -->
-          <section class="pp-search-results" aria-labelledby="justify-summary">
+          <section class="pp-content-results" aria-labelledby="justify-summary">
             <!-- À esquerda o resumo e as ações em massa; à direita a paginação e imprimir. -->
-            <div class="pp-search-toolbar">
-              <div class="pp-search-toolbar__lead">
-                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para as justificativas selecionadas">
+            <div class="pp-content-toolbar">
+              <div class="pp-content-toolbar__lead">
+                <div class="pp-content-toolbar__actions" role="group" aria-label="Ações para as justificativas selecionadas">
                   <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline" data-justify-action="recusado" disabled>
                     <pp-icon type="appbar" name="recuse" tone="solid" color="currentColor" class="size-4"></pp-icon>Recusar
                   </button>
@@ -75,11 +75,11 @@
                     <pp-icon type="ui" name="circleCheck" color="currentColor" class="size-4"></pp-icon>Aprovar
                   </button>
                 </div>
-                <p id="justify-summary" class="pp-search-summary" aria-live="polite" data-justify-summary></p>
+                <p id="justify-summary" class="pp-content-summary" aria-live="polite" data-justify-summary></p>
               </div>
-              <div class="pp-search-toolbar__end">
+              <div class="pp-content-toolbar__end">
                 <nav class="pp-pagination" aria-label="Páginas do resultado" data-justify-pagination></nav>
-                <div class="pp-search-toolbar__actions">
+                <div class="pp-content-toolbar__actions">
                   <button type="button" class="pp-btn pp-btn--secondary pp-btn--outline pp-btn--icon" aria-label="Imprimir lista" title="Imprimir lista" data-justify-print>
                     <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
                   </button>
@@ -87,8 +87,8 @@
               </div>
             </div>
 
-            <div class="pp-search-panel scrollbar-slim" data-justify-scroll>
-              <table class="pp-search-table">
+            <div class="pp-content-panel scrollbar-slim" data-justify-scroll>
+              <table class="pp-content-table">
                 <caption class="sr-only">Justificativas de horário encontradas</caption>
                 <colgroup>
                   <col class="w-13" />
@@ -100,7 +100,7 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col" class="pp-search-table__check">
+                    <th scope="col" class="pp-content-table__check">
                       <label class="pp-check" title="Selecionar as justificativas pendentes desta página">
                         <input type="checkbox" class="sr-only" aria-label="Selecionar as justificativas pendentes desta página" data-justify-select-page />
                         <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -115,7 +115,7 @@
                 </thead>
                 <tbody data-justify-body></tbody>
               </table>
-              <p class="pp-search-empty" data-justify-empty hidden>Nenhuma justificativa encontrada com esses filtros.</p>
+              <p class="pp-content-empty" data-justify-empty hidden>Nenhuma justificativa encontrada com esses filtros.</p>
             </div>
           </section>
         </main>
@@ -147,7 +147,7 @@
             <div class="min-w-0">
               <h2 id="justify-modal-title" class="pp-justify-modal__title">
                 <span class="truncate" data-justify-title></span>
-                <span class="pp-search-tag" data-justify-status></span>
+                <span class="pp-content-tag" data-justify-status></span>
               </h2>
               <p class="pp-justify-modal__meta" data-justify-requested></p>
             </div>

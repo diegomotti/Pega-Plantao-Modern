@@ -1602,9 +1602,57 @@ function readStoredPreferences() {
 const checkbox = document.querySelector('input[name="notificarAnuncio"]');
 const limitSelect = document.querySelector('select[name="limiteCandidatura"]');
 
-/* Listas de grupos dos alertas (dados de exemplo). Cada opção é um checkbox
-   com data-multi: o formulário salva um array com os valores marcados. */
-const EXAMPLE_GROUPS = ["Coringas", "Médicos plantonistas", "Enfermagem", "Residentes", "Fisioterapia", "Web Check-In"];
+/* Grupos de profissionais (Configurações › Grupos, groups.js), usados em
+   todas as páginas. Ficam no localStorage "pp-grupos"; sem cadastro salvo,
+   valem os da tela atual. Os vínculos guardam a chave ("g:<key>"), que não
+   muda: renomear um grupo aparece em todo lugar. O apagado sai das listas,
+   mas continua guardado (deleted) para dar nome às mensagens já enviadas. */
+window.ppGroups = (() => {
+  const STORAGE_KEY = "pp-grupos";
+  const BASE_KEYS = ["Bloqueio - Pagamentos", "Bloqueio - Plantões", "Coringas", "Inativos", "Intervalo Interjornada", "Web Check-In"];
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved)) return saved.filter((group) => group && group.key && group.name);
+    } catch {
+      /* sem localStorage: usa os de exemplo */
+    }
+    return BASE_KEYS.map((key) => ({ key, name: key }));
+  }
+  let all = load();
+  return {
+    STORAGE_KEY,
+    BASE_KEYS,
+    /* Grupos em uso, em ordem alfabética. */
+    get list() {
+      return all.filter((group) => !group.deleted).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    },
+    nameOf: (key) => all.find((group) => group.key === key)?.name || key,
+    has: (key) => all.some((group) => group.key === key && !group.deleted),
+    add(name) {
+      const key = `gr-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      this.save([...all, { key, name }]);
+      return key;
+    },
+    update(key, changes) {
+      this.save(all.map((group) => (group.key === key ? { ...group, ...changes } : group)));
+    },
+    save(groups) {
+      all = groups;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      } catch {
+        /* vale até recarregar */
+      }
+    },
+    reload() {
+      all = load();
+    },
+  };
+})();
+
+/* Listas de grupos dos alertas. Cada opção é um checkbox com data-multi: o
+   formulário salva um array com os valores marcados. */
 const slugify = (value) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -1614,7 +1662,13 @@ document.querySelectorAll("[data-group-list]").forEach((list) => {
     <span class="pp-check"><input type="checkbox" class="sr-only" name="${name}" value="${value}" data-multi ${all ? "data-group-all" : ""} /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
     <span>${label}</span>
   </label>`;
-  list.insertAdjacentHTML("beforeend", option("todos", "Todos os profissionais", true) + EXAMPLE_GROUPS.map((group) => option(slugify(group), group)).join(""));
+  list.insertAdjacentHTML("beforeend", option("todos", "Todos os profissionais", true) + window.ppGroups.list.map(({ key, name: label }) => option(slugify(key), label.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`))).join(""));
+});
+/* Grupo que pode alterar plantões bloqueados ou já pagos. */
+document.querySelectorAll("select[data-group-select]").forEach((select) => {
+  select.replaceChildren(
+    ...window.ppGroups.list.map(({ key, name }) => new Option(name, slugify(key), key === select.dataset.groupSelect, key === select.dataset.groupSelect))
+  );
 });
 
 function syncGroupList(list) {
@@ -1755,71 +1809,88 @@ document.addEventListener(
   "keydown",
   (event) => {
     if (event.key !== "Escape") return;
-    const open = Array.from(document.querySelectorAll(".pp-tooltip")).find(
-      (tooltip) => !tooltip.hasAttribute("data-tooltip-dismissed") && (tooltip.matches(":hover") || tooltip.matches(":has(:focus-visible)"))
-    );
-    if (!open) return;
+    const open = document.querySelectorAll(".pp-tooltip__bubble:popover-open");
+    if (!open.length) return;
     event.preventDefault();
     event.stopPropagation();
-    open.setAttribute("data-tooltip-dismissed", "");
+    open.forEach((bubble) => bubble.hidePopover());
   },
   true
 );
-["pointerleave", "focusout"].forEach((type) => {
-  document.addEventListener(
-    type,
-    (event) => {
-      const tooltip = event.target instanceof Element ? event.target.closest(".pp-tooltip") : null;
-      if (tooltip && (type === "focusout" || event.target === tooltip)) tooltip.removeAttribute("data-tooltip-dismissed");
-    },
-    true
-  );
-});
 
-/* Balões dentro de modais: o corpo do modal rola e corta o que passa da
-   borda (o balão escondido criava rolagem horizontal e, aberto, ficava
-   cortado). Ali o balão é fixo na tela (CSS: dialog .pp-tooltip__bubble) e
-   é posicionado aqui, junto do ícone, ao passar o mouse ou focar: abaixo,
-   ou acima se não couber; sempre dentro do modal (que corta o que passa
-   da sua borda) e da janela. Funciona com o zoom do
-   tamanho do texto (divide pela escala real do balão). */
-function placeDialogTooltip(tooltip) {
+/* O balão abre como popover, na camada do topo do navegador: cabeçalhos com
+   blur, campos, tabelas com rolagem e modais não o cobrem nem o cortam (um
+   z-index só vale dentro do elemento pai que cria a própria camada).
+   A posição é calculada aqui, junto do ícone, ao passar o mouse ou focar:
+   abaixo, ou acima se não couber (--left: ao lado), sempre dentro da janela.
+   Funciona com o zoom do tamanho do texto (divide pela escala do balão). */
+function placeTooltip(tooltip) {
   const bubble = tooltip.querySelector(".pp-tooltip__bubble");
   if (!bubble) return;
+  if (!bubble.matches(":popover-open")) {
+    bubble.popover = "manual";
+    bubble.showPopover();
+  }
   const trigger = tooltip.querySelector("button, a, [tabindex]") || tooltip;
-  bubble.style.setProperty("--pp-tip-left", "0px");
-  bubble.style.setProperty("--pp-tip-top", "0px");
-  const origin = bubble.getBoundingClientRect();
-  const scale = origin.width / bubble.offsetWidth || 1;
-  const width = origin.width;
-  const height = origin.height;
+  /* Mede onde o balão está, sem movê-lo: se ele saísse de baixo do mouse,
+     mesmo por um instante, fecharia. */
+  const rect = bubble.getBoundingClientRect();
+  const { width, height } = rect;
+  const scale = width / bubble.offsetWidth || 1;
+  const current = (name) => (parseFloat(bubble.style.getPropertyValue(name)) || 0) * scale;
+  const origin = { left: rect.left - current("--pp-tip-left"), top: rect.top - current("--pp-tip-top") };
   const anchor = trigger.getBoundingClientRect();
   const margin = 8;
-  const box = tooltip.closest("dialog").getBoundingClientRect();
-  const minX = Math.max(box.left, 0) + margin;
-  const maxX = Math.min(box.right, window.innerWidth) - margin;
-  const minY = Math.max(box.top, 0) + margin;
-  const maxY = Math.min(box.bottom, window.innerHeight) - margin;
-  let left = tooltip.classList.contains("pp-tooltip--start")
-    ? anchor.left - 4
-    : tooltip.classList.contains("pp-tooltip--end")
-      ? anchor.right + 4 - width
-      : anchor.left + anchor.width / 2 - width / 2;
-  left = Math.max(Math.min(left, maxX - width), minX);
-  const above = anchor.bottom + 8 + height > maxY && anchor.top - 8 - height >= minY;
-  const top = above ? anchor.top - 8 - height : anchor.bottom + 8;
-  bubble.toggleAttribute("data-above", above);
+  const clamp = (value, size, max) => Math.max(Math.min(value, max - margin - size), margin);
+  const has = (modifier) => tooltip.classList.contains(`pp-tooltip--${modifier}`);
+  let side = "below";
+  let left;
+  let top;
+  if (has("left")) {
+    side = "left";
+    left = anchor.left - 10 - width;
+    top = anchor.top + anchor.height / 2 - height / 2;
+  } else {
+    left = has("start") ? anchor.left - 4 : has("end") ? anchor.right + 4 - width : anchor.left + anchor.width / 2 - width / 2;
+    left = clamp(left, width, window.innerWidth);
+    if (anchor.bottom + 8 + height > window.innerHeight - margin && anchor.top - 8 - height >= margin) side = "above";
+    top = side === "above" ? anchor.top - 8 - height : anchor.bottom + 8;
+  }
+  bubble.dataset.side = side;
   bubble.style.setProperty("--pp-tip-left", `${(left - origin.left) / scale}px`);
   bubble.style.setProperty("--pp-tip-top", `${(top - origin.top) / scale}px`);
   const arrow = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 12), width - 12);
   bubble.style.setProperty("--pp-tip-arrow", `${arrow / scale}px`);
 }
+const tooltipOf = (event) => (event.target instanceof Element ? event.target.closest(".pp-tooltip") : null);
+/* Mouse, ou foco pelo teclado (um clique não prende o balão aberto). */
 ["pointerover", "focusin"].forEach((type) => {
   document.addEventListener(type, (event) => {
-    const tooltip = event.target instanceof Element ? event.target.closest("dialog .pp-tooltip") : null;
-    if (tooltip) placeDialogTooltip(tooltip);
+    const tooltip = tooltipOf(event);
+    if (!tooltip || tooltip.contains(event.relatedTarget)) return;
+    if (type === "focusin" && !event.target.matches(":focus-visible")) return;
+    placeTooltip(tooltip);
   });
 });
+/* Fecha sem mouse nem foco. O :hover do balão é conferido à parte: na camada
+   do topo ele não conta como :hover do elemento pai. */
+["pointerout", "focusout"].forEach((type) => {
+  document.addEventListener(type, (event) => {
+    const tooltip = tooltipOf(event);
+    if (!tooltip || tooltip.contains(event.relatedTarget)) return;
+    requestAnimationFrame(() => {
+      const bubble = tooltip.querySelector(".pp-tooltip__bubble:popover-open");
+      if (!bubble || bubble.matches(":hover") || tooltip.matches(":hover, :has(:focus-visible)")) return;
+      bubble.hidePopover();
+    });
+  });
+});
+/* Com a página ou o modal rolando, o balão aberto acompanha o ícone. */
+document.addEventListener(
+  "scroll",
+  () => document.querySelectorAll(".pp-tooltip:has(> .pp-tooltip__bubble:popover-open)").forEach(placeTooltip),
+  true
+);
 
 /* ---------------------------------------------------------------- select */
 /* O <select> nativo continua guardando o valor (form + localStorage); a lista

@@ -447,16 +447,6 @@ const SHIFT_MODAL_HTML = String.raw`<!-- Confirmação ao salvar um plantão mar
               <ul class="pp-shift-announce-list scrollbar-slim" id="shift-announce-list">
                 <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="todos" data-announce-all class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
                     <span>Todos os profissionais</span></label></li>
-                <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="bloqueio-pagamentos" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                    <span>Bloqueio - Pagamentos</span><span class="pp-shift-tag">Grupo</span></label></li>
-                <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="bloqueio-plantoes" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                    <span>Bloqueio - Plantões</span><span class="pp-shift-tag">Grupo</span></label></li>
-                <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="coringas" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                    <span>Coringas</span><span class="pp-shift-tag">Grupo</span></label></li>
-                <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="intervalo-interjornada" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                    <span>Intervalo Interjornada</span><span class="pp-shift-tag">Grupo</span></label></li>
-                <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="web-check-in" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
-                    <span>Web Check-In</span><span class="pp-shift-tag">Grupo</span></label></li>
                 <li><label><span class="pp-check"><input type="checkbox" name="announce-groups" value="hmpp" class="sr-only" /><pp-icon type="ui" name="check" stroke-width="3"></pp-icon></span>
                     <span>HMPP - Hospital e Maternidade Pega Plantão</span><span
                       class="pp-shift-tag pp-shift-tag--local">Local</span></label></li>

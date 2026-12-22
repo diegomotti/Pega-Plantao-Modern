@@ -1045,17 +1045,17 @@ function renderFiles() {
       const requested = new Date(file.requestedAt);
       const ready = file.status === "pronto";
       return `<tr>
-        <td><span class="pp-search-strong">Financeiro unificado</span><span class="pp-search-sub">${escape(file.summary)}</span></td>
+        <td><span class="pp-content-strong">Financeiro unificado</span><span class="pp-content-sub">${escape(file.summary)}</span></td>
         <td>CSV (Excel)</td>
         <td class="tabular-nums">${shortDate(file.options.from)} a ${shortDate(file.options.to)}</td>
         <td class="tabular-nums">${requested.toLocaleDateString("pt-BR")} às ${pad2(requested.getHours())}:${pad2(requested.getMinutes())}</td>
-        <td><span class="pp-search-tag pp-search-tag--${ready ? "green" : "yellow"}">${ready ? "Disponível" : "Gerando…"}</span></td>
+        <td><span class="pp-content-tag pp-content-tag--${ready ? "green" : "yellow"}">${ready ? "Disponível" : "Gerando…"}</span></td>
         <td class="text-right whitespace-nowrap">
-          <button type="button" class="pp-btn pp-btn--md pp-btn--outline px-3" data-file-download="${file.id}" ${ready ? "" : "disabled"}>
-            <pp-icon type="tools" name="download" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>Baixar
-          </button>
-          <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline pp-btn--icon ml-1" aria-label="Remover da lista" title="Remover da lista" data-file-remove="${file.id}">
+          <button type="button" class="pp-btn pp-btn--md pp-btn--red pp-btn--outline pp-btn--icon" aria-label="Remover da lista" title="Remover da lista" data-file-remove="${file.id}">
             <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>
+          </button>
+          <button type="button" class="pp-btn pp-btn--md pp-btn--outline ml-1 px-3" data-file-download="${file.id}" ${ready ? "" : "disabled"}>
+            <pp-icon type="tools" name="download" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>Baixar
           </button>
         </td>
       </tr>`;

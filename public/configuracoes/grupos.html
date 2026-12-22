@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Red+Hat+Display:ital,wght@0,300..900;1,300..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Configurações | Grupos | Pega Plantão</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/components/app-shell.js"></script>
+  </head>
+
+  <body class="h-full font-sans text-sm text-muted antialiased">
+    <div class="flex h-full min-h-screen flex-col">
+      <pp-app-header breadcrumb='[{"label":"Configurações"},{"label":"Grupos"}]'></pp-app-header>
+
+      <div class="relative flex min-h-0 flex-1">
+        <pp-app-sidebar></pp-app-sidebar>
+
+        <!-- Configurações › Grupos (atual: alpha.pegaplantao.com.br/Grupos): os grupos de profissionais, usados nos
+             filtros e cadastros, no Anunciar dos plantões, nas Mensagens e nas Preferências. Cada grupo tem só o
+             nome. Lógica em /groups.js. -->
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col px-4 pt-4 lg:pr-7 lg:pl-7" aria-label="Grupos">
+          <h1 class="sr-only">Grupos</h1>
+
+          <div class="pp-content-toolbar">
+            <div class="pp-content-toolbar__filters">
+              <button type="button" class="pp-btn pp-btn--md" data-groups-add>
+                <pp-icon type="tools" name="plus" monochrome="true" class="size-4"></pp-icon>Adicionar grupo
+              </button>
+              <label class="pp-field w-72 pp-document--type-search"><span>Buscar</span><input type="search" autocomplete="off" placeholder="Nome do grupo" data-groups-search /></label>
+            </div>
+            <p id="groups-summary" class="pp-content-summary" aria-live="polite" data-groups-summary></p>
+          </div>
+
+          <section class="pp-content-results" aria-labelledby="groups-summary">
+            <div class="pp-content-panel scrollbar-slim">
+              <table class="pp-content-table pp-groups-table">
+                <caption class="sr-only">Grupos</caption>
+                <colgroup>
+                  <col />
+                  <col class="w-60" />
+                  <col class="w-32" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Grupo</th>
+                    <th scope="col">Profissionais</th>
+                    <th scope="col" class="text-right">Opções</th>
+                  </tr>
+                </thead>
+                <tbody data-groups-body></tbody>
+              </table>
+              <p class="pp-content-empty" data-groups-empty hidden></p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Adicionar / editar grupo (na tela atual é uma linha que vira formulário). -->
+    <dialog id="groups-modal" class="pp-modal pp-confirm-modal pp-confirm-modal--picker pp-places-sector-modal" aria-labelledby="groups-modal-title">
+      <form class="pp-modal__layout" novalidate data-groups-form>
+        <div class="pp-modal__header">
+          <h2 id="groups-modal-title" class="pp-confirm-modal__title" data-groups-modal-title>Adicionar grupo</h2>
+          <button type="button" class="pp-modal__close" aria-label="Fechar" data-groups-close>
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-places-sector-body" data-modal-alert-host>
+          <label class="pp-field"><span>Nome *</span><input name="name" maxlength="80" autocomplete="off" required aria-describedby="groups-error" /></label>
+          <p id="groups-error" class="pp-model-modal__error" role="alert" data-groups-error hidden></p>
+        </div>
+        <div class="pp-modal__footer pp-document--type-footer">
+          <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-groups-close>Cancelar</button>
+          <button type="submit" class="pp-btn pp-btn--md">
+            <pp-icon type="ui" name="circleCheck" stroke-width="1.8" class="size-4"></pp-icon><span data-groups-submit-label>Adicionar grupo</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Apagar grupo -->
+    <dialog id="groups-delete-modal" class="pp-modal pp-confirm-modal" aria-labelledby="groups-delete-title">
+      <form method="dialog" class="pp-modal__layout">
+        <div class="pp-modal__header">
+          <h2 id="groups-delete-title" class="pp-confirm-modal__title">Apagar grupo</h2>
+          <button type="submit" value="cancel" class="pp-modal__close" aria-label="Fechar">
+            <pp-icon type="appbar" name="modalClose" class="size-6"></pp-icon>
+          </button>
+        </div>
+        <div class="pp-confirm-modal__body">
+          <p class="pp-confirm-modal__heading" data-groups-delete-text></p>
+          <ul class="pp-document--type-delete-list">
+            <li data-groups-delete-people></li>
+            <li>O grupo sai dos filtros, do Anunciar, das Mensagens e das Preferências.</li>
+          </ul>
+        </div>
+        <div class="pp-modal__footer gap-2.5">
+          <button type="submit" value="cancel" class="pp-btn pp-btn--md pp-btn--outline">Voltar</button>
+          <button type="submit" value="ok" class="pp-btn pp-btn--md pp-btn--red">Apagar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- support chat -->
+    <button
+      type="button"
+      aria-label="Abrir conversa com o suporte"
+      title="Fale com o suporte"
+      class="fixed right-5 bottom-5 z-20 grid size-10 place-items-center rounded-full border border-primary-100 bg-white text-primary-500 shadow-[0_2px_10px_rgba(33,79,141,0.12)] transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      data-help="suporte"
+    >
+      <pp-icon type="topbar" name="helpDesk" class="size-6"></pp-icon>
+    </button>
+
+    <script src="/app.js"></script>
+    <script src="/shift-data.js"></script>
+    <script src="/professionals-data.js"></script>
+    <script src="/groups.js"></script>
+  </body>
+</html>

@@ -156,18 +156,18 @@
   function rowMarkup({ key, person, doc, required }) {
     const [label, tone] = DOC_STATUS[doc.status];
     const sent = Boolean(doc.fileName);
-    return `<tr class="pp-search-row" data-docs-row="${escape(key)}">
+    return `<tr class="pp-content-row" data-docs-row="${escape(key)}">
       <td>
-        <span class="pp-search-pro">
-          <span class="pp-search-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
-          <a class="pp-search-open pp-docs-person" href="/usuarios/profissionais/${encodeURIComponent(person.id)}" title="Abrir o cadastro de ${escape(person.name)}">${escape(person.name)}</a>
+        <span class="pp-content-pro">
+          <span class="pp-content-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
+          <a class="pp-content-open pp-docs-person" href="/usuarios/profissionais/${encodeURIComponent(person.id)}" title="Abrir o cadastro de ${escape(person.name)}">${escape(person.name)}</a>
         </span>
       </td>
       <td><button type="button" class="pp-pro-doc-link" data-docs-open="${escape(key)}">${escape(doc.title)}</button></td>
       <td class="text-muted">${escape(doc.category)}</td>
       <td>${doc.validity ? brDate(doc.validity) : '<span class="text-muted">Não</span>'}</td>
       <td>${required ? '<span class="pp-docs-required">Sim</span>' : '<span class="text-muted">Não</span>'}</td>
-      <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-search-tag pp-search-tag--${tone}">${label}</span></span></td>
+      <td><span class="pp-pro-doc-status"><pp-icon type="documents" name="${DOC_STATUS_INFO[doc.status][0]}" aria-hidden="true"></pp-icon><span class="pp-content-tag pp-content-tag--${tone}">${label}</span></span></td>
       <td class="text-muted">${sentAtText(doc.sentAt)}</td>
       <td class="text-right"><span class="pp-pro-actions pp-pro-doc-actions">
         <button type="button" class="pp-btn pp-btn--md pp-btn--outline" ${sent ? `data-docs-open="${escape(key)}"` : `data-docs-send="${escape(key)}"`}>${sent ? "Ver" : "Enviar"}</button>

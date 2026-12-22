@@ -275,29 +275,29 @@ function rowMarkup(item) {
   const label = `${item.name}, plantão de ${fullDateFormat.format(dateFromKey(item.date))}, ${item.sector}`;
   const changed = !sameMoment(shown.in, item.planned.in) || !sameMoment(shown.out, item.planned.out);
   return `
-    <tr class="pp-search-row" data-justify-id="${item.id}" aria-selected="${selection.has(item.id)}">
-      <td class="pp-search-table__check">
+    <tr class="pp-content-row" data-justify-id="${item.id}" aria-selected="${selection.has(item.id)}">
+      <td class="pp-content-table__check">
         <label class="pp-check${pending ? "" : " pp-check--disabled"}" ${pending ? "" : 'title="Justificativa já respondida"'}>
           <input type="checkbox" class="sr-only" data-justify-select="${item.id}" aria-label="Selecionar justificativa: ${escape(label)}" ${selection.has(item.id) ? "checked" : ""} ${pending ? "" : "disabled"} />
           <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
         </label>
       </td>
       <td>
-        <button type="button" class="pp-search-open" data-justify-open="${item.id}" aria-label="Abrir justificativa: ${escape(label)}">${shortDate(item.requestedAt.date)}</button>
-        <span class="pp-search-sub">às ${item.requestedAt.time}</span>
+        <button type="button" class="pp-content-open" data-justify-open="${item.id}" aria-label="Abrir justificativa: ${escape(label)}">${shortDate(item.requestedAt.date)}</button>
+        <span class="pp-content-sub">às ${item.requestedAt.time}</span>
       </td>
       <td>
-        <span class="pp-search-pro">
-          <span class="pp-search-avatar" aria-hidden="true">${initialsOf(item.name)}</span>
-          <span class="min-w-0"><strong class="pp-search-strong" title="${escape(item.name)}">${escape(item.name)}</strong><span class="pp-search-sub">CRM ${escape(item.crm)}</span></span>
+        <span class="pp-content-pro">
+          <span class="pp-content-avatar" aria-hidden="true">${initialsOf(item.name)}</span>
+          <span class="min-w-0"><strong class="pp-content-strong" title="${escape(item.name)}">${escape(item.name)}</strong><span class="pp-content-sub">CRM ${escape(item.crm)}</span></span>
         </span>
       </td>
       <td>
-        <span class="pp-search-strong tabular-nums">${shortDate(item.date)} · ${timesLabel(shown)}</span>
-        <span class="pp-search-sub tabular-nums">${changed ? `Previsto ${timesLabel(item.planned)}` : "Igual ao previsto"}</span>
+        <span class="pp-content-strong tabular-nums">${shortDate(item.date)} · ${timesLabel(shown)}</span>
+        <span class="pp-content-sub tabular-nums">${changed ? `Previsto ${timesLabel(item.planned)}` : "Igual ao previsto"}</span>
       </td>
-      <td><span class="pp-search-strong" title="${escape(item.sector)}">${escape(item.sector)}</span><span class="pp-search-sub" title="${escape(item.place)}">${escape(item.place)}</span></td>
-      <td><span class="pp-search-tag pp-search-tag--${status.tone}">${status.label}</span></td>
+      <td><span class="pp-content-strong" title="${escape(item.sector)}">${escape(item.sector)}</span><span class="pp-content-sub" title="${escape(item.place)}">${escape(item.place)}</span></td>
+      <td><span class="pp-content-tag pp-content-tag--${status.tone}">${status.label}</span></td>
     </tr>`;
 }
 
@@ -357,7 +357,7 @@ function renderSelection() {
       (pending ? ` · <strong>${number(pending)}</strong> ${pending === 1 ? "pendente" : "pendentes"}` : "")
     : "Nenhuma justificativa encontrada";
   const selected = selection.size
-    ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionada" : "selecionadas"}</span> <button type="button" class="pp-search-summary__clear" data-justify-clear-selection>Limpar seleção</button>`
+    ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionada" : "selecionadas"}</span> <button type="button" class="pp-content-summary__clear" data-justify-clear-selection>Limpar seleção</button>`
     : "";
   summary.innerHTML = range + selected;
 }
@@ -468,7 +468,7 @@ function fillModal(item) {
   const pending = item.status === "solicitado";
   field("[data-justify-title]").textContent = `Justificativa de ${item.name}`;
   const tag = field("[data-justify-status]");
-  tag.className = `pp-search-tag pp-search-tag--${status.tone}`;
+  tag.className = `pp-content-tag pp-content-tag--${status.tone}`;
   tag.textContent = status.label;
   field("[data-justify-requested]").textContent = `Solicitado por ${item.name} em ${shortDate(item.requestedAt.date)}, às ${item.requestedAt.time}`;
   field("[data-justify-place]").textContent = item.place;

@@ -1434,7 +1434,7 @@
     @apply mt-3 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6;
   }
 
-  .pp-search-filters.pp-news-filters {
+  .pp-content-filters.pp-news-filters {
     @apply mt-0 gap-4 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1;
   }
 
@@ -1867,27 +1867,27 @@
   /* ---------------------------------------------------- busca de plantões */
   /* escala/busca.html: título, painel de filtros, barra do resultado (resumo
      + ações em massa), lista em tabela e paginação. */
-  .pp-search-bar {
+  .pp-content-bar {
     @apply flex min-h-14 shrink-0 items-center justify-between gap-3 py-2;
     border-bottom: 1px solid var(--pp-theme-border);
   }
 
-  .pp-search-title {
+  .pp-content-title {
     @apply text-base font-medium;
     color: var(--pp-theme-accent);
   }
 
   /* Filtros e barra do resultado ficam fixos; só a lista
      ([data-search-scroll]) rola, com o cabeçalho da tabela preso no topo. */
-  .pp-search-filters {
+  .pp-content-filters {
     @apply mt-3 flex shrink-0 flex-col gap-5 rounded-2xl border border-gray-100 bg-white px-4 pt-6 pb-4;
   }
 
-  .pp-search-filters__row {
+  .pp-content-filters__row {
     @apply flex flex-wrap items-end gap-x-3 gap-y-5;
   }
 
-  .pp-search-filters__actions {
+  .pp-content-filters__actions {
     @apply ml-auto flex items-center gap-2.5;
   }
 
@@ -1926,80 +1926,80 @@
     @apply clear-left gap-1;
   }
 
-  .pp-search-results {
+  .pp-content-results {
     @apply mt-5 mb-6 flex min-h-0 flex-1 flex-col;
   }
 
   /* Página que rola inteira (Sincronização de plantões, como o Fechamento):
      o resultado tem a altura do conteúdo, a tabela não rola sozinha e o
      cabeçalho dela (th sticky) fica fixo no topo da página ao rolar. */
-  .pp-search-scroller {
+  .pp-content-scroller {
     @apply overflow-y-auto;
   }
 
-  .pp-search-results.pp-search-results--page {
+  .pp-content-results.pp-content-results--page {
     @apply flex-none;
   }
 
-  .pp-search-results--page .pp-search-panel {
+  .pp-content-results--page .pp-content-panel {
     @apply overflow-clip;
   }
 
-  .pp-search-toolbar {
+  .pp-content-toolbar {
     @apply my-2.5 flex shrink-0 flex-wrap items-center justify-between gap-3;
   }
 
-  .pp-search-toolbar .pp-shift-notice {
+  .pp-content-toolbar .pp-shift-notice {
     margin-bottom: 0;
   }
 
-  .pp-search-toolbar + .pp-search-results {
+  .pp-content-toolbar + .pp-content-results {
     @apply mt-0;
   }
 
-  .pp-search-toolbar__actions {
+  .pp-content-toolbar__actions {
     @apply flex flex-wrap items-center gap-2;
   }
 
   /* Resumo + ações em massa (esquerda) e paginação + imprimir (direita). */
   /* A partir de lg tudo numa linha: se faltar espaço, é o texto do resumo
      que quebra em duas linhas (botões e paginação não encolhem). */
-  .pp-search-toolbar:has(> .pp-search-toolbar__lead) {
+  .pp-content-toolbar:has(> .pp-content-toolbar__lead) {
     @apply lg:flex-nowrap;
   }
 
-  .pp-search-toolbar__lead {
-    @apply flex min-w-0 flex-wrap items-center gap-x-4 lg:flex-nowrap;
+  .pp-content-toolbar__lead {
+    @apply flex min-w-0 flex-wrap items-center gap-x-3 lg:flex-nowrap;
   }
-  .pp-search-toolbar__filters {
-    @apply flex min-w-0 flex-wrap items-end gap-x-4 lg:flex-nowrap;
+  .pp-content-toolbar__filters {
+    @apply flex min-w-0 flex-wrap items-end gap-x-3 lg:flex-nowrap;
   }
 
-  .pp-search-toolbar__lead > .pp-search-summary {
+  .pp-content-toolbar__lead > .pp-content-summary {
     @apply min-w-0;
   }
 
   /* Ao quebrar, "1 selecionado" e "Limpar seleção" não se partem. */
-  .pp-search-summary__selected,
-  .pp-search-summary__clear {
+  .pp-content-summary__selected,
+  .pp-content-summary__clear {
     @apply whitespace-nowrap;
   }
 
-  .pp-search-toolbar__lead > .pp-search-toolbar__actions {
+  .pp-content-toolbar__lead > .pp-content-toolbar__actions {
     @apply shrink-0 lg:flex-nowrap;
   }
 
-  .pp-search-toolbar__end {
+  .pp-content-toolbar__end {
     @apply ml-auto flex shrink-0 flex-wrap items-end justify-end gap-3 lg:flex-nowrap;
   }
 
   /* Na barra, Anterior/Próximo só com a seta (o nome fica no aria-label),
      para caber numa linha em 1366. */
-  .pp-search-toolbar__end .pp-pagination__nav {
+  .pp-content-toolbar__end .pp-pagination__nav {
     @apply gap-0 px-1.5 text-[0px];
   }
 
-  .pp-search-toolbar__end .pp-pagination__jump {
+  .pp-content-toolbar__end .pp-pagination__jump {
     @apply ml-1.5;
   }
 
@@ -2007,53 +2007,53 @@
     @apply hidden;
   }
 
-  .pp-search-summary {
-    @apply text-sm text-muted;
+  .pp-content-summary {
+    @apply text-sm text-muted mt-2;
   }
 
-  .pp-search-summary strong {
+  .pp-content-summary strong {
     @apply font-semibold text-ink;
   }
 
-  .pp-search-summary__selected {
+  .pp-content-summary__selected {
     @apply font-semibold;
     color: var(--pp-theme-accent);
   }
 
-  .pp-search-summary__clear {
+  .pp-content-summary__clear {
     @apply ml-1 text-sm font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-500;
     color: var(--pp-theme-accent);
   }
 
   /* O painel é a área que rola (e encolhe até o conteúdo): os cantos
      arredondados cortam a lista e o cabeçalho sticky fica dentro deles. */
-  .pp-search-panel {
-    @apply min-h-0 overflow-auto rounded-2xl border border-gray-100 bg-white;
+  .pp-content-panel {
+    @apply min-h-0 overflow-auto rounded-2xl border border-gray-100 bg-white/60;
   }
 
   /* Colunas com largura fixa (colgroup no HTML): não mudam com o conteúdo
      de cada página; textos longos terminam em "…". Abaixo de 1100px a lista
      rola para o lado em vez de espremer as colunas. */
-  .pp-search-table {
+  .pp-content-table {
     @apply w-full min-w-275 table-fixed border-collapse text-left text-sm text-ink;
   }
 
   /* Linha do cabeçalho por sombra: bordas de tabela (border-collapse) não
      acompanham o th sticky ao rolar. */
-  .pp-search-table th {
+  .pp-content-table th {
     box-shadow: inset 0 -1px 0 var(--color-gray-100);
     @apply sticky top-0 z-10 bg-white px-3 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-nav uppercase;
   }
 
-  .pp-search-table td {
+  .pp-content-table td {
     @apply border-b border-line/25 px-3 py-2.5 align-middle;
   }
 
-  .pp-search-table tbody tr:last-child td {
+  .pp-content-table tbody tr:last-child td {
     @apply border-b-0;
   }
 
-  .pp-search-table__check {
+  .pp-content-table__check {
     @apply w-12 pr-0 pl-4;
   }
 
@@ -2061,28 +2061,28 @@
      Condição): Furo (red-50) e Anunciado (tertiary-50); Furo anunciado
      fica vermelho. Hover (8%) e selecionada (4%) usam a cor de destaque do
      tema por cima (background-image), sem apagar esse fundo. */
-  .pp-search-row {
+  .pp-content-row {
     @apply cursor-pointer transition-colors;
-    --pp-search-row-overlay: transparent;
-    background-image: linear-gradient(var(--pp-search-row-overlay), var(--pp-search-row-overlay));
+    --pp-content-row-overlay: transparent;
+    background-image: linear-gradient(var(--pp-content-row-overlay), var(--pp-content-row-overlay));
   }
 
-  .pp-search-row--announced {
+  .pp-content-row--announced {
     background-color: var(--pp-palette-tertiary-50);
   }
 
-  .pp-search-row--furo {
+  .pp-content-row--furo {
     background-color: var(--pp-palette-red-50);
   }
 
   /* Selecionada: a cor de destaque do tema bem clara (4%), para seguir o tema (padrão, cinza, marinho). */
-  .pp-search-row[aria-selected="true"] {
-    --pp-search-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
+  .pp-content-row[aria-selected="true"] {
+    --pp-content-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 4%, transparent);
   }
 
   @media (hover: hover) {
-    .pp-search-row:hover {
-      --pp-search-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
+    .pp-content-row:hover {
+      --pp-content-row-overlay: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
     }
   }
 
@@ -2096,27 +2096,27 @@
     border-color: var(--pp-search-type);
   }
 
-  .pp-search-open {
+  .pp-content-open {
     @apply block rounded text-sm font-semibold text-ink tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
   }
 
-  .pp-search-strong {
+  .pp-content-strong {
     @apply block truncate font-medium text-ink;
   }
 
-  .pp-search-sub {
+  .pp-content-sub {
     @apply block truncate text-xs text-muted;
   }
 
-  .pp-search-pro {
+  .pp-content-pro {
     @apply flex items-center gap-2.5;
   }
 
-  .pp-search-avatar {
+  .pp-content-avatar {
     @apply grid size-8 shrink-0 place-items-center rounded-full bg-primary-50 text-xs font-semibold text-primary-700;
   }
 
-  .pp-search-avatar--empty {
+  .pp-content-avatar--empty {
     @apply border border-dashed border-gray-300 bg-transparent;
   }
 
@@ -2138,27 +2138,27 @@
     @apply flex flex-wrap gap-1;
   }
 
-  .pp-search-tag {
+  .pp-content-tag {
     @apply shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
   }
 
-  .pp-search-tag--green {
+  .pp-content-tag--green {
     @apply bg-green-50 text-green-700;
   }
 
-  .pp-search-tag--red {
+  .pp-content-tag--red {
     @apply bg-red-50 text-red-700;
   }
 
-  .pp-search-tag--blue {
+  .pp-content-tag--blue {
     @apply bg-primary-50 text-primary-700;
   }
 
-  .pp-search-tag--yellow {
+  .pp-content-tag--yellow {
     @apply bg-tertiary-50 text-tertiary-700;
   }
 
-  .pp-search-empty {
+  .pp-content-empty {
     @apply px-4 py-10 text-center text-sm text-muted;
   }
 
@@ -2203,17 +2203,17 @@
     pp-app-header,
     pp-app-sidebar,
     header:not(.pp-report-doc__head),
-    .pp-search-filters,
-    .pp-search-toolbar__actions,
+    .pp-content-filters,
+    .pp-content-toolbar__actions,
     .pp-pagination,
-    .pp-search-table__check,
+    .pp-content-table__check,
     [data-help] {
       display: none !important;
     }
 
     /* A lista inteira no papel: sem rolagem nem altura presa à tela (senão
        só as linhas visíveis saem), e a tabela na largura da folha. */
-    body:has(.pp-search-results) :is(main, .pp-search-results, .pp-search-panel, [data-search-scroll], [data-justify-scroll], [data-cancel-scroll]) {
+    body:has(.pp-content-results) :is(main, .pp-content-results, .pp-content-panel, [data-search-scroll], [data-justify-scroll], [data-cancel-scroll]) {
       overflow: visible;
       height: auto;
       max-height: none;
@@ -2221,36 +2221,36 @@
       flex: none;
     }
 
-    body:has(.pp-search-results) {
+    body:has(.pp-content-results) {
       height: auto;
     }
 
-    body:has(.pp-search-results) main {
+    body:has(.pp-content-results) main {
       @apply p-0;
     }
 
-    .pp-search-table {
+    .pp-content-table {
       @apply min-w-0 table-auto text-xs;
     }
 
-    .pp-search-table tr {
+    .pp-content-table tr {
       break-inside: avoid-page;
     }
 
-    .pp-search-table th {
+    .pp-content-table th {
       position: static;
     }
 
     /* A coluna de seleção some; a primeira <col> (a largura dela) também,
        senão as larguras das outras colunas ficam deslocadas uma posição. */
-    .pp-search-table:has(.pp-search-table__check) col:first-child {
+    .pp-content-table:has(.pp-content-table__check) col:first-child {
       display: none;
     }
   }
 
   /* ------------------------------------------- justificativas de horário */
   /* escala/justificativas-de-horario.html: a página usa a estrutura da Busca
-     (pp-search-*). Aqui ficam o checkbox das já respondidas e o modal da
+     (pp-content-*). Aqui ficam o checkbox das já respondidas e o modal da
      justificativa (plantão, horários, mensagem e resposta). */
   .pp-check:has(input:disabled) {
     @apply cursor-not-allowed border-gray-100 bg-gray-50;
@@ -2476,7 +2476,7 @@
 
   /* ------------------------------------------------ cancelamentos de agenda */
   /* escala/cancelamentos-de-agenda.html: estrutura das Justificativas de horário
-     (pp-search-* e o modal pp-justify-*) com as abas pp-tabs. */
+     (pp-content-* e o modal pp-justify-*) com as abas pp-tabs. */
 
   /* SLA: dias entre a solicitação e o plantão; abaixo de 3 dias, vermelho. */
   .pp-cancel-sla {
@@ -2488,7 +2488,7 @@
   }
 
   /* Aba Concluídos: sem coluna de seleção. */
-  .pp-cancel-panel--readonly :is(.pp-search-table__check, col[data-cancel-check-col]) {
+  .pp-cancel-panel--readonly :is(.pp-content-table__check, col[data-cancel-check-col]) {
     @apply hidden;
   }
 
@@ -2518,7 +2518,7 @@
 
   /* --------------------------------------------- sincronização de plantões */
   /* escala/sincronizacao-de-plantoes.html: filtros e lista da Busca
-     (pp-search-*), com o par Original → Cópia, os passos Buscar → Validar →
+     (pp-content-*), com o par Original → Cópia, os passos Buscar → Validar →
      Sincronizar, filtro por situação (chips), progresso e resumo. */
   .pp-sync-help {
     @apply flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium transition-colors hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-primary-500;
@@ -2704,7 +2704,7 @@
   }
 
   /* Tabela */
-  .pp-search-tag--gray {
+  .pp-content-tag--gray {
     @apply bg-gray-50 text-gray-600;
   }
 
@@ -2716,7 +2716,7 @@
     @apply text-gray-500;
   }
 
-  .pp-sync-row--equal .pp-search-strong {
+  .pp-sync-row--equal .pp-content-strong {
     @apply font-normal text-gray-500;
   }
 
@@ -3156,7 +3156,7 @@
   }
 
   @media print {
-    body:has(.pp-report-doc) :is(.pp-search-bar, .pp-report-topbar, .pp-report-form, .pp-report-jump, .pp-report-empty, [data-report-print]) {
+    body:has(.pp-report-doc) :is(.pp-content-bar, .pp-report-topbar, .pp-report-form, .pp-report-jump, .pp-report-empty, [data-report-print]) {
       display: none !important;
     }
 
@@ -3925,7 +3925,7 @@
   }
 
   .pp-model-step {
-    @apply grid size-7 shrink-0 place-items-center rounded-full border border-primary-200 bg-white text-lg leading-none font-medium text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
+    @apply grid size-7 mt-2 shrink-0 place-items-center rounded-full border border-primary-200 bg-white text-lg leading-none font-medium text-primary-500 transition-colors hover:bg-primary-25 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white;
   }
 
   .pp-model-panel {
@@ -4659,52 +4659,124 @@
 
   /* ----------------------------------------------- Painel › Resumo */
   /* painel/resumo.html + dashboard.js. Padrão novo (sem componente no
-     Lumen): cartões brancos (rounded-2xl, borda gray-100) numa grade de 3
-     colunas; ações prioritárias com tom por severidade; gráficos em SVG com
-     as séries primary-500 / tertiary-600 / red-600 (validadas). */
+     Lumen): cartões brancos com borda fina; textos em cinza-escuro e a cor
+     do tema só no que é dado ou ação. Situação = ponto colorido + texto. No
+     gráfico e nos setores, cor do tema = preenchido e cinza = furo. */
+  .pp-dash-head {
+    @apply relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-7 pt-2;
+  }
+
+  .pp-dash-head__title {
+    @apply text-2xl leading-8 font-medium text-gray-900;
+  }
+
+  .pp-dash-head__sub {
+    @apply mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-gray-600;
+  }
+
+  .pp-dash-head__alert {
+    @apply font-medium underline-offset-2 hover:underline;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-dash-head__alert::before {
+    @apply mr-2 max-sm:hidden inline-block font-normal text-gray-400 no-underline;
+    content: "·";
+  }
+
+  .pp-dash-controls {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-5;
+  }
+
+  .pp-dash-controls .relative > .pp-select {
+    @apply w-full;
+  }
+
+  /* Ícone num quadrado claro (números e ações) */
+  .pp-dash-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg;
+    color: var(--pp-theme-icon);
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 7%, transparent);
+  }
+
+  /* Números */
   .pp-dash-kpis {
-    @apply mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5;
+    @apply mt-6 grid shrink-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-5;
   }
 
-  .pp-report-kpi.pp-dash-kpi {
-    @apply bg-white;
+  .pp-dash-kpi {
+    @apply relative min-w-0 rounded-xl border border-gray-100/70 bg-white p-4 max-md:last:col-span-2;
   }
 
-  .pp-dash-kpi--bad dd {
-    @apply text-red-700;
+  .pp-dash-kpi dt {
+    @apply pr-11 text-sm text-gray-600;
   }
 
-  .pp-dash-kpi--warn dd {
-    @apply text-tertiary-800;
+  .pp-dash-kpi > .pp-dash-icon {
+    @apply absolute top-3 right-3;
   }
 
-  .pp-dash-kpi--ok dd {
-    @apply text-green-800;
+  .pp-dash-kpi__value {
+    @apply mt-1.5 text-2xl leading-8 font-semibold text-gray-900;
   }
 
+  .pp-dash-kpi__foot {
+    @apply mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600;
+  }
+
+  .pp-dash-trend {
+    @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium whitespace-nowrap;
+  }
+
+  .pp-dash-trend svg {
+    @apply size-3.5 fill-none stroke-current stroke-[1.6];
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pp-dash-trend--good {
+    @apply bg-green-50 text-green-800;
+  }
+
+  .pp-dash-trend--bad {
+    @apply bg-red-50 text-red-700;
+  }
+
+  .pp-dash-trend--neutral {
+    @apply bg-gray-50 text-gray-700;
+  }
+
+  /* Cartões */
   .pp-dash-grid {
-    @apply mt-3 grid gap-3 lg:grid-cols-3;
+    @apply mt-6 grid shrink-0 gap-4 lg:grid-cols-3;
+  }
+
+  .pp-dash-side {
+    @apply flex min-w-0 flex-col gap-4;
   }
 
   .pp-dash-card {
-    @apply flex min-w-0 flex-col rounded-2xl border border-gray-100 bg-white p-4 text-ink;
+    @apply flex min-w-0 flex-col rounded-xl border border-gray-100/70 bg-white p-5 text-gray-900;
   }
 
   .pp-dash-card--wide {
     @apply lg:col-span-2;
   }
 
+  .pp-dash-card--flush {
+    @apply overflow-hidden p-0;
+  }
+
+  .pp-dash-section {
+    @apply mt-8 flex shrink-0 flex-col gap-3;
+  }
+
   .pp-dash-card__head {
-    @apply mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1;
+    @apply mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1;
   }
 
   .pp-dash-card__title {
-    @apply text-base font-semibold;
-    color: var(--pp-theme-heading);
-  }
-
-  .pp-dash-card__note {
-    @apply text-xs text-muted;
+    @apply scroll-mt-4 text-base font-semibold text-gray-900;
   }
 
   .pp-dash-card__link {
@@ -4712,158 +4784,240 @@
     color: var(--pp-theme-accent);
   }
 
-  /* Ações prioritárias */
-  .pp-dash-actions {
-    @apply flex flex-col gap-2;
+  /* Situação: ponto colorido + texto */
+  .pp-dash-status {
+    @apply inline-flex items-center gap-2 text-sm whitespace-nowrap text-gray-700;
   }
 
-  .pp-dash-action {
-    @apply grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-l-4 border-gray-100 py-2.5 pr-3 pl-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto];
+  .pp-dash-status::before {
+    @apply size-1.5 shrink-0 rounded-full bg-gray-300;
+    content: "";
   }
 
-  .pp-dash-action--red {
-    @apply border-l-red-500 bg-red-50/40;
+  .pp-dash-status--red::before {
+    @apply bg-red-500;
   }
 
-  .pp-dash-action--yellow {
-    @apply border-l-tertiary-500 bg-tertiary-50/40;
+  .pp-dash-status--yellow::before {
+    @apply bg-tertiary-500;
   }
 
-  .pp-dash-action--blue {
-    @apply border-l-primary-500;
+  .pp-dash-status--green::before {
+    @apply bg-green-600;
   }
 
-  .pp-dash-action--green {
-    @apply border-l-green-500 opacity-80;
+  .pp-dash-status--blue::before {
+    background-color: var(--pp-theme-accent);
   }
 
-  .pp-dash-action__icon {
-    @apply grid size-10 place-items-center rounded-full bg-cyan-50;
+  /* Semana */
+  .pp-dash-week-nav {
+    @apply -my-1 flex gap-1;
   }
 
-  .pp-dash-action__count {
-    @apply min-w-10 text-center text-2xl font-semibold tabular-nums;
+  .pp-dash-week-nav button {
+    @apply grid size-7 cursor-pointer place-items-center rounded-md text-gray-600 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent;
   }
 
-  .pp-dash-action--red .pp-dash-action__count {
-    @apply text-red-700;
+  .pp-dash-week {
+    @apply grid grid-cols-7 gap-1;
   }
 
-  .pp-dash-action--yellow .pp-dash-action__count {
-    @apply text-tertiary-800;
+  .pp-dash-day {
+    @apply flex cursor-pointer flex-col items-center gap-1 rounded-lg pt-1.5 pb-2 text-xs text-gray-600 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent;
   }
 
-  .pp-dash-action--green .pp-dash-action__count {
-    @apply text-green-800;
+  .pp-dash-day strong {
+    @apply text-sm font-medium text-gray-900 tabular-nums;
   }
 
-  .pp-dash-action__text {
-    @apply flex min-w-0 flex-col gap-0.5 text-xs leading-4 text-muted;
+  .pp-dash-day i {
+    @apply size-1 rounded-full;
   }
 
-  .pp-dash-action__text strong {
-    @apply text-sm leading-5 font-semibold text-ink;
+  .pp-dash-day i.pp-dash-day__dot {
+    @apply bg-red-500;
   }
 
-  .pp-btn.pp-dash-action__cta {
-    @apply col-span-full justify-self-start whitespace-nowrap sm:col-span-1 sm:justify-self-end;
+  .pp-dash-day--today {
+    background-color: color-mix(in srgb, var(--pp-theme-accent) 9%, transparent);
+  }
+
+  .pp-dash-day--today strong {
+    @apply font-semibold;
+    color: var(--pp-theme-accent);
+  }
+
+  .pp-dash-day[aria-pressed="true"] {
+    @apply text-white;
+    background-color: var(--pp-theme-accent);
+  }
+
+  .pp-dash-day[aria-pressed="true"] strong {
+    @apply text-white;
+  }
+
+  .pp-dash-day[aria-pressed="true"] i.pp-dash-day__dot {
+    @apply bg-white;
   }
 
   /* Próximos furos */
   .pp-dash-list {
-    @apply flex flex-col;
+    @apply -mx-2 -mb-2 flex flex-col;
   }
 
   .pp-dash-furo {
-    @apply flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-primary-500;
+    @apply flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-gray-50/60 focus-visible:outline-2 focus-visible:outline-primary-500;
   }
 
-  .pp-dash-list li + li {
-    @apply border-t border-gray-100;
+  .pp-dash-furo .pp-dash-status {
+    @apply gap-1.5 text-xs;
   }
 
   .pp-dash-furo__date {
-    @apply flex w-10 shrink-0 flex-col items-center text-pp-2xs leading-3 text-muted uppercase;
+    @apply flex size-10 shrink-0 flex-col items-center justify-center rounded-lg bg-gray-50/70 text-pp-2xs leading-3 text-gray-600;
   }
 
   .pp-dash-furo__date strong {
-    @apply text-lg leading-6 font-semibold text-ink;
+    @apply text-sm leading-4 font-semibold text-gray-900;
   }
 
   .pp-dash-furo__text {
-    @apply flex min-w-0 flex-1 flex-col text-xs text-muted;
+    @apply flex min-w-0 flex-1 flex-col text-xs text-gray-600;
+  }
+
+  .pp-dash-furo__text > * {
+    @apply truncate;
   }
 
   .pp-dash-furo__text strong {
-    @apply truncate text-sm font-medium text-ink;
+    @apply text-sm font-medium text-gray-900;
   }
 
-  .pp-dash-list__more,
+  .pp-dash-list__more {
+    @apply px-2 pt-2 pb-1 text-xs text-gray-600;
+  }
+
   .pp-dash-empty {
-    @apply px-2 py-3 text-xs text-muted;
+    @apply py-2 text-sm text-gray-600;
   }
 
-  .pp-dash-empty .pp-dash-card__link {
-    @apply text-xs;
+  .pp-dash-list .pp-dash-empty {
+    @apply px-2;
   }
 
-  /* Gráficos */
+  /* Ações prioritárias: tabela; no celular cada ação vira um bloco. */
+  .pp-dash-actions {
+    @apply w-full text-left text-sm text-gray-900;
+  }
+
+  .pp-dash-actions th {
+    @apply px-5 pt-4 pb-2 text-xs font-medium text-gray-600;
+  }
+
+  .pp-dash-actions td {
+    @apply px-5 py-3;
+  }
+
+  .pp-dash-actions tbody tr {
+    @apply border-t border-gray-100/70 transition-colors hover:bg-gray-50/40;
+  }
+
+  .pp-dash-action {
+    @apply flex items-center gap-3;
+  }
+
+  .pp-dash-action__text {
+    @apply flex min-w-0 flex-col gap-0.5 text-xs leading-4 text-gray-600;
+  }
+
+  .pp-dash-action__text strong {
+    @apply text-sm leading-5 font-medium text-gray-900;
+  }
+
+  .pp-dash-actions__count {
+    @apply font-semibold tabular-nums;
+  }
+
+  .pp-dash-actions__cta {
+    @apply text-right whitespace-nowrap;
+  }
+
+  .pp-dash-actions__cta a {
+    @apply inline-flex items-center gap-1;
+  }
+
+  @media (width < 40rem) {
+    .pp-dash-actions thead {
+      @apply sr-only;
+    }
+
+    .pp-dash-actions tbody tr {
+      @apply flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 first:border-t-0;
+    }
+
+    .pp-dash-actions td {
+      @apply p-0 first:w-full;
+    }
+
+    .pp-dash-actions__cta {
+      @apply ml-auto;
+    }
+  }
+
+  /* Gráfico */
   .pp-dash-legend {
-    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted;
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-700;
   }
 
   .pp-dash-legend li {
-    @apply flex items-center gap-1.5;
+    @apply flex items-center gap-2;
   }
 
   .pp-dash-swatch {
-    @apply inline-block size-3 shrink-0 rounded-sm;
+    @apply inline-block h-1 w-3.5 shrink-0 rounded-full;
   }
 
   .pp-dash-swatch--filled {
-    @apply bg-primary-500;
-  }
-
-  .pp-dash-swatch--cover {
-    @apply bg-tertiary-600;
+    background-color: var(--pp-theme-accent);
   }
 
   .pp-dash-swatch--furo {
-    @apply bg-red-600;
+    @apply bg-gray-200;
+  }
+
+  .pp-dash-chart {
+    @apply relative min-h-72 flex-1;
   }
 
   .pp-dash-chart svg {
-    @apply block h-auto w-full overflow-visible;
+    @apply absolute inset-0 block size-full;
   }
 
   line.pp-dash-gridline {
-    stroke: var(--pp-palette-gray-100);
+    stroke: var(--pp-palette-gray-50);
     stroke-width: 1;
   }
 
   line.pp-dash-gridline--base {
-    stroke: var(--pp-palette-gray-300);
+    stroke: var(--pp-palette-gray-100);
   }
 
   .pp-dash-axis {
-    @apply text-[11px] tabular-nums;
-    fill: var(--pp-palette-gray-500);
+    @apply text-xs tabular-nums;
+    fill: var(--pp-palette-gray-600);
   }
 
   .pp-dash-axis--small {
-    @apply text-[9px] uppercase;
+    @apply text-[0.6875rem];
   }
 
   .pp-dash-bar--filled {
-    fill: var(--pp-palette-primary-500);
-  }
-
-  .pp-dash-bar--cover {
-    fill: var(--pp-palette-tertiary-600);
+    fill: var(--pp-theme-accent);
   }
 
   .pp-dash-bar--furo {
-    fill: var(--pp-palette-red-600);
+    fill: var(--pp-palette-gray-200);
   }
 
   .pp-dash-hit {
@@ -4871,9 +5025,9 @@
     fill: transparent;
   }
 
-  .pp-dash-day--hover .pp-dash-hit,
+  .pp-dash-column--hover .pp-dash-hit,
   .pp-dash-hit:focus-visible {
-    fill: color-mix(in srgb, var(--pp-palette-primary-500) 8%, transparent);
+    fill: color-mix(in srgb, var(--pp-theme-accent) 8%, transparent);
   }
 
   .pp-dash-tip {
@@ -4892,16 +5046,20 @@
     @apply ml-auto pl-3 font-semibold tabular-nums;
   }
 
+  .pp-dash-tip .pp-dash-tip__sub {
+    @apply pl-5 text-gray-200;
+  }
+
   .pp-dash-tip__total {
     @apply mt-0.5 border-t border-white/20 pt-1;
   }
 
   .pp-dash-table {
-    @apply mt-2 text-xs;
+    @apply mt-auto pt-3 text-xs;
   }
 
   .pp-dash-table summary {
-    @apply w-max cursor-pointer text-muted hover:text-ink;
+    @apply w-max cursor-pointer text-gray-600 hover:text-gray-900;
   }
 
   .pp-dash-data {
@@ -4909,90 +5067,90 @@
   }
 
   .pp-dash-data :is(th, td) {
-    @apply border-b border-gray-100 px-2 py-1 text-right;
+    @apply border-b border-gray-50 px-2 py-1.5 text-right;
   }
 
   .pp-dash-data :is(thead th, tbody th) {
-    @apply text-left font-medium text-muted;
+    @apply text-left font-medium text-gray-600;
   }
 
   .pp-dash-data thead th + th {
     @apply text-right;
   }
 
-  /* Barras horizontais (check-in e furos por setor) */
+  /* Setores com mais furos */
+  .pp-dash-sectors {
+    @apply flex flex-col gap-3.5;
+  }
+
+  .pp-dash-sectors li {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 text-sm;
+  }
+
+  .pp-dash-sectors__label {
+    @apply truncate text-gray-700;
+  }
+
+  .pp-dash-sectors__value {
+    @apply text-xs text-gray-600 tabular-nums;
+  }
+
+  .pp-dash-sectors__value strong {
+    @apply text-sm font-semibold text-gray-900;
+  }
+
+  .pp-dash-sectors__track {
+    @apply col-span-2 h-1.5 overflow-hidden rounded-full bg-gray-200;
+  }
+
+  .pp-dash-sectors__track > span {
+    @apply block h-full rounded-full;
+    background-color: var(--pp-theme-accent);
+  }
+
+  /* Check-in e fechamentos */
   .pp-dash-big {
-    @apply mb-3 text-xs text-muted;
+    @apply text-sm text-gray-600;
   }
 
   .pp-dash-big strong {
-    @apply mr-1 text-3xl font-semibold text-ink tabular-nums;
+    @apply mr-1 text-3xl font-semibold text-gray-900;
   }
 
-  .pp-dash-hbars {
-    @apply flex flex-col gap-2.5;
+  .pp-dash-split {
+    @apply mt-3 mb-2 flex h-2 gap-0.5;
   }
 
-  .pp-dash-hbars li {
-    @apply grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 text-xs;
+  .pp-dash-split__part {
+    @apply min-w-1 basis-0 first:rounded-l-full last:rounded-r-full;
   }
 
-  .pp-dash-hbars--sectors li {
-    @apply grid-cols-[12rem_minmax(0,1fr)_5rem];
-  }
-
-  .pp-dash-hbars__label {
-    @apply truncate text-ink;
-  }
-
-  .pp-dash-hbars__track {
-    @apply h-2.5 overflow-hidden rounded-full bg-gray-100;
-  }
-
-  .pp-dash-hbars__fill {
-    @apply block h-full rounded-full;
-  }
-
-  .pp-dash-hbars__fill--good {
+  .pp-dash-split__part--green {
     @apply bg-green-600;
   }
 
-  .pp-dash-hbars__fill--warn {
-    @apply bg-tertiary-600;
+  .pp-dash-split__part--yellow {
+    @apply bg-tertiary-500;
   }
 
-  .pp-dash-hbars__fill--bad,
-  .pp-dash-hbars__fill--furo {
-    @apply bg-red-600;
+  .pp-dash-split__part--red {
+    @apply bg-red-500;
   }
 
-  .pp-dash-hbars__value {
-    @apply text-right font-semibold text-ink tabular-nums;
-  }
-
-  .pp-dash-hbars__value small {
-    @apply font-normal text-muted;
-  }
-
-  /* Fechamentos */
   .pp-dash-stats {
-    @apply flex flex-col;
+    @apply flex flex-col text-sm;
   }
 
-  .pp-dash-stats > div {
-    @apply flex items-center justify-between gap-3 border-b border-gray-100 py-2 text-xs text-muted last:border-b-0;
+  .pp-dash-stats li {
+    @apply flex items-center justify-between gap-3 border-b border-gray-50 py-2.5 last:border-b-0 last:pb-0;
   }
 
-  .pp-dash-stats dd {
-    @apply text-base font-semibold text-ink tabular-nums;
+  .pp-dash-stats strong {
+    @apply font-semibold tabular-nums;
   }
 
-  .pp-dash-stats--warn dd {
-    @apply text-tertiary-800;
-  }
-
-  .pp-dash-stats--bad dd {
-    @apply text-red-700;
+  .pp-dash-stats small {
+    @apply ml-1 inline-block w-9 text-right text-xs text-gray-600 tabular-nums;
   }
 
   /* ------------------------------------------ Usuários › Profissionais */
@@ -5005,7 +5163,7 @@
     @apply min-w-96;
   }
 
-  .pp-search-table.pp-pro-table {
+  .pp-content-table.pp-pro-table {
     @apply min-w-240;
   }
 
@@ -5013,7 +5171,7 @@
     @apply cursor-pointer;
   }
 
-  .pp-search-open.pp-pro-open {
+  .pp-content-open.pp-pro-open {
     @apply max-w-full truncate text-left;
   }
 
@@ -5725,7 +5883,7 @@
     @apply shrink-0 border-l border-gray-100 pb-2 pl-3;
   }
 
-  .pp-search-table.pp-docs-table {
+  .pp-content-table.pp-docs-table {
     @apply min-w-270;
   }
 
@@ -5733,7 +5891,7 @@
     @apply cursor-pointer;
   }
 
-  .pp-search-open.pp-docs-person {
+  .pp-content-open.pp-docs-person {
     @apply min-w-0 truncate no-underline hover:underline;
   }
 
@@ -5748,12 +5906,12 @@
      (ilustração à esquerda) com um formulário; as perguntas Sim/Não são um
      controle segmentado (padrão novo), com o "i" de ajuda ao lado. */
   .pp-shift-notice.pp-document--type-news {
-    @apply mt-3 items-start gap-2 border-cyan-200 bg-cyan-50 text-sm leading-5 text-primary-800;
+    @apply items-start gap-2 border-cyan-200 bg-cyan-50 text-sm leading-5 text-primary-800;
   }
 
   /* Na barra da lista (à direita): sem margem de cima, em uma linha. */
   .pp-shift-notice.pp-document--type-news.pp-document--type-news--toolbar {
-    @apply mt-0 items-center py-2 text-xs leading-4;
+    @apply mt-1.5 items-center py-1.5 px-3 text-xs leading-4;
   }
 
   .pp-document--type-link {
@@ -5761,11 +5919,7 @@
     color: var(--pp-theme-accent);
   }
 
-  .pp-field.pp-document--type-search {
-    @apply ml-2;
-  }
-
-  .pp-search-table.pp-document--type-table {
+  .pp-content-table.pp-document--type-table {
     @apply min-w-250;
   }
 
@@ -5931,10 +6085,10 @@
 
   /* Configurações › Locais e Setores (configuracoes/locais-e-setores.html).
      Tabela em dois níveis: a linha do local (seta, nome, endereço) abre os
-     setores logo abaixo, recuados e num fundo levemente tingido. Usa o
+     setores logo abaixo, num cartão branco de subitens. Usa o
      interruptor, o controle Sim/Não e o modal de confirmação dos Tipos de
      documentos. */
-  .pp-search-table.pp-places-table {
+  .pp-content-table.pp-places-table {
     @apply min-w-280;
   }
 
@@ -5975,9 +6129,33 @@
     color: var(--pp-theme-accent);
   }
 
-  .pp-places-table tr.pp-places-sector td,
-  .pp-places-table tr.pp-places-add-row td {
-    @apply bg-gray-50;
+  /* Setores do local aberto: um cartão branco, como um grupo de subitens,
+     colado ao local (que perde a linha de baixo). A tabela interna tem o
+     próprio cabeçalho, que não fica fixo ao rolar; as tds herdam o padding e a linha de
+     .pp-content-table td. */
+  .pp-places-table tr.pp-places-local:has(+ tr.pp-places-group) td {
+    @apply border-b-0;
+  }
+
+  .pp-places-table tr.pp-places-group > td {
+    @apply pt-0 pb-3;
+  }
+
+  .pp-places-card {
+    @apply overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-line/40;
+  }
+
+  .pp-places-subtable {
+    @apply w-full table-fixed border-collapse;
+  }
+
+  .pp-places-table .pp-places-subtable th {
+    @apply static py-2;
+  }
+
+  /* Alinha com o nome do setor (recuado pela seta do local). */
+  .pp-places-table .pp-places-subtable th.pp-places-subtable__name {
+    @apply pl-9;
   }
 
   .pp-places-sector__name {
@@ -6088,6 +6266,12 @@
 
   .pp-places-sector-body > .pp-field {
     @apply w-full;
+  }
+
+  /* Configurações › Grupos (configuracoes/grupos.html): só três colunas,
+     cabe sem rolagem lateral. Usa o modal pequeno do setor. */
+  .pp-content-table.pp-groups-table {
+    @apply min-w-140;
   }
 
   .pp-pro-skills {
@@ -6439,7 +6623,10 @@
   /* ------------------------------------------------------------- tooltip */
   /* Ícone "i" com texto de ajuda. Aparece ao passar o mouse ou focar pelo
      teclado; Esc fecha (app.js). O balão abre abaixo e centralizado; use
-     pp-tooltip--start / --end para alinhá-lo pela esquerda / direita.
+     pp-tooltip--start / --end para alinhá-lo pela esquerda / direita e
+     --left para abri-lo à esquerda do gatilho.
+     app.js (placeTooltip) abre o balão como popover e define a posição: na
+     camada do topo do navegador, nada da página o cobre nem o corta.
      <span class="pp-tooltip">
        <button type="button" class="pp-tooltip__trigger" aria-label="Mais informações" aria-describedby="id">
          <pp-icon type="tools" name="info" class="size-4" aria-hidden="true"></pp-icon>
@@ -6455,12 +6642,19 @@
   }
 
   .pp-tooltip__bubble {
-    @apply invisible absolute top-[calc(100%+8px)] left-1/2 z-50 w-max max-w-72 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-left text-xs leading-4 font-normal text-white opacity-0 shadow-lg transition-opacity duration-150;
+    @apply invisible fixed w-max max-w-72 overflow-visible rounded-md bg-gray-900 px-3 py-2 text-left text-xs leading-4 font-normal tracking-normal text-white normal-case opacity-0 shadow-lg transition-opacity duration-150;
+    inset: var(--pp-tip-top, 0) auto auto var(--pp-tip-left, 0);
+  }
+
+  /* Fechado não ocupa espaço (nem cria rolagem), mesmo nos balões flex. */
+  .pp-tooltip .pp-tooltip__bubble:not(:popover-open) {
+    display: none;
   }
 
   /* Seta, e uma ponte invisível para o mouse ir do ícone ao balão. */
   .pp-tooltip__bubble::before {
-    @apply absolute -top-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-gray-900;
+    @apply absolute -top-1 size-2 -translate-x-1/2 rotate-45 bg-gray-900;
+    left: var(--pp-tip-arrow, 50%);
     content: "";
   }
 
@@ -6469,54 +6663,23 @@
     content: "";
   }
 
-  .pp-tooltip--start .pp-tooltip__bubble {
-    @apply -left-1 translate-x-0;
+  .pp-tooltip__bubble[data-side="above"]::before {
+    @apply top-auto -bottom-1;
   }
 
-  .pp-tooltip--start .pp-tooltip__bubble::before {
-    @apply left-4;
+  .pp-tooltip__bubble[data-side="above"]::after {
+    @apply top-auto -bottom-2.5;
   }
 
-  .pp-tooltip--end .pp-tooltip__bubble {
-    @apply -right-1 left-auto translate-x-0;
+  .pp-tooltip__bubble[data-side="left"]::before {
+    @apply top-1/2 -right-1 left-auto translate-x-0 -translate-y-1/2;
   }
 
-  .pp-tooltip--end .pp-tooltip__bubble::before {
-    @apply right-3 left-auto;
+  .pp-tooltip__bubble[data-side="left"]::after {
+    @apply inset-y-0 -right-2.5 left-auto h-auto w-2.5;
   }
 
-  /* Dentro de um modal o balão é fixo na tela e posicionado por app.js
-     (placeDialogTooltip): fora do fluxo, não cria rolagem horizontal no
-     corpo do modal nem é cortado por ele. Escondido, fica fora da tela. */
-  dialog .pp-tooltip .pp-tooltip__bubble {
-    position: fixed;
-    top: var(--pp-tip-top, -9999px);
-    left: var(--pp-tip-left, -9999px);
-    right: auto;
-    translate: none;
-    text-transform: none;
-    letter-spacing: normal;
-  }
-
-  dialog .pp-tooltip .pp-tooltip__bubble::before {
-    left: var(--pp-tip-arrow, 50%);
-    right: auto;
-    translate: -50% 0;
-  }
-
-  dialog .pp-tooltip .pp-tooltip__bubble[data-above]::before {
-    top: auto;
-    bottom: -4px;
-  }
-
-  dialog .pp-tooltip .pp-tooltip__bubble[data-above]::after {
-    top: auto;
-    bottom: -10px;
-  }
-
-  .pp-tooltip:hover .pp-tooltip__bubble,
-  .pp-tooltip:has(.pp-tooltip__trigger:focus-visible) .pp-tooltip__bubble,
-  .pp-tooltip:has(> button:focus-visible) .pp-tooltip__bubble {
+  .pp-tooltip__bubble:popover-open {
     @apply visible opacity-100;
   }
 
@@ -6526,26 +6689,15 @@
     @apply invisible opacity-0;
   }
 
-  /* À esquerda do gatilho (botões de Opções no fim das linhas): centrado
-     na vertical, seta à direita; abre também com o foco do teclado. */
+  /* Botões de Opções no fim das linhas. */
   .pp-tooltip--left .pp-tooltip__bubble {
-    @apply top-1/2 right-[calc(100%+10px)] left-auto translate-x-0 -translate-y-1/2 whitespace-nowrap;
+    @apply whitespace-nowrap;
   }
 
-  .pp-tooltip--left .pp-tooltip__bubble::before {
-    @apply top-1/2 -right-1 left-auto translate-x-0 -translate-y-1/2;
-  }
-
-  .pp-tooltip--left .pp-tooltip__bubble::after {
-    @apply inset-y-0 top-0 -right-2.5 left-auto h-auto w-2.5;
-  }
-
-  .pp-tooltip--left:has(:focus-visible) .pp-tooltip__bubble {
-    @apply visible opacity-100;
-  }
-
-  .pp-tooltip[data-tooltip-dismissed] .pp-tooltip__bubble {
-    @apply invisible opacity-0;
+  @starting-style {
+    .pp-tooltip .pp-tooltip__bubble:popover-open {
+      opacity: 0;
+    }
   }
 
   /* ------------------------------------------------------------- buttons */
@@ -7175,7 +7327,7 @@
     @apply overflow-x-auto;
   }
 
-  .pp-closure-card--scroll .pp-search-table th {
+  .pp-closure-card--scroll .pp-content-table th {
     @apply static;
   }
 
@@ -7193,29 +7345,12 @@
     @apply flex max-w-96 items-start gap-3 text-sm leading-5 whitespace-normal select-text;
   }
 
-  .pp-closure-bank-tip:focus-within .pp-tooltip__bubble {
-    @apply visible opacity-100;
-  }
-
   .pp-closure-copy {
     @apply -my-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white;
   }
 
   .pp-closure-copy--done {
     @apply bg-green-600;
-  }
-
-  /* Tooltip para cima (últimas linhas da tabela). */
-  .pp-tooltip--up .pp-tooltip__bubble {
-    @apply top-auto bottom-[calc(100%+8px)];
-  }
-
-  .pp-tooltip--up .pp-tooltip__bubble::before {
-    @apply top-auto -bottom-1;
-  }
-
-  .pp-tooltip--up .pp-tooltip__bubble::after {
-    @apply top-auto -bottom-2.5;
   }
 
   .pp-closure-missing {
@@ -7355,7 +7490,7 @@
     @apply max-h-60 min-h-32 overflow-auto rounded-xl border border-gray-100 bg-white;
   }
 
-  .pp-search-table.pp-closure-accounts__table {
+  .pp-content-table.pp-closure-accounts__table {
     @apply min-w-0;
   }
 
@@ -7385,7 +7520,7 @@
   }
 
   /* Selects dos filtros da lista na largura do campo (a base é w-40). */
-  [data-closure-filters] .relative > .pp-select {
+  :is([data-closure-filters], [data-pro-filters], [data-coord-filters]) .relative > .pp-select {
     @apply w-full;
   }
 
@@ -8651,7 +8786,7 @@
 }
 
 @media print {
-  body:has(.pp-report-doc:not([hidden]), .pp-search-results, .pp-annual-table) {
+  body:has(.pp-report-doc:not([hidden]), .pp-content-results, .pp-annual-table) {
     page: pp-landscape;
   }
 }

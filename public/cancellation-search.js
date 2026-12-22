@@ -326,29 +326,29 @@ function rowMarkup(item) {
   const label = `${item.name}, plantão de ${fullDateFormat.format(dateFromKey(item.date))}, ${item.sector}`;
   const last = tab === "concluido" ? item.completedAt : item.requestedAt;
   return `
-    <tr class="pp-search-row" data-cancel-id="${item.id}" aria-selected="${selection.has(item.id)}">
-      <td class="pp-search-table__check">
+    <tr class="pp-content-row" data-cancel-id="${item.id}" aria-selected="${selection.has(item.id)}">
+      <td class="pp-content-table__check">
         <label class="pp-check" ${pending ? "" : 'title="Cancelamento já concluído"'}>
           <input type="checkbox" class="sr-only" data-cancel-select="${item.id}" aria-label="Selecionar cancelamento: ${escape(label)}" ${selection.has(item.id) ? "checked" : ""} ${pending ? "" : "disabled"} />
           <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
         </label>
       </td>
       <td>
-        <button type="button" class="pp-search-open tabular-nums" data-cancel-open="${item.id}" aria-label="Abrir cancelamento: ${escape(label)}">${shortDate(item.date)} · ${item.start}</button>
-        <span class="pp-search-sub">${durationLabel(item.start, item.end)} · ${escape(item.type)}${!pending && tab === "pendente" ? ` · <span class="pp-search-tag pp-search-tag--${status.tone} ml-1">${status.label}</span>` : ""}</span>
+        <button type="button" class="pp-content-open tabular-nums" data-cancel-open="${item.id}" aria-label="Abrir cancelamento: ${escape(label)}">${shortDate(item.date)} · ${item.start}</button>
+        <span class="pp-content-sub">${durationLabel(item.start, item.end)} · ${escape(item.type)}${!pending && tab === "pendente" ? ` · <span class="pp-content-tag pp-content-tag--${status.tone} ml-1">${status.label}</span>` : ""}</span>
       </td>
-      <td><span class="pp-search-strong" title="${escape(item.sector)}">${escape(item.sector)}</span><span class="pp-search-sub" title="${escape(item.place)}">${escape(item.place)}</span></td>
+      <td><span class="pp-content-strong" title="${escape(item.sector)}">${escape(item.sector)}</span><span class="pp-content-sub" title="${escape(item.place)}">${escape(item.place)}</span></td>
       <td>
-        <span class="pp-search-pro">
-          <span class="pp-search-avatar" aria-hidden="true">${initialsOf(item.name)}</span>
-          <span class="min-w-0"><strong class="pp-search-strong" title="${escape(item.name)}">${escape(item.name)}</strong><span class="pp-search-sub">CRM ${escape(item.crm)}</span></span>
+        <span class="pp-content-pro">
+          <span class="pp-content-avatar" aria-hidden="true">${initialsOf(item.name)}</span>
+          <span class="min-w-0"><strong class="pp-content-strong" title="${escape(item.name)}">${escape(item.name)}</strong><span class="pp-content-sub">CRM ${escape(item.crm)}</span></span>
         </span>
       </td>
-      <td><span class="pp-search-strong" title="${escape(item.reason)}">${escape(item.reason)}</span></td>
+      <td><span class="pp-content-strong" title="${escape(item.reason)}">${escape(item.reason)}</span></td>
       <td><span class="pp-cancel-sla${item.sla < SLA_ALERT_DAYS ? " pp-cancel-sla--alert" : ""}">${slaLabel(item.sla)}</span></td>
       <td>
-        <span class="pp-search-strong tabular-nums">${shortDate(last.date)}</span>
-        <span class="pp-search-sub">${tab === "concluido" ? "Concluído" : "Solicitado"} às ${last.time}</span>
+        <span class="pp-content-strong tabular-nums">${shortDate(last.date)}</span>
+        <span class="pp-content-sub">${tab === "concluido" ? "Concluído" : "Solicitado"} às ${last.time}</span>
       </td>
     </tr>`;
 }
@@ -418,7 +418,7 @@ function renderSelection() {
     if (urgent) text += ` · <strong class="text-red-700">${number(urgent)}</strong> com SLA abaixo de ${SLA_ALERT_DAYS} dias`;
   }
   const selected = selection.size
-    ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-search-summary__clear" data-cancel-clear-selection>Limpar seleção</button>`
+    ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-content-summary__clear" data-cancel-clear-selection>Limpar seleção</button>`
     : "";
   summary.innerHTML = text + selected;
 }
@@ -508,7 +508,7 @@ function fillModal(item) {
   const pending = item.status === "pendente";
   field("[data-cancel-title]").textContent = `Cancelamento de ${item.name}`;
   const tag = field("[data-cancel-status]");
-  tag.className = `pp-search-tag pp-search-tag--${status.tone}`;
+  tag.className = `pp-content-tag pp-content-tag--${status.tone}`;
   tag.textContent = status.label;
   field("[data-cancel-requested]").textContent = `Solicitado por ${item.name} em ${shortDate(item.requestedAt.date)}, às ${item.requestedAt.time}`;
   field("[data-cancel-place]").textContent = item.place;

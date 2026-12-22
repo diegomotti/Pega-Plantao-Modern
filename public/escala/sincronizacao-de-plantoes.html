@@ -28,17 +28,17 @@
              (Novo / Atualizado / Excluído / Sem alteração), valida e sincroniza
              os válidos. Mesma estrutura da Busca e das Justificativas: filtros em
              cima, lista embaixo; aqui os passos Buscar → Validar → Sincronizar. -->
-        <main class="pp-search-scroller flex min-h-0 min-w-0 flex-1 flex-col px-4 lg:pr-7 lg:pl-7" aria-label="Sincronização de plantões" data-sync-scroller>
-          <!-- <div class="pp-search-bar">
-            <h1 class="pp-search-title">Sincronização de plantões</h1>
+        <main class="pp-content-scroller flex min-h-0 min-w-0 flex-1 flex-col px-4 lg:pr-7 lg:pl-7" aria-label="Sincronização de plantões" data-sync-scroller>
+          <!-- <div class="pp-content-bar">
+            <h1 class="pp-content-title">Sincronização de plantões</h1>
             <a class="pp-sync-help" href="https://ajuda.pegaplantao.com.br/nao-publicados/importacao-de-plantoes?preview=true" target="_blank" rel="noopener">
               <pp-icon type="topbar" name="helpDesk" class="size-5" aria-hidden="true"></pp-icon>Central de ajuda<span class="sr-only"> (abre em nova aba)</span>
             </a>
           </div> -->
 
           <!-- Filtros: setor da cópia (cada um já está ligado ao seu original) e período. -->
-          <form class="pp-search-filters" aria-label="Setor e período da sincronização" data-sync-filters novalidate>
-            <div class="pp-search-filters__row">
+          <form class="pp-content-filters" aria-label="Setor e período da sincronização" data-sync-filters novalidate>
+            <div class="pp-content-filters__row">
               <div class="pp-sync-sector relative w-96">
                 <label for="sync-setor" class="pp-select-label">Setor da cópia</label>
                 <select id="sync-setor" name="setor" class="pp-select w-full" required>
@@ -47,7 +47,7 @@
               </div>
               <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
               <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[data-sync-filters] [name='inicio']" required /></label>
-              <div class="pp-search-filters__actions">
+              <div class="pp-content-filters__actions">
                 <button type="submit" class="pp-btn pp-btn--md" data-sync-search>
                   <pp-icon type="tools" name="search" monochrome="true" class="size-4"></pp-icon>Buscar plantões
                 </button>
@@ -70,7 +70,7 @@
           <!-- Resultado da busca -->
           <!-- A página rola inteira (como no Fechamento): a tabela não tem rolagem
                própria e o cabeçalho dela fica fixo no topo ao rolar. -->
-          <section class="pp-search-results pp-search-results--page" aria-labelledby="sync-result-title" data-sync-result hidden>
+          <section class="pp-content-results pp-content-results--page" aria-labelledby="sync-result-title" data-sync-result hidden>
             <!-- Original → Cópia, passos e ações. -->
             <div class="pp-sync-head">
               <div class="pp-sync-pair" aria-label="Setores da sincronização">
@@ -92,12 +92,12 @@
               </ol>
             </div>
 
-            <div class="pp-search-toolbar">
+            <div class="pp-content-toolbar">
               <div class="flex min-w-0 flex-col gap-1">
                 <h2 id="sync-result-title" class="pp-sync-title" data-sync-title>Resumo dos plantões a sincronizar</h2>
-                <p class="pp-search-summary" aria-live="polite" data-sync-summary></p>
+                <p class="pp-content-summary" aria-live="polite" data-sync-summary></p>
               </div>
-              <div class="pp-search-toolbar__actions" role="group" aria-label="Ações da sincronização">
+              <div class="pp-content-toolbar__actions" role="group" aria-label="Ações da sincronização">
                 <button type="button" class="pp-btn pp-btn--md pp-btn--secondary pp-btn--outline" data-sync-reset>
                   <pp-icon type="tools" name="clear" color="currentColor" class="size-4" aria-hidden="true"></pp-icon>Limpar e refazer
                 </button>
@@ -127,8 +127,8 @@
             <!-- Filtro por situação -->
             <div class="pp-sync-chips" role="group" aria-label="Mostrar plantões por situação" data-sync-chips></div>
 
-            <div class="pp-search-panel scrollbar-slim" data-sync-scroll>
-              <table class="pp-search-table pp-sync-table">
+            <div class="pp-content-panel scrollbar-slim" data-sync-scroll>
+              <table class="pp-content-table pp-sync-table">
                 <caption class="sr-only">Plantões do setor original comparados com a cópia</caption>
                 <colgroup>
                   <col class="w-12" />
@@ -170,7 +170,7 @@
                 </thead>
                 <tbody data-sync-body></tbody>
               </table>
-              <p class="pp-search-empty" data-sync-empty hidden></p>
+              <p class="pp-content-empty" data-sync-empty hidden></p>
             </div>
           </section>
         </main>

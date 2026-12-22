@@ -33,26 +33,34 @@
           <!-- Filtros: aplicam ao clicar em Filtrar (ou Enter num campo de texto), como nas outras listas.
                Ficam numa linha só, que rola na horizontal quando não cabe (como em Relatórios);
                o Filtrar fica fixo à direita do cartão. -->
-          <form class="pp-search-filters pp-docs-filters" aria-label="Filtros dos documentos" data-docs-filters novalidate>
+          <form class="pp-content-filters pp-docs-filters" aria-label="Filtros dos documentos" data-docs-filters novalidate>
             <div class="pp-docs-filters__line">
             <div class="pp-report-form__row pp-docs-filters__row" data-docs-filter-row>
-              <label class="pp-field w-40"><span>Vencimento de</span><input type="date" name="vencimentoDe" data-docs-from /></label>
-              <label class="pp-field w-40"><span>Até</span><input type="date" name="vencimentoAte" data-docs-to /></label>
+              <label class="pp-field w-34"><span>Vencimento de</span><input type="date" name="vencimentoDe" data-docs-from /></label>
+              <label class="pp-field w-34"><span>Até</span><input type="date" name="vencimentoAte" data-docs-to /></label>
               <div class="relative">
                 <label for="docs-filter-person" class="pp-select-label">Profissional</label>
                 <select id="docs-filter-person" name="profissional" class="pp-select w-56" data-docs-person>
                   <option value="">Todos os profissionais</option>
                 </select>
               </div>
+              <label class="pp-field w-50">
+                <span>Nome do documento</span>
+                <input type="search" name="documento" autocomplete="off" placeholder="Ex.: ACLS" data-docs-name />
+              </label>
+              <div class="relative w-60">
+                <label for="docs-filter-group" class="pp-select-label">Locais, setores e grupos</label>
+                <select id="docs-filter-group" name="local" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-docs-group></select>
+              </div>
               <div class="relative">
                 <label for="docs-filter-category" class="pp-select-label">Classificação</label>
-                <select id="docs-filter-category" name="classificacao" class="pp-select w-48" data-docs-category>
+                <select id="docs-filter-category" name="classificacao" class="pp-select" data-docs-category>
                   <option value="">Todas</option>
                 </select>
               </div>
               <div class="relative">
                 <label for="docs-filter-status" class="pp-select-label">Situação</label>
-                <select id="docs-filter-status" name="situacao" class="pp-select w-48" data-docs-status>
+                <select id="docs-filter-status" name="situacao" class="pp-select" data-docs-status>
                   <option value="">Todas</option>
                   <option value="aguardando" selected>Aguardando análise</option>
                   <option value="aprovado">Aprovado</option>
@@ -61,14 +69,6 @@
                   <option value="vencido">Vencido</option>
                 </select>
               </div>
-              <div class="relative w-64">
-                <label for="docs-filter-group" class="pp-select-label">Locais, setores e grupos</label>
-                <select id="docs-filter-group" name="local" multiple data-multi-select data-placeholder="Todos os locais, setores e grupos" data-docs-group></select>
-              </div>
-              <label class="pp-field w-40">
-                <span>Nome do documento</span>
-                <input type="search" name="documento" autocomplete="off" placeholder="Ex.: ACLS" data-docs-name />
-              </label>
               <div class="pp-field w-24">
                 <label for="docs-filter-required" class="pp-select-label">Obrigatório</label>
                 <select id="docs-filter-required" name="obrigatorio" class="pp-select" data-docs-required>
@@ -86,14 +86,14 @@
             </div>
           </form>
 
-          <section class="pp-search-results" aria-labelledby="docs-summary">
-            <div class="pp-search-toolbar">
-              <div class="pp-search-toolbar__lead">
-                <p id="docs-summary" class="pp-search-summary" aria-live="polite" data-docs-summary></p>
+          <section class="pp-content-results" aria-labelledby="docs-summary">
+            <div class="pp-content-toolbar">
+              <div class="pp-content-toolbar__lead">
+                <p id="docs-summary" class="pp-content-summary" aria-live="polite" data-docs-summary></p>
               </div>
-              <div class="pp-search-toolbar__end">
+              <div class="pp-content-toolbar__end">
                 <nav class="pp-pagination" aria-label="Páginas da lista" data-docs-pagination></nav>
-                <div class="pp-search-toolbar__actions">
+                <div class="pp-content-toolbar__actions">
                   <a href="/credenciamento/tipos-de-documentos" class="pp-btn pp-btn--md pp-btn--outline">
                     <pp-icon type="tools" name="settings" tone="solid" color="currentColor" class="size-4"></pp-icon>Tipos de documentos
                   </a>
@@ -104,8 +104,8 @@
               </div>
             </div>
 
-            <div class="pp-search-panel scrollbar-slim" data-docs-scroll>
-              <table class="pp-search-table pp-docs-table">
+            <div class="pp-content-panel scrollbar-slim" data-docs-scroll>
+              <table class="pp-content-table pp-docs-table">
                 <caption class="sr-only">Documentos dos profissionais</caption>
                 <colgroup>
                   <col class="w-56" />
@@ -131,7 +131,7 @@
                 </thead>
                 <tbody data-docs-body></tbody>
               </table>
-              <p class="pp-search-empty" data-docs-empty hidden>Nenhum documento encontrado com esses filtros.</p>
+              <p class="pp-content-empty" data-docs-empty hidden>Nenhum documento encontrado com esses filtros.</p>
             </div>
           </section>
         </main>

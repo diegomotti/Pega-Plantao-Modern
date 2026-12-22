@@ -18,14 +18,13 @@
   const STORAGE_KEY = "pp-mensagens";
   const SENDER = "Diego Félix";
   const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  const GROUPS = ["Bloqueio - Pagamentos", "Bloqueio - Plantões", "Coringas", "Intervalo Interjornada", "Web Check-In"];
   const ALL = "Todos os profissionais";
   const CHANNELS = { email: "E-mail", push: "Push no app" };
   const NOTE = "* Respostas por e-mail vão para o e-mail do seu cadastro.";
 
   /* Destinatários: "p:" profissional, "g:" grupo, "l:" local, "s:" setor. */
   const KIND = { p: "Profissional", g: "Grupo", l: "Local", s: "Setor" };
-  const labelOf = (key) => key.slice(2);
+  const labelOf = (key) => (key[0] === "g" ? ppGroups.nameOf(key.slice(2)) : key.slice(2));
 
   const SEED = [
     {
@@ -315,7 +314,7 @@
     return group;
   };
   toGroups.replaceChildren(
-    optgroup("Grupos", [ALL, ...GROUPS].map((name) => new Option(name, `g:${name}`))),
+    optgroup("Grupos", [new Option(ALL, `g:${ALL}`), ...ppGroups.list.map(({ key, name }) => new Option(name, `g:${key}`))]),
     optgroup("Locais", ShiftData.places.map(({ place }) => new Option(place, `l:${place}`))),
     ...ShiftData.places.map(({ place, sectors }) => optgroup(`Setores · ${place}`, sectors.map((sector) => new Option(sector, `s:${sector}`))))
   );

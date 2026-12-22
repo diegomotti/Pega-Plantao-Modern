@@ -29,8 +29,8 @@
           <h1 class="sr-only">Busca de plantões</h1>
 
           <!-- Filtros -->
-          <form class="pp-search-filters" aria-label="Filtros da busca" data-search-filters novalidate>
-            <div class="pp-search-filters__row">
+          <form class="pp-content-filters" aria-label="Filtros da busca" data-search-filters novalidate>
+            <div class="pp-content-filters__row">
               <label class="pp-field w-36"><span>Início</span><input type="date" name="inicio" required /></label>
               <label class="pp-field w-36"><span>Fim</span><input type="date" name="fim" data-date-min="[name='inicio']" required /></label>
               <label class="pp-field w-28"><span>Hora</span><input type="time" name="hora" /></label>
@@ -105,7 +105,7 @@
                   </div>
                 </div>
               </div>
-              <div class="pp-search-filters__actions">
+              <div class="pp-content-filters__actions">
                 <button type="submit" class="pp-btn pp-btn--md">
                   <pp-icon type="tools" name="filter" monochrome="true" class="size-4"></pp-icon>Filtrar
                 </button>
@@ -114,11 +114,11 @@
           </form>
 
           <!-- Resultado: título, filtros e a barra do resultado ficam fixos; só a lista rola. -->
-          <section class="pp-search-results" aria-labelledby="search-summary">
+          <section class="pp-content-results" aria-labelledby="search-summary">
             <!-- À esquerda o resumo e as ações em massa; à direita a paginação e imprimir. -->
-            <div class="pp-search-toolbar">
-              <div class="pp-search-toolbar__lead">
-                <div class="pp-search-toolbar__actions" role="group" aria-label="Ações para os plantões selecionados">
+            <div class="pp-content-toolbar">
+              <div class="pp-content-toolbar__lead">
+                <div class="pp-content-toolbar__actions" role="group" aria-label="Ações para os plantões selecionados">
                   <button type="button" class="pp-btn pp-btn--md pp-btn--outline" data-search-action="edit" disabled>
                     <pp-icon type="tools" name="edit" tone="solid" color="currentColor" class="size-4"></pp-icon>Alterar
                   </button>
@@ -132,11 +132,11 @@
                     <pp-icon type="tools" name="delete" tone="solid" color="currentColor" class="size-4"></pp-icon>Apagar
                   </button>
                 </div>
-                <p id="search-summary" class="pp-search-summary" aria-live="polite" data-search-summary></p>
+                <p id="search-summary" class="pp-content-summary" aria-live="polite" data-search-summary></p>
               </div>
-              <div class="pp-search-toolbar__end">
+              <div class="pp-content-toolbar__end">
                 <nav class="pp-pagination" aria-label="Páginas do resultado" data-search-pagination></nav>
-                <div class="pp-search-toolbar__actions">
+                <div class="pp-content-toolbar__actions">
                   <button type="button" class="pp-btn py-1.25 pp-btn--secondary pp-btn--outline" aria-label="Imprimir lista" title="Imprimir lista" data-search-print>
                     <pp-icon type="tools" name="printer" tone="solid" color="currentColor" class="size-5"></pp-icon>
                   </button>
@@ -146,8 +146,8 @@
 
             <!-- O painel arredondado é a área que rola: os cantos cortam a lista e o
                  cabeçalho fixo (sticky) fica sempre dentro deles. -->
-            <div class="pp-search-panel scrollbar-slim" data-search-scroll>
-              <table class="pp-search-table">
+            <div class="pp-content-panel scrollbar-slim" data-search-scroll>
+              <table class="pp-content-table">
                 <caption class="sr-only">Plantões encontrados</caption>
                 <!-- Larguras fixas (table-layout: fixed): as colunas não mudam
                      de tamanho com o conteúdo ao trocar de página. Local · Setor
@@ -164,7 +164,7 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th scope="col" class="pp-search-table__check">
+                    <th scope="col" class="pp-content-table__check">
                       <label class="pp-check" title="Selecionar os plantões desta página">
                         <input type="checkbox" class="sr-only" aria-label="Selecionar os plantões desta página" data-search-select-page />
                         <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -181,7 +181,7 @@
                 </thead>
                 <tbody data-search-body></tbody>
               </table>
-              <p class="pp-search-empty" data-search-empty hidden>Nenhum plantão encontrado com esses filtros.</p>
+              <p class="pp-content-empty" data-search-empty hidden>Nenhum plantão encontrado com esses filtros.</p>
             </div>
           </section>
         </main>

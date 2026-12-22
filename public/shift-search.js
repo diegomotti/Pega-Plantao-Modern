@@ -195,8 +195,8 @@ function pageCount() {
 
 /* Fundo da linha: só Furo e Anunciado (o resto está na coluna Condição). */
 function rowState(shift) {
-  if (shift.condition === "furo") return " pp-search-row--furo";
-  return shift.announced ? " pp-search-row--announced" : "";
+  if (shift.condition === "furo") return " pp-content-row--furo";
+  return shift.announced ? " pp-content-row--announced" : "";
 }
 
 function rowMarkup(shift) {
@@ -205,12 +205,12 @@ function rowMarkup(shift) {
   const weekday = weekdayFormat.format(date).replace(/^./, (letter) => letter.toUpperCase());
   const label = `${fullDateFormat.format(date)}, ${shift.start} às ${shift.end}, ${shift.sector}`;
   const professional = shift.name
-    ? `<span class="pp-search-avatar" aria-hidden="true">${initialsOf(shift.name)}</span>
-       <span class="min-w-0"><strong class="pp-search-strong" title="${shift.name}">${shift.name}</strong><span class="pp-search-sub">CRM ${shift.crm}</span></span>`
-    : `<span class="pp-search-avatar pp-search-avatar--empty" aria-hidden="true"></span><span class="pp-search-sub">Sem responsável</span>`;
+    ? `<span class="pp-content-avatar" aria-hidden="true">${initialsOf(shift.name)}</span>
+       <span class="min-w-0"><strong class="pp-content-strong" title="${shift.name}">${shift.name}</strong><span class="pp-content-sub">CRM ${shift.crm}</span></span>`
+    : `<span class="pp-content-avatar pp-content-avatar--empty" aria-hidden="true"></span><span class="pp-content-sub">Sem responsável</span>`;
   return `
-    <tr class="pp-search-row${rowState(shift)}" data-shift-id="${shift.id}" aria-selected="${selection.has(shift.id)}">
-      <td class="pp-search-table__check">
+    <tr class="pp-content-row${rowState(shift)}" data-shift-id="${shift.id}" aria-selected="${selection.has(shift.id)}">
+      <td class="pp-content-table__check">
         <label class="pp-check">
           <input type="checkbox" class="sr-only" data-search-select="${shift.id}" aria-label="Selecionar plantão: ${label}" ${selection.has(shift.id) ? "checked" : ""} />
           <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
@@ -218,20 +218,20 @@ function rowMarkup(shift) {
       </td>
       <td><span class="pp-search-time" style="--pp-search-type: ${typeColor(shift.type)}"><span>${shift.start}</span><span>${shift.end}</span></span></td>
       <td>
-        <button type="button" class="pp-search-open" data-search-open="${shift.id}" aria-label="Abrir plantão: ${label}">${date.toLocaleDateString("pt-BR")}</button>
-        <span class="pp-search-sub">${weekday} (${formatDuration(durationOf(shift))})</span>
+        <button type="button" class="pp-content-open" data-search-open="${shift.id}" aria-label="Abrir plantão: ${label}">${date.toLocaleDateString("pt-BR")}</button>
+        <span class="pp-content-sub">${weekday} (${formatDuration(durationOf(shift))})</span>
       </td>
-      <td><span class="pp-search-pro">${professional}</span></td>
+      <td><span class="pp-content-pro">${professional}</span></td>
       <td class="text-right">
-        <span class="pp-search-strong">${currencyFormat.format(shift.value)}</span>
-        ${shift.paid ? '<span class="pp-search-sub pp-search-paid"><pp-icon type="tools" name="fullyPaid" class="size-3.5" aria-hidden="true"></pp-icon>Pago</span>' : ""}
+        <span class="pp-content-strong">${currencyFormat.format(shift.value)}</span>
+        ${shift.paid ? '<span class="pp-content-sub pp-search-paid"><pp-icon type="tools" name="fullyPaid" class="size-3.5" aria-hidden="true"></pp-icon>Pago</span>' : ""}
       </td>
-      <td><span class="pp-search-strong" title="${shift.sector}">${shift.sector}</span><span class="pp-search-sub" title="${shift.place}">${shift.place}</span></td>
+      <td><span class="pp-content-strong" title="${shift.sector}">${shift.sector}</span><span class="pp-content-sub" title="${shift.place}">${shift.place}</span></td>
       <td><span class="pp-search-type" style="--pp-search-type: ${typeColor(shift.type)}">${shift.type}</span></td>
       <td>
         <span class="pp-search-tags">
-          <span class="pp-search-tag pp-search-tag--${condition.tone}">${condition.label}</span>
-          ${shift.announced ? '<span class="pp-search-tag pp-search-tag--yellow">Anunciado</span>' : ""}
+          <span class="pp-content-tag pp-content-tag--${condition.tone}">${condition.label}</span>
+          ${shift.announced ? '<span class="pp-content-tag pp-content-tag--yellow">Anunciado</span>' : ""}
         </span>
       </td>
     </tr>`;
@@ -292,7 +292,7 @@ function renderSelection() {
     ? `Exibindo <strong>${number(start + 1)}–${number(Math.min(start + PAGE_SIZE, results.length))}</strong> de <strong>${number(results.length)}</strong> ${results.length === 1 ? "plantão" : "plantões"}`
     : "Nenhum plantão encontrado";
   const selected = selection.size
-    ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-search-summary__clear" data-search-clear-selection>Limpar seleção</button>`
+    ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-content-summary__clear" data-search-clear-selection>Limpar seleção</button>`
     : "";
   summary.innerHTML = range + selected;
 }

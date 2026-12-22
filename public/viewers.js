@@ -149,19 +149,19 @@
   function rowMarkup(person) {
     const checked = selection.has(person.id);
     return `
-      <tr class="pp-search-row" data-viewer-id="${person.id}" aria-selected="${checked}">
-        <td class="pp-search-table__check">
+      <tr class="pp-content-row" data-viewer-id="${person.id}" aria-selected="${checked}">
+        <td class="pp-content-table__check">
           <label class="pp-check">
             <input type="checkbox" class="sr-only" data-viewer-select="${person.id}" aria-label="Selecionar ${escape(person.name)}" ${checked ? "checked" : ""} />
             <pp-icon type="ui" name="check" stroke-width="3"></pp-icon>
           </label>
         </td>
         <td>
-          <span class="pp-search-pro">
-            <span class="pp-search-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
+          <span class="pp-content-pro">
+            <span class="pp-content-avatar" aria-hidden="true">${initialsOf(person.name)}</span>
             <span class="min-w-0">
-              <button type="button" class="pp-search-open pp-pro-open" data-viewer-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
-              <span class="pp-search-sub">Usuário: ${escape(person.username)}</span>
+              <button type="button" class="pp-content-open pp-pro-open" data-viewer-open="${person.id}" title="${escape(person.name)}">${escape(person.name)}</button>
+              <span class="pp-content-sub">Usuário: ${escape(person.username)}</span>
             </span>
           </span>
         </td>
@@ -193,7 +193,7 @@
       ? `<strong>${number(results.length)}</strong> ${results.length === 1 ? "visualizador" : "visualizadores"}${results.length !== people.length ? ` de ${number(people.length)}` : ""}`
       : "Nenhum visualizador encontrado";
     const selected = selection.size
-      ? ` · <span class="pp-search-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-search-summary__clear" data-viewer-clear-selection>Limpar seleção</button>`
+      ? ` · <span class="pp-content-summary__selected">${number(selection.size)} ${selection.size === 1 ? "selecionado" : "selecionados"}</span> <button type="button" class="pp-content-summary__clear" data-viewer-clear-selection>Limpar seleção</button>`
       : "";
     summary.innerHTML = range + selected;
   }

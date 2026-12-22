@@ -259,13 +259,13 @@ function rowMarkup(row) {
   const { data } = row;
   const checks =
     data.checkin || data.checkout
-      ? `<span class="pp-search-strong tabular-nums">${data.checkin || "--:--"} ~ ${data.checkout || "--:--"}</span>`
+      ? `<span class="pp-content-strong tabular-nums">${data.checkin || "--:--"} ~ ${data.checkout || "--:--"}</span>`
       : '<span class="text-muted">-</span>';
-  const comment = data.comment ? `<span class="pp-search-sub" title="${escape(data.comment)}">${escape(data.comment)}</span>` : "";
+  const comment = data.comment ? `<span class="pp-content-sub" title="${escape(data.comment)}">${escape(data.comment)}</span>` : "";
   let occurrence = '<span class="text-muted">-</span>';
   if (row.errors.length) occurrence = `<span class="pp-sync-error">${row.errors.map(escape).join("<br />")}</span>`;
   else if (row.validated && status.action) occurrence = '<span class="pp-sync-ok">Pronto para sincronizar</span>';
-  const classes = ["pp-search-row", "pp-sync-row"];
+  const classes = ["pp-content-row", "pp-sync-row"];
   if (!status.action) classes.push("pp-sync-row--equal");
   if (row.errors.length) classes.push("pp-sync-row--error");
   if (row.processing) classes.push("pp-sync-row--processing");
@@ -273,15 +273,15 @@ function rowMarkup(row) {
     <tr class="${classes.join(" ")}" data-sync-row="${row.id}">
       <td class="text-muted tabular-nums">${row.number}</td>
       <td>
-        <span class="pp-search-strong tabular-nums">${shortDate(data.date)}</span>
-        <span class="pp-search-sub tabular-nums">${cell(row, "start", data.start)}</span>
+        <span class="pp-content-strong tabular-nums">${shortDate(data.date)}</span>
+        <span class="pp-content-sub tabular-nums">${cell(row, "start", data.start)}</span>
       </td>
       <td class="tabular-nums">${cell(row, "duration", durationOf(data.start, data.end))}</td>
-      <td><span class="pp-search-strong${data.name ? "" : " text-muted"}">${cell(row, "name", data.name || NO_PROFESSIONAL)}</span></td>
+      <td><span class="pp-content-strong${data.name ? "" : " text-muted"}">${cell(row, "name", data.name || NO_PROFESSIONAL)}</span></td>
       <td>${cell(row, "type", data.type)}</td>
       <td class="tabular-nums">${cell(row, "value", moneyOf(data.value))}</td>
       <td>${checks}${comment}</td>
-      <td><span class="pp-search-tag pp-search-tag--${status.tone}">${status.label}</span></td>
+      <td><span class="pp-content-tag pp-content-tag--${status.tone}">${status.label}</span></td>
       <td>${occurrence}</td>
     </tr>`;
 }
