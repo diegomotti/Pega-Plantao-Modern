@@ -440,6 +440,13 @@ são aplicados a todos os plantões; a vassoura ao lado do campo volta ao valor
 inicial. Setor e Data são só informativos. Campos aplicáveis: Tipo, Início,
 Fim, Valor, Profissional fixo, Situação e Profissional de plantão.
 
+**Tour de novidades**: na primeira visita (por navegador, a partir de 768px), seis passos mostram o
+que mudou em relação à versão anterior. Para rever: menu da conta → **Novidades
+da tela**, ou `/escala/semanal?tour=1`. Os passos ficam em
+`public/weekly-tour.js` e o componente, reutilizável em outras telas, em
+`public/components/tour.js`. Para mostrar de novo a todos depois de mudar os
+passos, troque o `id` (`semanal-1` → `semanal-2`).
+
 ### Tokens (referência ao Lumen DS publicado)
 
 A fonte da verdade é o catálogo publicado em

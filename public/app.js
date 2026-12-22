@@ -357,6 +357,7 @@ accountToggle?.addEventListener("click", () => {
 
 accountMenu?.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
+  if (event.target.closest("[data-tour-open]")) closeAccountMenu();
   const action = event.target.closest("[data-account-action]");
   if (!action) return;
   closeAccountMenu();

@@ -195,6 +195,10 @@
         <button type="button" class="pp-sidebar-menu__item w-full text-left" aria-haspopup="dialog" aria-controls="temas-modal" data-theme-open>
           <pp-icon type="sidebar" name="checkinWeb"></pp-icon>Temas
         </button>
+        <!-- Só nas telas com tour de novidades (components/tour.js o mostra) -->
+        <button type="button" class="pp-sidebar-menu__item w-full text-left" aria-haspopup="dialog" data-tour-open hidden>
+          <pp-icon type="ui" name="gem"></pp-icon>Novidades da tela
+        </button>
         <button type="button" class="pp-sidebar-menu__item w-full text-left" data-account-action="Central de Ajuda">
           <pp-icon type="topbar" name="helpDesk"></pp-icon>Central de Ajuda
         </button>
