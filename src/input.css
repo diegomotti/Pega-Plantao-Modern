@@ -5012,6 +5012,56 @@
     @apply text-[0.6875rem];
   }
 
+  /* As barras crescem a partir da base (growBar em dashboard.js). */
+  .pp-dash-bar {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  :is(.pp-dash-sectors__track > span, .pp-dash-split) {
+    transform-origin: 0 50%;
+  }
+
+  /* Entrada da página: números em sequência, depois os cartões. A classe sai
+     do <main> quando termina. */
+  .pp-dash--enter :is(.pp-dash-kpi, .pp-dash-card) {
+    animation: pp-fade-in-up 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .pp-dash--enter .pp-dash-kpi:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .pp-dash--enter .pp-dash-kpi:nth-child(3) {
+    animation-delay: 75ms;
+  }
+
+  .pp-dash--enter .pp-dash-kpi:nth-child(4) {
+    animation-delay: 105ms;
+  }
+
+  .pp-dash--enter .pp-dash-kpi:nth-child(5) {
+    animation-delay: 130ms;
+  }
+
+  .pp-dash--enter .pp-dash-card {
+    animation-delay: 160ms;
+  }
+
+  .pp-dash--enter .pp-dash-side .pp-dash-card {
+    animation-delay: 210ms;
+  }
+
+  .pp-dash--enter .pp-dash-side .pp-dash-card + .pp-dash-card {
+    animation-delay: 250ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-dash--enter :is(.pp-dash-kpi, .pp-dash-card) {
+      animation-name: pp-fade-in;
+    }
+  }
+
   .pp-dash-bar--filled {
     fill: var(--pp-theme-accent);
   }

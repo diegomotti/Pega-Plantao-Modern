@@ -414,7 +414,58 @@
   /* Gráfico: plantões por dia. A barra cinza é o total do dia e a azul, na
      frente, os preenchidos: o cinza que sobra em cima são os furos. O SVG é
      desenhado no tamanho do cartão, para o texto não esticar. */
-  function renderDays(data) {
+  /* Movimento: os cartões entram uma vez por visita (CSS, .pp-dash--enter) e
+     cada gráfico cresce da base na primeira vez que aparece na tela. Trocar
+     o local leva as barras do tamanho antigo ao novo; os números trocam na
+     hora. Com "reduzir movimento", só um esmaecer curto na entrada. */
+  const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
+  const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const seen = new Set();
+  function whenSeen(element, play) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      seen.add(element);
+      play();
+    });
+    observer.observe(element);
+  }
+  /* from = tamanho inicial em relação ao final (0 = cresce da base). */
+  function growBar(element, axis, from, { delay = 0, elapsed = 0 } = {}) {
+    if (from === 1) return;
+    const growing = from === 0;
+    if (calmMotion.matches && !growing) return;
+    const frames = calmMotion.matches ? { opacity: [0, 1] } : { transform: [`scale${axis}(${from})`, `scale${axis}(1)`] };
+    const animation = element.animate(frames, {
+      duration: calmMotion.matches ? 200 : growing ? 500 : 280,
+      delay: calmMotion.matches ? 0 : delay,
+      easing: growing ? EASE_OUT : EASE_IN_OUT,
+      fill: "backwards",
+    });
+    if (elapsed) animation.currentTime = elapsed;
+  }
+  /* Guardado à parte: se o gráfico for redesenhado (mudança de tamanho) no
+     meio do movimento, ele continua de onde estava. */
+  let daysMotion = null;
+  function runDaysMotion() {
+    if (!daysMotion) return;
+    const elapsed = performance.now() - daysMotion.started;
+    if (elapsed > 800) return;
+    const host = $("[data-dash-days]");
+    host.querySelectorAll("[data-bar]").forEach((bar) => {
+      const index = Number(bar.dataset.bar);
+      const size = ({ rows, top }) => (bar.dataset.kind === "furo" ? rows[index].total : rows[index].filled + rows[index].cover) / top;
+      const from = daysMotion.from ? size(daysMotion.from) / size(host.drawn) : 0;
+      growBar(bar, "Y", from, { delay: daysMotion.from ? 0 : 120 + (index / host.drawn.rows.length) * 180, elapsed });
+    });
+  }
+  function playDays(from = null) {
+    daysMotion = { from, started: performance.now() };
+    runDaysMotion();
+  }
+
+  function renderDays(data, { redraw = false } = {}) {
     const days = Array.from({ length: data.days }, (_, index) => addDays(todayKey, index));
     const rows = days.map((key) => {
       const shifts = data.upcoming.filter((shift) => shift.key === key);
@@ -445,7 +496,7 @@
       .map((row, index) => {
         const x = left + slot * index + (slot - bar) / 2;
         const column = (kind, value) =>
-          value ? `<path class="pp-dash-bar pp-dash-bar--${kind}" d="${roundedTop(x, y(value), bar, y(0) - y(value), 6)}"/>` : "";
+          value ? `<path class="pp-dash-bar pp-dash-bar--${kind}" data-bar="${index}" data-kind="${kind}" d="${roundedTop(x, y(value), bar, y(0) - y(value), 6)}"/>` : "";
         const segments = column("furo", row.furo ? row.total : 0) + column("filled", row.filled + row.cover);
         const date = dateFromKey(row.key);
         const label = index % labelEvery === 0 ? `<text x="${x + bar / 2}" y="${H - 20}" class="pp-dash-axis" text-anchor="middle">${date.getDate()}</text><text x="${x + bar / 2}" y="${H - 6}" class="pp-dash-axis pp-dash-axis--small" text-anchor="middle">${WEEKDAY[date.getDay()]}</text>` : "";
@@ -454,7 +505,10 @@
       })
       .join("");
     host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Plantões por dia nos próximos ${data.days} dias">${grid}${bars}</svg>`;
-    host.tipRows = rows;
+    const before = host.drawn;
+    host.drawn = { rows, top };
+    if (redraw) runDaysMotion();
+    else if (seen.has(host)) playDays(before?.rows.length === rows.length ? before : null);
     $("[data-dash-days-table]").innerHTML = table(
       ["Dia", "Preenchido", "Por troca", "Furo", "Total"],
       rows.map((row) => [`${WEEKDAY[dateFromKey(row.key).getDay()]} ${shortDate(row.key)}`, row.filled + row.cover, row.cover, row.furo, row.total])
@@ -541,7 +595,7 @@
 
   /* Balão das barras do "Plantões por dia" (mouse e teclado). */
   function showTip(target) {
-    const row = $("[data-dash-days]").tipRows?.[Number(target.dataset.tipDay)];
+    const row = $("[data-dash-days]").drawn?.rows[Number(target.dataset.tipDay)];
     if (!row) return;
     const date = dateFromKey(row.key);
     tip.innerHTML = `<strong>${WEEKDAY[date.getDay()]}, ${shortDate(row.key)}</strong>
@@ -624,6 +678,20 @@
     if (size === drawnSize) return;
     drawnSize = size;
     hideTip();
-    renderDays(lastData);
+    renderDays(lastData, { redraw: true });
   }).observe(daysHost);
+
+  /* Movimento de entrada (ver "Movimento" acima de renderDays) */
+  whenSeen(daysHost, () => playDays());
+  const sectorsHost = $("[data-dash-sectors]");
+  whenSeen(sectorsHost, () =>
+    sectorsHost.querySelectorAll(".pp-dash-sectors__track > span").forEach((bar, index) => growBar(bar, "X", 0, { delay: 80 + index * 40 }))
+  );
+  const checkinHost = $("[data-dash-checkin]");
+  whenSeen(checkinHost, () => {
+    const split = checkinHost.querySelector(".pp-dash-split");
+    if (split) growBar(split, "X", 0, { delay: 80 });
+  });
+  /* Sem a classe, redesenhar os números ao trocar o filtro não repete a entrada. */
+  setTimeout(() => $("main").classList.remove("pp-dash--enter"), 1000);
 })();
