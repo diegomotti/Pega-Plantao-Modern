@@ -1,0 +1,64 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# O site é estático: a Netlify gera o CSS e publica public/.
+# O server.js só roda no computador; as regras abaixo repetem as rotas dele.
+[build]
+  command = "npm run build:css"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Página inicial: a apresentação da marca. "force" porque public/index.html existe.
+[[redirects]]
+  from = "/"
+  to = "/apresentacao"
+  status = 302
+  force = true
+
+# Rotas dos modais e detalhes: servem a página, e o script dela lê o resto do
+# caminho. Uma página nova com rotas abaixo dela precisa de uma regra aqui.
+[[redirects]]
+  from = "/escala/semanal/*"
+  to = "/escala/semanal.html"
+  status = 200
+
+[[redirects]]
+  from = "/escala/mensal/*"
+  to = "/escala/mensal.html"
+  status = 200
+
+[[redirects]]
+  from = "/escala/busca/*"
+  to = "/escala/busca.html"
+  status = 200
+
+[[redirects]]
+  from = "/escala/cancelamentos-de-agenda/*"
+  to = "/escala/cancelamentos-de-agenda.html"
+  status = 200
+
+[[redirects]]
+  from = "/escala/justificativas-de-horario/*"
+  to = "/escala/justificativas-de-horario.html"
+  status = 200
+
+[[redirects]]
+  from = "/financeiro/fechamento/*"
+  to = "/financeiro/fechamento.html"
+  status = 200
+
+[[redirects]]
+  from = "/usuarios/profissionais/*"
+  to = "/usuarios/profissionais.html"
+  status = 200
+
+[[redirects]]
+  from = "/usuarios/coordenadores/*"
+  to = "/usuarios/coordenadores.html"
+  status = 200
+
+[[redirects]]
+  from = "/usuarios/visualizadores/*"
+  to = "/usuarios/visualizadores.html"
+  status = 200
