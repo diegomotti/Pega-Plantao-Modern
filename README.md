@@ -57,6 +57,13 @@ Outros scripts:
 
 A porta pode ser trocada com `PORT=…` (ex.: `PORT=3200 npm run dev`).
 
+### Publicação (Netlify)
+
+O `netlify.toml` gera o CSS (`npm run build:css`) e publica `public/`. O
+`server.js` não roda na Netlify: as rotas dele (página inicial e endereços dos
+modais) estão repetidas como redirects no `netlify.toml`. Ao criar uma página
+com endereços abaixo dela, acrescente a regra lá também.
+
 ### Endereços (URLs)
 
 - `/` redireciona para a **Escala Semanal** (`/escala/semanal`), a página
